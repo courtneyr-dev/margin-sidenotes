@@ -6,7 +6,7 @@ Responsive margin sidenotes for WordPress Core's native Footnotes block (`core/f
 
 - **Native Footnotes workflow:** Preserves WordPress's built-in `core/footnotes` editing, post meta storage (`footnotes`), numbering, reference IDs, and return links with zero lock-in. Deactivating the plugin restores ordinary WordPress footnotes cleanly.
 - **Author default placement:** Adds a **Note placement** panel (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin`) to `core/footnotes` InspectorControls with RTL-localized labels and desktop, tablet, and mobile visual previews.
-- **Reader-controlled switching:** Places a semantic `<nav aria-label="Note placement">` radio group (`Author's default`, `Footnotes`, `Sidenotes`, plus opposite-margin button when both margins fit) above the first footnote reference on viewports `>= 1024px`, remembering reader choice in `localStorage` without page reloads, scroll jumps, or focus loss.
+- **Reader-controlled switching:** Places a semantic `<section aria-label="Note placement">` radio group (`Author's default`, `Footnotes`, `Sidenotes`, plus opposite-margin button when both margins fit) above the first footnote reference on viewports `>= 1024px`, remembering reader choice in `localStorage` without page reloads, scroll jumps, or focus loss.
 - **Collision-safe CSS Anchor Positioning:** Uses `anchor-name`, `position-anchor`, `anchor()`, `anchor-scope: all`, and inline `--msid-anchor` custom properties (`--msid-r-*`) to position existing `<li>` elements directly beside references and stack consecutive notes vertically.
 - **Automatic responsive & sidebar fallbacks:** Evaluates prose bounds, `overflow-x` clipping ancestors, classic sidebars, `.alignwide`/`.alignfull` blocks, sticky elements, and post-layout collision checks on every resize/zoom change without overwriting stored reader preferences.
 - **WCAG 2.2 AA & conditional loading:** Enqueues assets only on unlocked singular articles with rendered footnotes; supports dark mode, RTL, `forced-colors`, `prefers-reduced-motion`, print, and RSS feeds.
@@ -73,16 +73,17 @@ composer test
 npm run lint:js
 npm run lint:css
 npm run test:unit
-npx playwright test --project=chromium --project=webkit
+npm run test:e2e
 ```
 
-See [docs/browser-support.md](docs/browser-support.md) for Chromium `151`, WebKit `26.5`, and local macOS Firefox sandbox notes; full cross-engine Playwright runs (Chromium, Firefox, and WebKit) execute in Ubuntu CI via [.github/workflows/ci.yml](.github/workflows/ci.yml). Visual regression snapshots in `tests/e2e/visual-regression.spec.js-snapshots/` are keyed by OS (`*-darwin.png` locally, `*-linux.png` on Linux CI).
+See [docs/browser-support.md](docs/browser-support.md) for Chromium `151`, Firefox `159.0`, and WebKit `27.2` test results; full cross-engine Playwright runs execute both locally (`npm run test:e2e`) and in Ubuntu `24.04` CI via [.github/workflows/ci.yml](.github/workflows/ci.yml). Visual regression snapshots in `tests/e2e/visual-regression.spec.js-snapshots/` are keyed by OS (`*-darwin.png` locally, `*-linux.png` enforced on Ubuntu CI).
 
 ## Documentation
 
 - [Architecture Decision Records (ADRs)](docs/adr/0001-editor-extension-architecture.md) — [0001 Editor Extension](docs/adr/0001-editor-extension-architecture.md), [0002 CSS Anchor Positioning](docs/adr/0002-css-anchor-positioning-and-progressive-enhancement.md), [0003 WordPress Compatibility & Plugin Survey](docs/adr/0003-wordpress-version-compatibility-and-plugin-survey.md)
 - [Browser support & Bernat comparison](docs/browser-support.md)
 - [Accessibility (WCAG 2.2 AA)](docs/accessibility.md)
+- [Manual QA checklist (iPadOS, Safari, VoiceOver, NVDA)](docs/manual-qa-checklist.md)
 - [Theme integration & CSS custom properties](docs/theme-integration.md)
 - [Developer hooks & DOM state](docs/developers.md)
 - [Upstream Gutenberg opportunities](docs/upstream-gutenberg-opportunities.md)

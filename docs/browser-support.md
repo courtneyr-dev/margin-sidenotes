@@ -31,19 +31,21 @@ After applying `[data-msid-active="true"]`, `verifyPostLayout()` runs on the nex
 1. Computed `position` on the first `<li>` is `'absolute'` (`css-not-applied` otherwise).
 2. `hasVerticalOverlap( noteRects, 2 )` finds zero vertically overlapping sidenotes (`vertical-collision` otherwise).
 3. No sidenote extends past `[0, clientWidth]` or pushes `scrollWidth > clientWidth + 1` (`horizontal-overflow`).
-4. No sidenote overlaps measured prose column bounds (`prose-overlap`) or wide/sidebar obstructions (`element-overlap`).
+4. No sidenote overlaps measured prose column bounds (`prose-overlap`) or wide/sidebar/fixed/sticky obstructions (`element-overlap`).
 
-If any post-layout check fails, the controller records the diagnostic failure reason on `ol.wp-block-footnotes[data-msid-fallback-reason]`, restores end-of-article footnotes, and keeps that failure sticky across subsequent `ResizeObserver` callbacks.
+If any post-layout check fails, the controller records the diagnostic failure reason on `ol.wp-block-footnotes[data-msid-fallback-reason]`, restores end-of-article footnotes, suppresses self-triggered `ResizeObserver` re-evaluation loops, preserves reading position and focus inside `.msid-scope`, and announces the switch through the live region.
+
+Note that `horizontal-overflow` checks that all sidenotes fit within `[0, document.documentElement.clientWidth]` and that total `scrollWidth` does not grow beyond the pre-sidenote document baseline, preventing an unrelated theme scrollbar quirk from disabling sidenotes.
 
 ## Verified browser matrix
 
-| Browser engine | Playwright version tested | Observed E2E status | Visual & collision notes |
+| Browser engine | Playwright `1.65.2` version tested | Observed E2E status | Visual & collision notes |
 | --- | --- | --- | --- |
-| Chromium | `151.0.7922.34` | 20 / 20 passed | Full Gutenberg editor flow, Axe WCAG 2.2 AA, collision chaining, RTL, dark mode, and visual snapshots verified. |
-| WebKit | `26.5` | 19 / 19 passed (1 admin test Chromium-only) | Native `--msid-sidenote` collision chaining, long URL wrapping, inline SVG sizing, and visual snapshots verified cleanly. |
-| Firefox | `153.0` (`firefox-1538`) | Blocked locally by macOS sandbox | Configured in [playwright.config.js](../playwright.config.js) and Ubuntu CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)). Local `browserType.launch` hit `sandbox_extension_issue_file_to_process` (`Operation not permitted`) inside the macOS Seatbelt sandbox, so Firefox runtime execution remains unverified locally. |
+| Chromium | `151` | `22 / 22` passed | Full Gutenberg editor `.is-layout-constrained` right/left preview, light & dark Axe WCAG 2.2 AA scans, collision chaining, RTL, fixed corner detection, and visual snapshots verified. |
+| Firefox | `159.0` (`firefox-1572`) | `21 / 21` passed locally (`1` Chromium-only admin test skipped) and Ubuntu `24.04` CI | Upgrading from Playwright `1.62.1` (`firefox-1538`, which hit macOS Seatbelt `sandbox_extension_issue_file_to_process: Operation not permitted`) to Playwright `1.65.2` (`firefox-1572`) resolved local macOS execution; anchor positioning, collision stacking, dark/light Axe scans, and post-layout fallbacks pass across macOS and Ubuntu CI. |
+| WebKit | `27.2` (`webkit-2388`) | `21 / 21` passed (`1` Chromium-only admin test skipped) | Native `--msid-sidenote` collision chaining, long URL wrapping, inline SVG sizing, light & dark Axe scans, and visual snapshots verified cleanly. |
 
-Real physical iPadOS and desktop Safari hardware outside Playwright's macOS WebKit `26.5` binary were not tested manually.
+Real physical iPadOS and desktop Safari hardware checks remain open; follow the [manual QA checklist](manual-qa-checklist.md) to record hardware sign-off.
 
 ## Comparison with Vincent Bernat's approach
 

@@ -10,12 +10,12 @@ On each layout pass, `src/frontend/layout.js` performs four checks before activa
 
 1. **Text column bounds:** Measures standard prose paragraphs containing footnote references (ignoring `.alignwide`, `.alignfull`, and `.wp-block-footnotes`), rather than measuring the outer `.wp-block-post-content` wrapper.
 2. **Overflow and containment clipping:** Intersects `[0, document.documentElement.clientWidth]` with every ancestor whose computed `overflow-x` is `hidden`, `clip`, `auto`, or `scroll`, or whose `contain` includes `paint`, `strict`, or `content`.
-3. **Sibling and sidebar obstructions:** Scans visible sibling elements (such as classic sidebars) and internal wide blocks (`.alignwide`, `.alignfull`, `figure`, `table`, `pre`) that vertically overlap the article. Any sidebar occupying a side margin shrinks the available space on that side.
+3. **Sibling, sidebar, fixed, and sticky obstructions:** Scans visible sibling elements (such as classic sidebars), `position: fixed` side-margin corner widgets (even when nested in a header or footer), `position: sticky` widgets, and internal wide blocks (`.alignwide`, `.alignfull`, `figure`, `table`, `pre`). Any obstruction occupying a side margin shrinks the available space on that side.
 4. **Minimum margin threshold:** Activates only when unobstructed margin width is at least `minNoteWidth + marginGap + outerPadding` (`184px + 28px + 16px = 228px` by default).
 
 ## `theme.json` and visual inheritance
 
-- The reader control (`nav.msid-reader-control`) and sidenote list items inherit `font-family`, `color`, and background surface from the active theme.
+- The reader control (`section.msid-reader-control`) and sidenote list items inherit `font-family`, `color`, and background surface from the active theme.
 - Borders and highlight accents use `currentColor` mixed with transparency via CSS `color-mix()` so dark color schemes, Global Styles palettes, and `forced-colors` themes maintain readable contrast without custom overrides.
 - When `ol.wp-block-footnotes[data-msid-active="true"]` is active, outer `<ol>` borders, padding, background, and box-shadow are cleared so theme-styled block wrappers do not render an empty box at the bottom of the post.
 
