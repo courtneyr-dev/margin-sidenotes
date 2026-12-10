@@ -123,6 +123,10 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 				'data-msid-active',
 				'false'
 			);
+			await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
+				'data-msid-fallback-reason',
+				'author-default-footnotes'
+			);
 			await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 
 			const footnotesResults = await new AxeBuilder( { page } )
@@ -211,5 +215,25 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 		await returnLink.focus();
 		await returnLink.press( 'Enter' );
 		await expect( page ).toHaveURL( /#fn-demo-1-link$/ );
+	} );
+
+	test( 'maintains paired hover highlight when pointer moves onto nested child elements', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const firstNote = page.locator( '#fn-demo-1' );
+		const firstRef = page.locator( '[data-msid-ref][data-fn="fn-demo-1"]' );
+		const strongChild = page.locator( '#fn-demo-1 strong' );
+
+		await firstNote.hover();
+		await expect( firstNote ).toHaveClass( /msid-is-highlighted/ );
+		await expect( firstRef ).toHaveClass( /msid-is-highlighted/ );
+
+		await strongChild.hover();
+		await expect( firstNote ).toHaveClass( /msid-is-highlighted/ );
+		await expect( firstRef ).toHaveClass( /msid-is-highlighted/ );
 	} );
 } );

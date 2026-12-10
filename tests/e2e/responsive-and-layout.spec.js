@@ -50,17 +50,21 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 
 			if ( width < 768 ) {
 				expect( metrics.active ).toBe( 'false' );
+				expect( metrics.reason ).toBe( 'viewport-below-tablet' );
 			} else if ( width < 1024 ) {
 				// Twenty Twenty-Five centered 645px prose lacks 228px margin at 768-834px,
 				// so insufficient-margin fallback must keep notes at bottom.
 				expect( metrics.active ).toBe( 'false' );
+				expect( metrics.reason ).toBe( 'insufficient-margin' );
 			} else if ( width === 1024 ) {
 				// 1024px centered 640px leaves ~192px < 228px on each side -> safe fallback.
 				expect( metrics.active ).toBe( 'false' );
+				expect( metrics.reason ).toBe( 'insufficient-margin' );
 			} else if ( width === 1280 ) {
 				// In WordPress 7.2's `ipsum` theme, the 131px bottom-right sticky search button narrows
 				// the unobstructed right margin below 228px at 1280px, so right-margin sidenotes fall back.
 				expect( metrics.active ).toBe( 'false' );
+				expect( metrics.reason ).toBe( 'insufficient-margin' );
 			} else {
 				// 1440 and 1920 have >= 269px clear right margin beside sticky elements -> active sidenotes.
 				expect( metrics.active ).toBe( 'true' );

@@ -492,7 +492,6 @@ class SidenotesController {
 		this.appliedExtraBlockEnd = 0;
 		this.ignoreNextInternalResize = false;
 		this.baselineScrollWidth = document.documentElement.clientWidth;
-		this.currentState = null;
 
 		this.basePaddingBlockEnd =
 			parseFloat(
@@ -641,10 +640,8 @@ class SidenotesController {
 
 	/**
 	 * Evaluates geometry, breakpoints, and author placement, then verifies rendered layout.
-	 *
-	 * @param {() => void} [afterVerify] Optional callback invoked after post-layout verification.
 	 */
-	evaluate( afterVerify ) {
+	evaluate() {
 		if ( this.destroyed ) {
 			return;
 		}
@@ -698,13 +695,8 @@ class SidenotesController {
 			supportsAnchors: this.supportsAnchors,
 		} );
 
-		this.currentState = resolved;
-
 		if ( ! resolved.active || ! columnRect ) {
 			this.deactivate( this.anchorFailureReason || resolved.reason );
-			if ( typeof afterVerify === 'function' ) {
-				afterVerify();
-			}
 			return;
 		}
 
@@ -750,9 +742,6 @@ class SidenotesController {
 			}
 			this.ignoreNextInternalResize = false;
 			this.verifyPostLayout( columnRect, rawObstructions );
-			if ( typeof afterVerify === 'function' ) {
-				afterVerify();
-			}
 		} );
 	}
 
@@ -874,11 +863,6 @@ class SidenotesController {
 		this.list.removeAttribute( 'data-msid-side' );
 		if ( reason ) {
 			this.list.setAttribute( 'data-msid-fallback-reason', reason );
-		}
-
-		if ( this.currentState ) {
-			this.currentState.active = false;
-			this.currentState.side = null;
 		}
 	}
 

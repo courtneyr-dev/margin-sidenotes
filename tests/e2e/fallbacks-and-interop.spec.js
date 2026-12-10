@@ -75,6 +75,49 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 	} );
 
+	test( 'triggers element-overlap fallback when a wide block intersects a placed sidenote', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		await page.evaluate( () => {
+			const scope = document.querySelector( '.msid-scope' );
+			const noteRect = document
+				.querySelector( '#fn-demo-1' )
+				?.getBoundingClientRect();
+			if ( ! scope || ! noteRect ) {
+				return;
+			}
+			const wideOverlap = document.createElement( 'div' );
+			wideOverlap.className = 'alignwide';
+			wideOverlap.style.cssText = `position: fixed; left: ${ Math.round(
+				noteRect.left
+			) }px; top: ${ Math.round( noteRect.top ) }px; width: ${ Math.max(
+				80,
+				Math.round( noteRect.width )
+			) }px; height: ${ Math.max(
+				40,
+				Math.round( noteRect.height )
+			) }px; background: #ccc;`;
+			scope.appendChild( wideOverlap );
+		} );
+
+		await page.setViewportSize( { width: 1439, height: 900 } );
+		await waitForLayoutSettle( page );
+
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'element-overlap'
+		);
+		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
+	} );
+
 	test( 'emits zero reader controls in print media and emits clean RSS feed without sidenote attributes', async ( {
 		page,
 		request,
