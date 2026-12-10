@@ -200,27 +200,7 @@ class Assets {
 	}
 
 	/**
-	 * Returns localized UI strings passed to the frontend script.
-	 *
-	 * @return array<string, string> Translatable labels and status announcements.
-	 */
-	public function get_frontend_strings(): array {
-		return [
-			'controlLabel'       => __( 'Note placement', 'margin-sidenotes' ),
-			'optionDefault'      => __( "Author's default", 'margin-sidenotes' ),
-			'optionFootnotes'    => __( 'Footnotes', 'margin-sidenotes' ),
-			'optionSidenotes'    => __( 'Sidenotes', 'margin-sidenotes' ),
-			'moveLeft'           => __( 'Move to left margin', 'margin-sidenotes' ),
-			'moveRight'          => __( 'Move to right margin', 'margin-sidenotes' ),
-			'announcedFootnotes' => __( 'Showing notes as footnotes at the end of the article.', 'margin-sidenotes' ),
-			'announcedRight'     => __( 'Showing notes as sidenotes in the right margin.', 'margin-sidenotes' ),
-			'announcedLeft'      => __( 'Showing notes as sidenotes in the left margin.', 'margin-sidenotes' ),
-			'announcedDefault'   => __( "Restored author's default note placement.", 'margin-sidenotes' ),
-		];
-	}
-
-	/**
-	 * Enqueues frontend style, script, and localized inline configuration once.
+	 * Enqueues frontend style, script, and inline layout configuration once.
 	 *
 	 * @param int $post_id Current post ID.
 	 */
@@ -231,7 +211,6 @@ class Assets {
 		if ( ! $this->config_attached ) {
 			$this->config_attached = true;
 			$payload               = $this->block_extension->get_config( $post_id );
-			$payload['strings']    = $this->get_frontend_strings();
 
 			$encoded = wp_json_encode( $payload, JSON_HEX_TAG | JSON_HEX_AMP );
 			if ( ! is_string( $encoded ) ) {

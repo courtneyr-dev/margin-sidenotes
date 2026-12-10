@@ -14,10 +14,10 @@ WordPress 6.3 introduced `core/footnotes` together with the `core/footnote` Rich
 
 When an author clicks the Footnote button in a RichText toolbar (`format.tsx`), WordPress inserts a `<sup data-fn="fn-...">` reference, generates a footnote entry inside the `footnotes` post meta JSON array, and creates a `core/footnotes` block automatically if one is not already present.
 
-We evaluated three official Gutenberg extension APIs for exposing author-controlled default placement:
+We evaluated three official Gutenberg extension APIs for exposing author-controlled note placement:
 
 1. **Block Variations API (`registerBlockVariation`):** Designed to pre-fill attributes or inner blocks when inserting variants from the block inserter or switching via the transform menu. Because `core/footnotes` sets `inserter: false` and `multiple: false`, variations cannot appear in the inserter, and adding an `active` variation for `sidenotesPlacement` creates awkward "transform to variation" UX for an auto-managed block.
-2. **Block Styles API (`registerBlockStyle`):** Appends `is-style-*` CSS classes to the block wrapper. Block styles work cleanly for purely visual themes, but they store presentation choices as CSS class names rather than structured semantic attributes, cannot render custom radio descriptions or localized LTR/RTL labels with contextual help text (`Readers on larger screens can choose their preferred note placement. Smaller screens display traditional footnotes automatically.`), and lack enum schema validation on `register_block_type_args`.
+2. **Block Styles API (`registerBlockStyle`):** Appends `is-style-*` CSS classes to the block wrapper. Block styles work cleanly for purely visual themes, but they store presentation choices as CSS class names rather than structured semantic attributes, cannot render custom radio descriptions or localized LTR/RTL labels with contextual help text (`Smaller screens and narrow themes display traditional footnotes automatically.`), and lack enum schema validation on `register_block_type_args`.
 3. **Registered block attribute + `InspectorControls` (`register_block_type_args` + `editor.BlockEdit`):** Adds a single optional `sidenotesPlacement` string attribute (`"footnotes"` | `"inline-end"` | `"inline-start"`, default `"footnotes"`) on `core/footnotes` in PHP and JS, paired with an `InspectorControls` `RadioControl` and an `editor.BlockListBlock` preview wrapper.
 
 ## Decision

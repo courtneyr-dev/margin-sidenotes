@@ -7,8 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [1.0.0] - 2026-12-09
 
 ### Added
-- Author **Note placement** setting on WordPress Core's `core/footnotes` block (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin` with RTL-aware labels and responsive desktop/tablet/mobile editor preview).
+- Author **Note placement** setting on WordPress Core's `core/footnotes` block (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin` with RTL-aware labels and prose-aligned editor preview).
 - Progressive CSS Anchor Positioning layout (`--msid-anchor`, `anchor()`, `--msid-sidenote` collision stacking, logical inline offsets, and trailing article bottom clearance).
-- Accessible reader **Note placement** preference selector on eligible viewports (`>= 1024px`) with live switching, scroll/focus preservation, optional opposite-margin toggle when both margins fit, and resilient `localStorage` persistence.
-- Automatic responsive, obstruction, sidebar, overflow, and post-layout collision fallbacks preserving native end-of-article footnotes.
+- Automatic responsive, obstruction, sidebar, overflow, and post-layout collision fallbacks preserving native end-of-article footnotes with zero frontend preference bar or `localStorage`.
 - Conditional asset loading (only loaded on eligible singular articles with rendered footnotes), PHPUnit + Node unit test suites, and cross-browser Playwright E2E + Axe + visual regression suites.

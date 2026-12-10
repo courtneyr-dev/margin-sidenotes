@@ -106,14 +106,14 @@ const withSidenotesInspector = createHigherOrderComponent( ( BlockEdit ) => {
 						>
 							<RadioControl
 								label={ __(
-									'Author default placement',
+									'Note placement',
 									'margin-sidenotes'
 								) }
 								hideLabelFromVision
 								selected={ placement }
 								options={ options }
 								help={ __(
-									'Readers on larger screens can choose their preferred note placement. Smaller screens display traditional footnotes automatically.',
+									'Smaller screens and narrow themes display traditional footnotes automatically.',
 									'margin-sidenotes'
 								) }
 								onChange={ ( nextPlacement ) =>

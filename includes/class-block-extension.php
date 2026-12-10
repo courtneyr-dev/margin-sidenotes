@@ -98,19 +98,16 @@ class Block_Extension {
 	 */
 	public function get_config( int $post_id = 0 ): array {
 		$defaults = [
-			'breakpoints'           => [
-				'tablet'  => 768,
-				'desktop' => 1024,
+			'breakpoints' => [
+				'tablet' => 768,
 			],
-			'layout'                => [
+			'layout'      => [
 				'minNoteWidth' => 184,
 				'maxNoteWidth' => 280,
 				'marginGap'    => 28,
 				'outerPadding' => 16,
 				'noteGap'      => 16,
 			],
-			'allowReaderSideChoice' => true,
-			'storageKey'            => 'msid_note_placement',
 		];
 
 		/**
@@ -130,34 +127,22 @@ class Block_Extension {
 		$breakpoints = is_array( $filtered['breakpoints'] ?? null ) ? $filtered['breakpoints'] : [];
 		$layout      = is_array( $filtered['layout'] ?? null ) ? $filtered['layout'] : [];
 
-		$tablet  = max( 320, absint( $breakpoints['tablet'] ?? $defaults['breakpoints']['tablet'] ) );
-		$desktop = max( $tablet, absint( $breakpoints['desktop'] ?? $defaults['breakpoints']['desktop'] ) );
+		$tablet = max( 320, absint( $breakpoints['tablet'] ?? $defaults['breakpoints']['tablet'] ) );
 
 		$min_note_width = max( 120, absint( $layout['minNoteWidth'] ?? $defaults['layout']['minNoteWidth'] ) );
 		$max_note_width = max( $min_note_width, absint( $layout['maxNoteWidth'] ?? $defaults['layout']['maxNoteWidth'] ) );
 
-		$storage_key = is_string( $filtered['storageKey'] ?? null )
-			? sanitize_key( $filtered['storageKey'] )
-			: $defaults['storageKey'];
-
-		if ( '' === $storage_key ) {
-			$storage_key = $defaults['storageKey'];
-		}
-
 		return [
-			'breakpoints'           => [
-				'tablet'  => $tablet,
-				'desktop' => $desktop,
+			'breakpoints' => [
+				'tablet' => $tablet,
 			],
-			'layout'                => [
+			'layout'      => [
 				'minNoteWidth' => $min_note_width,
 				'maxNoteWidth' => $max_note_width,
 				'marginGap'    => max( 8, absint( $layout['marginGap'] ?? $defaults['layout']['marginGap'] ) ),
 				'outerPadding' => max( 0, absint( $layout['outerPadding'] ?? $defaults['layout']['outerPadding'] ) ),
 				'noteGap'      => max( 4, absint( $layout['noteGap'] ?? $defaults['layout']['noteGap'] ) ),
 			],
-			'allowReaderSideChoice' => (bool) ( $filtered['allowReaderSideChoice'] ?? $defaults['allowReaderSideChoice'] ),
-			'storageKey'            => $storage_key,
 		];
 	}
 }

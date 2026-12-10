@@ -3,7 +3,7 @@
 	"meta": {
 		"title": "Margin Sidenotes Demo",
 		"author": "Courtney Robertson",
-		"description": "Try Margin Sidenotes with sample articles featuring stacked sidenotes, long notes, RTL layout, and reader placement controls."
+		"description": "Try Margin Sidenotes with sample articles featuring stacked sidenotes, long notes, RTL layout, and automatic responsive fallbacks."
 	},
 	"landingPage": "/sidenotes-demo/",
 	"preferredVersions": {

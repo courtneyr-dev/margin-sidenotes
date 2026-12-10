@@ -46,7 +46,7 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 			'data-msid-fallback-reason',
 			'unsupported-css'
 		);
-		await expect( page.locator( '.msid-reader-control' ) ).toBeHidden();
+		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 	} );
 
 	test( 'triggers automatic fallback when post-layout check detects overlapping sidenotes', async ( {
@@ -72,10 +72,10 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 			'data-msid-fallback-reason',
 			'vertical-collision'
 		);
-		await expect( page.locator( '.msid-reader-control' ) ).toBeHidden();
+		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 	} );
 
-	test( 'hides reader control in print media and emits clean RSS feed without sidenote attributes', async ( {
+	test( 'emits zero reader controls in print media and emits clean RSS feed without sidenote attributes', async ( {
 		page,
 		request,
 	} ) => {
@@ -84,7 +84,7 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 		await waitForLayoutSettle( page );
 
 		await page.emulateMedia( { media: 'print' } );
-		await expect( page.locator( '.msid-reader-control' ) ).toBeHidden();
+		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 
 		const feedResponse = await request.get( '/sidenotes-demo/feed/' );
 		expect( feedResponse.status() ).toBe( 200 );

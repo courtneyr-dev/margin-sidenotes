@@ -14,7 +14,7 @@ Every active sidenote rule sits inside a strict feature query in [src/frontend/s
 )
 ```
 
-Before activating margin layout, `supportsAnchorPositioning()` in [src/frontend/view.js](../src/frontend/view.js) runs the identical `CSS.supports()` checks in JavaScript. If any clause returns `false`, the plugin leaves footnotes at the end of the article (`data-msid-fallback-reason="unsupported-css"`) and hides the reader control.
+Before activating margin layout, `supportsAnchorPositioning()` in [src/frontend/view.js](../src/frontend/view.js) runs the identical `CSS.supports()` checks in JavaScript. If any clause returns `false`, the plugin leaves footnotes at the end of the article (`data-msid-fallback-reason="unsupported-css"`).
 
 ### Why we emit inline `--msid-anchor` custom properties instead of typed `attr()`
 
@@ -33,7 +33,7 @@ After applying `[data-msid-active="true"]`, `verifyPostLayout()` runs on the nex
 3. No sidenote extends past `[0, clientWidth]` or pushes `scrollWidth` past `Math.max( clientWidth + 1, baselineScrollWidth + 1 )` (`horizontal-overflow`).
 4. No sidenote overlaps measured prose column bounds (`prose-overlap`) or wide/sidebar/fixed/sticky obstructions (`element-overlap`).
 
-If any post-layout check fails, the controller records the diagnostic failure reason on `ol.wp-block-footnotes[data-msid-fallback-reason]`, restores end-of-article footnotes, suppresses self-triggered `ResizeObserver` re-evaluation loops, preserves reading position and focus inside `.msid-scope`, and announces the switch through the live region.
+If any post-layout check fails, the controller records the diagnostic failure reason on `ol.wp-block-footnotes[data-msid-fallback-reason]`, restores end-of-article footnotes, suppresses self-triggered `ResizeObserver` re-evaluation loops, and preserves reading position and focus inside `.msid-scope`.
 
 Note that `horizontal-overflow` checks that all sidenotes fit within `[0, document.documentElement.clientWidth]` and that total `scrollWidth` does not grow beyond the pre-sidenote document baseline, preventing an unrelated theme scrollbar quirk from disabling sidenotes.
 
@@ -55,6 +55,6 @@ Physical iPadOS and desktop Safari hardware checks passed on `2026-12-10` (devic
 | Narrow-screen fallback | Places notes immediately after the paragraph containing the reference | Restores traditional WordPress footnotes at the end of the article (`footnotes` baseline) |
 | Anchor binding | CSS typed `attr(... type(<custom-ident>))` | Deterministic `--msid-anchor` CSS custom properties with `--msid-r-` prefix |
 | Collision safety net | CSS `anchor()` chaining (`luffy1.sidenotes.css`) | CSS `anchor()` chaining plus `verifyPostLayout()` geometry checks for older WebKit builds and tight themes |
-| Reader & author control | Fixed site presentation | Author setting (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin`) plus desktop reader selector with `localStorage` |
+| Placement control | Fixed site presentation | Per-block author setting (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin`) |
 | Theme layout protection | Authored for a known site stylesheet | Measures prose bounds, `overflow-x` clipping ancestors, classic sidebars, `.alignwide`/`.alignfull` blocks, and sticky elements at runtime |
 | Trailing clearance | Handled in site CSS | Dynamically adjusts `--msid-extra-block-end` on `.msid-scope` so final sidenotes never cover comments or post navigation |

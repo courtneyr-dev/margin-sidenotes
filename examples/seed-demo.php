@@ -89,17 +89,17 @@ if ( ! function_exists( 'msid_seed_demo_posts' ) ) {
 			],
 			'footnotes-default-demo'  => [
 				'post_title'   => 'Footnotes Default Demo',
-				'post_content' => '<!-- wp:paragraph --><p>This article keeps traditional footnotes as the author default.<sup data-fn="fn-def-1" class="fn"><a href="#fn-def-1" id="fn-def-1-link">1</a></sup></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Readers on viewports 1024px and wider can switch to Sidenotes using the reader preference control above.<sup data-fn="fn-def-2" class="fn"><a href="#fn-def-2" id="fn-def-2-link">2</a></sup></p><!-- /wp:paragraph --><!-- wp:footnotes /-->',
+				'post_content' => '<!-- wp:paragraph --><p>This article keeps traditional footnotes as the author placement setting.<sup data-fn="fn-def-1" class="fn"><a href="#fn-def-1" id="fn-def-1-link">1</a></sup></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Authors control whether a post stays at the bottom or renders in a wide margin, with zero frontend preference bar.<sup data-fn="fn-def-2" class="fn"><a href="#fn-def-2" id="fn-def-2-link">2</a></sup></p><!-- /wp:paragraph --><!-- wp:footnotes /-->',
 				'meta'         => [
 					'footnotes' => wp_json_encode(
 						[
 							[
 								'id'      => 'fn-def-1',
-								'content' => 'Default author presentation is traditional footnotes at the bottom.',
+								'content' => 'Author placement setting is traditional footnotes at the bottom.',
 							],
 							[
 								'id'      => 'fn-def-2',
-								'content' => 'Reader preference persists across articles via first-party browser storage.',
+								'content' => 'Automatic layout guards keep end-of-article footnotes clean across all viewports.',
 							],
 						]
 					),
