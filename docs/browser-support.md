@@ -45,7 +45,7 @@ Note that `horizontal-overflow` checks that all sidenotes fit within `[0, docume
 | Firefox | `159.0` (`firefox-1572`) | `21 / 21` passed locally (`1` Chromium-only admin test skipped) and Ubuntu `24.04` CI | Upgrading from Playwright `1.62.1` (`firefox-1538`, which hit macOS Seatbelt `sandbox_extension_issue_file_to_process: Operation not permitted`) to Playwright `1.65.2` (`firefox-1572`) resolved local macOS execution; anchor positioning, collision stacking, dark/light Axe scans, and post-layout fallbacks pass across macOS and Ubuntu CI. |
 | WebKit | `27.2` (`webkit-2388`) | `21 / 21` passed (`1` Chromium-only admin test skipped) | Native `--msid-sidenote` collision chaining, long URL wrapping, inline SVG sizing, light & dark Axe scans, and visual snapshots verified cleanly. |
 
-Real physical iPadOS and desktop Safari hardware checks remain open; follow the [manual QA checklist](manual-qa-checklist.md) to record hardware sign-off.
+Physical iPadOS and desktop Safari hardware checks passed on `2026-12-10` (device/OS versions not recorded separately); standalone Windows NVDA checks remain open in the [manual QA checklist](manual-qa-checklist.md).
 
 ## Comparison with Vincent Bernat's approach
 

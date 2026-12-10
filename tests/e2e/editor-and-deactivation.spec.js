@@ -90,21 +90,12 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 
 			await page.getByRole( 'radio', { name: 'Sidenotes — right margin' } ).check();
 
-			// Verify desktop preview attribute on core/footnotes block in editor iframe.
+			// Verify desktop preview label via computed pseudo-element inside the editor iframe.
 			const editorFootnotes = editorFrame.locator( 'ol.wp-block-footnotes' );
 			await expect( editorFootnotes ).toHaveAttribute(
 				'data-msid-editor-placement',
 				'inline-end'
 			);
-			await page.screenshot( {
-				path: require( 'path' ).resolve(
-					__dirname,
-					'../../docs/screenshots/editor-inspector-and-preview.png'
-				),
-				fullPage: false,
-			} );
-
-			// Verify desktop preview label via computed pseudo-element inside the editor iframe.
 			await expect
 				.poll( () =>
 					editorFootnotes.evaluate(
@@ -115,7 +106,27 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 							).content
 					)
 				)
-				.toContain( 'Sidenotes preview' );
+				.toContain( 'Right-margin sidenotes when published' );
+
+			// Verify core/footnotes remains aligned with the prose column instead of shifting narrow/side-only.
+			const proseParagraph = editorFrame
+				.locator( 'p' )
+				.filter( { hasText: 'Editor-authored prose needing a sidenote.' } )
+				.first();
+			const paraBox = await proseParagraph.boundingBox();
+			const footnotesBox = await editorFootnotes.boundingBox();
+			expect( paraBox ).not.toBeNull();
+			expect( footnotesBox ).not.toBeNull();
+			expect( Math.abs( footnotesBox.x - paraBox.x ) ).toBeLessThanOrEqual( 24 );
+			expect( footnotesBox.width ).toBeGreaterThanOrEqual( paraBox.width - 24 );
+
+			await page.screenshot( {
+				path: require( 'path' ).resolve(
+					__dirname,
+					'../../docs/screenshots/editor-inspector-and-preview.png'
+				),
+				fullPage: false,
+			} );
 
 			// Verify Tablet preview keeps sidenotes preview indicator cleanly within 780px frame.
 			await page.evaluate( () => {
@@ -132,7 +143,7 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 							).content
 					)
 				)
-				.toContain( 'Sidenotes preview' );
+				.toContain( 'Right-margin sidenotes when published' );
 
 			// Verify Mobile preview collapses visually via View menu while keeping block editable.
 			const previewToggle = page.getByRole( 'button', { name: 'View', exact: true } );
@@ -150,7 +161,7 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 							).content
 					)
 				)
-				.toContain( 'Mobile preview — displays as traditional footnotes' );
+				.toContain( 'Mobile preview: displays as traditional footnotes' );
 
 			// Switch back to Desktop before publishing.
 			await page.evaluate( () => {
