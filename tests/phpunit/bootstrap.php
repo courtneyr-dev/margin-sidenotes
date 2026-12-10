@@ -262,7 +262,7 @@ function sanitize_key( string $key ): string {
 }
 
 function __( string $text, string $domain = 'default' ): string {
-	return $text;
+	return (string) apply_filters( 'gettext', $text, $text, $domain );
 }
 
 function __return_true(): bool {

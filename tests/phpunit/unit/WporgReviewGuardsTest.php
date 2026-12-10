@@ -96,4 +96,27 @@ final class WporgReviewGuardsTest extends TestCase {
 			$this->assertFileExists( $root . '/' . $relative );
 		}
 	}
+
+	public function test_readme_declares_source_code_repository_and_build_steps(): void {
+		$root   = dirname( __DIR__, 3 );
+		$readme = file_get_contents( $root . '/readme.txt' );
+
+		$this->assertIsString( $readme );
+		$this->assertMatchesRegularExpression( '/^== Source [Cc]ode ==$/m', $readme );
+		$this->assertStringContainsString( 'https://github.com/courtneyr-dev/margin-sidenotes', $readme );
+		$this->assertStringContainsString( 'npm run build', $readme );
+	}
+
+	public function test_blueprint_sets_target_folder_name_matching_seed_path(): void {
+		$root      = dirname( __DIR__, 3 );
+		$raw       = file_get_contents( $root . '/blueprint.json' );
+		$blueprint = json_decode( (string) $raw, true );
+
+		$this->assertIsArray( $blueprint );
+		$steps         = $blueprint['steps'] ?? [];
+		$install_step  = $steps[0] ?? [];
+		$target_folder = $install_step['options']['targetFolderName'] ?? null;
+
+		$this->assertSame( 'margin-sidenotes', $target_folder );
+	}
 }

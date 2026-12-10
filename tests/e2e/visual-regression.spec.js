@@ -7,8 +7,12 @@ const SCREENSHOT_DIR = path.resolve( __dirname, '../../docs/screenshots' );
 function shouldCompareScreenshot( snapshotName, browserName, testInfo ) {
 	if (
 		testInfo.config.updateSnapshots === 'all' ||
-		testInfo.config.updateSnapshots === 'changed'
+		testInfo.config.updateSnapshots === 'changed' ||
+		testInfo.config.updateSnapshots === 'missing'
 	) {
+		return true;
+	}
+	if ( Boolean( process.env.CI ) && process.platform === 'linux' ) {
 		return true;
 	}
 	const snapshotPath = path.join(
@@ -20,12 +24,25 @@ function shouldCompareScreenshot( snapshotName, browserName, testInfo ) {
 }
 
 async function waitForLayoutSettle( page ) {
-	await page.evaluate(
-		() =>
-			new Promise( ( resolve ) =>
-				requestAnimationFrame( () => requestAnimationFrame( resolve ) )
-			)
-	);
+	await page.evaluate( async () => {
+		if ( document.fonts && document.fonts.ready ) {
+			await document.fonts.ready;
+		}
+		await Promise.all(
+			Array.from( document.images ).map( ( img ) => {
+				if ( img.complete ) {
+					return img.decode().catch( () => {} );
+				}
+				return new Promise( ( resolve ) => {
+					img.addEventListener( 'load', resolve, { once: true } );
+					img.addEventListener( 'error', resolve, { once: true } );
+				} );
+			} )
+		);
+		await new Promise( ( resolve ) =>
+			requestAnimationFrame( () => requestAnimationFrame( resolve ) )
+		);
+	} );
 }
 
 test.describe( 'Visual Regression & Documentation Screenshots', () => {

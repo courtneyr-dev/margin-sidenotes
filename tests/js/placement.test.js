@@ -75,4 +75,33 @@ test( 'resolvePlacement enforces responsive breakpoints across all 11 matrix wid
 	assert.equal( unsupported.active, false );
 	assert.equal( unsupported.showControl, false );
 	assert.equal( unsupported.reason, 'unsupported-css' );
+
+	// Persisted side preference falls back to the opposite viable margin instead of getting stuck.
+	const leftStoredRightOnly = resolvePlacement( {
+		viewportWidth: 1440,
+		authorPlacement: 'footnotes',
+		readerPreference: 'inline-start',
+		canEnd: true,
+		canStart: false,
+		supportsAnchors: true,
+		allowReaderSideChoice: true,
+	} );
+	assert.equal( leftStoredRightOnly.active, true );
+	assert.equal( leftStoredRightOnly.side, 'inline-end' );
+	assert.equal( leftStoredRightOnly.showControl, true );
+	assert.equal( leftStoredRightOnly.showSideSwitch, false );
+
+	const rightStoredLeftOnly = resolvePlacement( {
+		viewportWidth: 1440,
+		authorPlacement: 'footnotes',
+		readerPreference: 'inline-end',
+		canEnd: false,
+		canStart: true,
+		supportsAnchors: true,
+		allowReaderSideChoice: true,
+	} );
+	assert.equal( rightStoredLeftOnly.active, true );
+	assert.equal( rightStoredLeftOnly.side, 'inline-start' );
+	assert.equal( rightStoredLeftOnly.showControl, true );
+	assert.equal( rightStoredLeftOnly.showSideSwitch, false );
 } );

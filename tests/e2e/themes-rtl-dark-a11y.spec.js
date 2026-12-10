@@ -85,29 +85,73 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 	test( 'passes Axe WCAG 2.2 AA scans in light and dark modes for both footnotes and sidenotes', async ( {
 		page,
 	} ) => {
-		await page.setViewportSize( { width: 1440, height: 900 } );
-		await page.goto( '/sidenotes-demo/?msid_test_dark=1' );
+		const axeTags = [
+			'wcag2a',
+			'wcag2aa',
+			'wcag21a',
+			'wcag21aa',
+			'wcag22aa',
+		];
+
+		for ( const url of [ '/sidenotes-demo/', '/sidenotes-demo/?msid_test_dark=1' ] ) {
+			await page.setViewportSize( { width: 1440, height: 900 } );
+			await page.goto( url );
+			await waitForLayoutSettle( page );
+
+			await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
+				'data-msid-active',
+				'true'
+			);
+
+			const sidenotesResults = await new AxeBuilder( { page } )
+				.include( '.msid-scope' )
+				.withTags( axeTags )
+				.analyze();
+			expect( sidenotesResults.violations ).toEqual( [] );
+
+			await page.getByRole( 'radio', { name: 'Footnotes' } ).check();
+			await waitForLayoutSettle( page );
+
+			const footnotesResults = await new AxeBuilder( { page } )
+				.include( '.msid-scope' )
+				.withTags( axeTags )
+				.analyze();
+			expect( footnotesResults.violations ).toEqual( [] );
+
+			// Reset reader preference before the next theme pass.
+			await page.getByRole( 'radio', { name: "Author's default" } ).check();
+			await waitForLayoutSettle( page );
+		}
+	} );
+
+	test( 'detects fixed corner widgets nested inside footer and prevents sidenote overlap', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1280, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		// Inject a footer-nested fixed floating widget extending into the right margin.
+		await page.evaluate( () => {
+			let footer = document.querySelector( 'footer' );
+			if ( ! footer ) {
+				footer = document.createElement( 'footer' );
+				document.body.appendChild( footer );
+			}
+			const widget = document.createElement( 'div' );
+			widget.id = 'msid-test-fixed-corner';
+			widget.textContent = 'Help';
+			widget.style.cssText =
+				'position: fixed; right: 12px; bottom: 24px; width: 220px; height: 48px; background: #111; color: #fff;';
+			footer.appendChild( widget );
+		} );
+		await page.setViewportSize( { width: 1279, height: 900 } );
 		await waitForLayoutSettle( page );
 
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
 			'data-msid-active',
-			'true'
+			'false'
 		);
-
-		const sidenotesResults = await new AxeBuilder( { page } )
-			.include( '.msid-scope' )
-			.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
-			.analyze();
-		expect( sidenotesResults.violations ).toEqual( [] );
-
-		await page.getByRole( 'radio', { name: 'Footnotes' } ).check();
-		await waitForLayoutSettle( page );
-
-		const footnotesResults = await new AxeBuilder( { page } )
-			.include( '.msid-scope' )
-			.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
-			.analyze();
-		expect( footnotesResults.violations ).toEqual( [] );
 	} );
 
 	test( 'supports full keyboard navigation between reference links and sidenote return links', async ( {

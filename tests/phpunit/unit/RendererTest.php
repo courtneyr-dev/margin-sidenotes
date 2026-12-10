@@ -113,4 +113,49 @@ final class RendererTest extends TestCase {
 		$this->assertStringContainsString( 'data-msid-ref="1"', $out );
 		$this->assertStringContainsString( 'data-msid-anchor="' . $anchor . '"', $out );
 	}
+
+	public function test_filter_post_content_respects_msid_is_eligible_context_filter_on_singular_view(): void {
+		MSID_Test_State::$post_meta[1]['footnotes'] = wp_json_encode(
+			[
+				[
+					'id'      => 'fn-filtered',
+					'content' => 'Filtered note',
+				],
+			]
+		);
+
+		add_filter( 'msid_is_eligible_context', '__return_false' );
+
+		$content = '<p>Text<sup data-fn="fn-filtered" class="fn"><a href="#fn-filtered" id="fn-filtered-link">1</a></sup>.</p>';
+		$out     = $this->renderer->filter_post_content( $content );
+
+		$this->assertStringNotContainsString( 'data-msid-ref', $out );
+		$this->assertStringNotContainsString( '--msid-anchor', $out );
+	}
+
+	public function test_filter_footnotes_block_keeps_password_protected_post_inert_even_when_filtered(): void {
+		MSID_Test_State::$globals['password_required_ids'] = [ 1 ];
+		MSID_Test_State::$post_meta[1]['footnotes']          = wp_json_encode(
+			[
+				[
+					'id'      => 'fn-secret',
+					'content' => 'Secret',
+				],
+			]
+		);
+
+		add_filter( 'msid_is_eligible_context', '__return_true' );
+
+		$html = '<ol class="wp-block-footnotes"><li id="fn-secret">Secret</li></ol>';
+		$out  = $this->renderer->filter_footnotes_block(
+			$html,
+			[
+				'blockName' => 'core/footnotes',
+				'attrs'     => [ 'sidenotesPlacement' => 'inline-end' ],
+			],
+			new WP_Block( [], [ 'postId' => 1 ] )
+		);
+
+		$this->assertStringNotContainsString( 'data-msid-footnotes', $out );
+	}
 }
