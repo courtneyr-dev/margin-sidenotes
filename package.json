@@ -1,0 +1,24 @@
+{
+  "name": "sidenotes-for-wordpress",
+  "version": "1.0.0",
+  "description": "Responsive CSS anchor-positioned sidenotes for the native WordPress Footnotes block with reader-controlled placement.",
+  "author": "Courtney Robertson",
+  "license": "GPL-2.0-or-later",
+  "main": "build/editor/index.js",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "format": "wp-scripts format src",
+    "lint:js": "wp-scripts lint-js src",
+    "lint:css": "wp-scripts lint-style \"src/**/*.css\"",
+    "test:unit": "node --test \"tests/js/*.test.js\"",
+    "test:e2e": "playwright test",
+    "plugin-zip": "wp-scripts plugin-zip"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.62.1",
+    "@wordpress/scripts": "37.1.0",
+    "@wp-playground/cli": "3.1.62"
+  }
+}

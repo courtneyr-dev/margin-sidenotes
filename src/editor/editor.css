@@ -1,0 +1,65 @@
+/* Editor preview styles for core/footnotes with sidenote placement selected.
+ * Keeps native RichText editing intact across desktop, tablet, and mobile.
+ */
+
+@media (min-width: 768px) {
+
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-end"],
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-start"] {
+		box-sizing: border-box;
+		max-width: min(100%, 22rem);
+		list-style-position: inside;
+		padding-block: 0.75rem;
+		font-size: 0.9em;
+		line-height: 1.5;
+	}
+
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-end"] {
+		margin-inline-start: auto;
+		margin-inline-end: 0;
+		padding-inline-start: 1rem;
+		padding-inline-end: 0.5rem;
+		border-inline-start: 2px solid color-mix(in srgb, currentcolor 32%, transparent);
+	}
+
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-start"] {
+		margin-inline-start: 0;
+		margin-inline-end: auto;
+		padding-inline-start: 0.5rem;
+		padding-inline-end: 1rem;
+		border-inline-end: 2px solid color-mix(in srgb, currentcolor 32%, transparent);
+	}
+
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-end"]::before,
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-start"]::before {
+		content: attr(data-sfwp-editor-label);
+		display: block;
+		margin-block-end: 0.5rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.4;
+		opacity: 0.78;
+	}
+}
+
+@media (max-width: 767px) {
+
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-end"]::before,
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-start"]::before {
+		content: attr(data-sfwp-editor-mobile-label);
+		display: block;
+		margin-block-end: 0.5rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.4;
+		opacity: 0.78;
+	}
+}
+
+@media (forced-colors: active) {
+
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-end"],
+	ol.wp-block-footnotes[data-sfwp-editor-placement="inline-start"] {
+		border-color: CanvasText;
+	}
+}

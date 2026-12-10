@@ -1,0 +1,23 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 6
+	paths:
+		- includes/
+		- sidenotes-for-wordpress.php
+	excludePaths:
+		- vendor/
+		- node_modules/ (?)
+		- build/ (?)
+		- tests/ (?)
+	bootstrapFiles:
+		- vendor/autoload.php
+	scanFiles:
+		- sidenotes-for-wordpress.php
+	parallel:
+		maximumNumberOfProcesses: 1
+		processTimeout: 600.0
+	treatPhpDocTypesAsCertain: false
+	ignoreErrors:
+		- '#Constant SFWP_[A-Z_]+ not found\.#'
