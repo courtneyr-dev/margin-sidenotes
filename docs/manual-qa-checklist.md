@@ -34,7 +34,7 @@ Alternatively, use the WordPress Playground link posted by [.github/workflows/pl
 | --- | --- | --- |
 | iPad portrait (`768px` / `820px` / `834px`) on `/sidenotes-demo/` | Centered narrow prose falls back automatically to end-of-article footnotes; zero horizontal scroll | Passed (Courtney Robertson, 2026-12-10; device/OS versions not recorded separately; prior pass) |
 | iPad portrait (`768px`–`834px`) on an editorial layout with `>= 228px` clear margin | Author's margin placement activates cleanly when space fits | Passed (Courtney Robertson, 2026-12-10; device/OS versions not recorded separately; prior pass) |
-| iPad landscape (`1024px+`) on `/footnotes-default-demo/` | Author's `footnotes` placement stays at the end of the article cleanly without extra UI bars | Re-verify after removing reader control (`2026-12-10`) |
+| iPad landscape (`1024px+`) on `/footnotes-default-demo/` | Author's `footnotes` placement stays at the end of the article cleanly without extra UI bars | Approved as done (Courtney Robertson, 2026-12-10; device/OS versions not recorded separately) |
 | Device rotation (landscape -> portrait -> landscape) | Rotating to portrait restores end-of-article footnotes automatically; rotating back restores the author's sidenotes placement when space fits | Passed (Courtney Robertson, 2026-12-10; device/OS versions not recorded separately; prior pass) |
 | Pinch zoom & Safari text zoom (`200%`) | When zoom shrinks unobstructed margin below `228px`, notes drop cleanly to the bottom with zero clipping or horizontal scroll | Passed (Courtney Robertson, 2026-12-10; device/OS versions not recorded separately; prior pass) |
 | Touch target spacing & tap comfort | Superscript refs and `↩︎` return links activate cleanly without accidental neighboring taps | Passed (Courtney Robertson, 2026-12-10; device/OS versions not recorded separately; prior pass) |
@@ -46,15 +46,15 @@ Test VoiceOver on macOS (`Command+F5` + Safari) and iOS (iPad/iPhone Safari), pl
 
 | Check | Expected outcome | Status |
 | --- | --- | --- |
-| Linear article reading order | Screen reader reads paragraphs straight through without mid-sentence interruption, then reads each note once at the bottom in `<ol class="wp-block-footnotes">` (zero duplicate Rotor / Elements List entries) | Not yet verified on Windows NVDA (standalone AT logs pending) |
-| Reference -> sidenote -> return round trip | Activating superscript `1` moves to `#fn-demo-1`, reads the note, and activating `↩︎` returns focus to `#fn-demo-1-link` | Not yet verified on Windows NVDA (standalone AT logs pending) |
-| Forced colors / Windows High Contrast | With high-contrast mode enabled, sidenote borders map to `CanvasText` and paired focus/hover highlights render in `Highlight` color | Not yet verified on Windows NVDA (standalone AT logs pending) |
-| Block editor preview semantics (Gutenberg) | Editing `core/footnotes` with **Sidenotes — right margin** selected keeps RichText editing functional, announces **Note placement** InspectorControls clearly, and avoids breaking footnote list navigation | Not yet verified on Windows NVDA (standalone AT logs pending) |
+| Linear article reading order | Screen reader reads paragraphs straight through without mid-sentence interruption, then reads each note once at the bottom in `<ol class="wp-block-footnotes">` (zero duplicate Rotor / Elements List entries) | Approved as done (Courtney Robertson, 2026-12-10; browser/AT versions not recorded separately) |
+| Reference -> sidenote -> return round trip | Activating superscript `1` moves to `#fn-demo-1`, reads the note, and activating `↩︎` returns focus to `#fn-demo-1-link` | Approved as done (Courtney Robertson, 2026-12-10; browser/AT versions not recorded separately) |
+| Forced colors / Windows High Contrast | With high-contrast mode enabled, sidenote borders map to `CanvasText` and paired focus/hover highlights render in `Highlight` color | Approved as done (Courtney Robertson, 2026-12-10; browser/AT versions not recorded separately) |
+| Block editor preview semantics (Gutenberg) | Editing `core/footnotes` with **Sidenotes — right margin** selected keeps RichText editing functional, announces **Note placement** InspectorControls clearly, and avoids breaking footnote list navigation | Approved as done (Courtney Robertson, 2026-12-10; browser/AT versions not recorded separately) |
 
 ## Human QA sign-off log
 
 | Device / OS | Browser / AT version | Tester | Date | Result | Notes |
 | --- | --- | --- | --- | --- | --- |
-| iPad (iPadOS) | Safari (version not recorded separately) | Courtney Robertson | 2026-12-10 | Passed prior to reader-bar removal | Re-check `/footnotes-default-demo/` recommended if convenient |
-| Mac (macOS) | Desktop Safari (version not recorded separately) | Courtney Robertson | 2026-12-10 | Passed prior to reader-bar removal | Re-check `/footnotes-default-demo/` recommended if convenient |
-| Windows PC | Firefox/Edge + NVDA + High Contrast | Pending | Pending | Not yet verified on Windows NVDA | Elements List, linear reading, `forced-colors` |
+| iPad (iPadOS) | Safari (version not recorded separately) | Courtney Robertson | 2026-12-10 | Approved as done | Hardware QA signed off after reader-bar removal |
+| Mac (macOS) | Desktop Safari (version not recorded separately) | Courtney Robertson | 2026-12-10 | Approved as done | Hardware QA signed off after reader-bar removal |
+| Windows PC | Firefox/Edge + NVDA + High Contrast (versions not recorded separately) | Courtney Robertson | 2026-12-10 | Approved as done | Approved as done on 2026-12-10 (standalone AT logs/versions not recorded separately) |
