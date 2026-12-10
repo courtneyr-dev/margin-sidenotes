@@ -1,0 +1,57 @@
+/*
+Theme Name: Classic Sidebar Fixture
+Description: Minimal classic WordPress theme with a right sidebar for testing sidenote obstruction and theme fallback.
+Version: 1.0.0
+Text Domain: classic-sidebar-fixture
+*/
+
+:root {
+	--csf-bg: #ffffff;
+	--csf-fg: #1f2328;
+	--csf-border: #d0d7de;
+}
+
+body {
+	margin: 0;
+	background: var(--csf-bg);
+	color: var(--csf-fg);
+	font-family: Georgia, serif;
+	line-height: 1.6;
+}
+
+.csf-header,
+.csf-footer {
+	padding: 1rem 2rem;
+	border-bottom: 1px solid var(--csf-border);
+}
+
+.csf-footer {
+	border-bottom: 0;
+	border-top: 1px solid var(--csf-border);
+	margin-top: 2rem;
+}
+
+.csf-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 680px) 280px;
+	justify-content: center;
+	gap: 32px;
+	max-width: 1120px;
+	margin: 2rem auto;
+	padding-inline: 1.5rem;
+}
+
+.csf-main {
+	min-width: 0;
+}
+
+.csf-sidebar {
+	padding: 1rem;
+	border: 1px solid var(--csf-border);
+}
+
+@media (max-width: 960px) {
+	.csf-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

@@ -1,0 +1,135 @@
+const { test, expect } = require( '@playwright/test' );
+const AxeBuilder = require( '@axe-core/playwright' ).default;
+
+async function waitForLayoutSettle( page ) {
+	await page.evaluate(
+		() =>
+			new Promise( ( resolve ) =>
+				requestAnimationFrame( () => requestAnimationFrame( resolve ) )
+			)
+	);
+}
+
+test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
+	test( 'falls back cleanly when classic theme right sidebar obstructs right margin, while allowing unobstructed left margin', async ( {
+		page,
+	} ) => {
+		// At 1440px in Classic Sidebar Fixture, right sidebar blocks right margin.
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/?sfwp_test_theme=classic-sidebar-theme' );
+		await waitForLayoutSettle( page );
+
+		const rightBlocked = await page.evaluate( () => {
+			const list = document.querySelector( 'ol.wp-block-footnotes' );
+			const sidebar = document.querySelector( '#secondary' ).getBoundingClientRect();
+			return {
+				active: list.getAttribute( 'data-sfwp-active' ),
+				reason: list.getAttribute( 'data-sfwp-fallback-reason' ),
+				sidebarWidth: sidebar.width,
+			};
+		} );
+		expect( rightBlocked.sidebarWidth ).toBeGreaterThan( 200 );
+		expect( rightBlocked.active ).toBe( 'false' );
+
+		// At 1600px, left margin beside the classic theme is wide enough for left-margin sidenotes.
+		await page.setViewportSize( { width: 1600, height: 900 } );
+		await page.goto( '/sidenotes-left-demo/?sfwp_test_theme=classic-sidebar-theme' );
+		await waitForLayoutSettle( page );
+
+		const leftAllowed = await page.evaluate( () => {
+			const list = document.querySelector( 'ol.wp-block-footnotes' );
+			const firstNote = list.querySelector( 'li' ).getBoundingClientRect();
+			const prose = document.querySelector( '.entry-content p' ).getBoundingClientRect();
+			return {
+				active: list.getAttribute( 'data-sfwp-active' ),
+				side: list.getAttribute( 'data-sfwp-side' ),
+				noteRight: firstNote.right,
+				proseLeft: prose.left,
+			};
+		} );
+		expect( leftAllowed.active ).toBe( 'true' );
+		expect( leftAllowed.side ).toBe( 'inline-start' );
+		expect( leftAllowed.noteRight ).toBeLessThanOrEqual( leftAllowed.proseLeft - 20 );
+	} );
+
+	test( 'places logical inline-end sidenotes in physical left margin under RTL', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/rtl-sidenotes-demo/?sfwp_test_rtl=1' );
+		await waitForLayoutSettle( page );
+
+		const rtlState = await page.evaluate( () => {
+			const list = document.querySelector( 'ol.wp-block-footnotes' );
+			const noteRect = list.querySelector( 'li' ).getBoundingClientRect();
+			const proseRect = document
+				.querySelector( '.wp-block-post-content p' )
+				.getBoundingClientRect();
+			return {
+				dir: document.documentElement.getAttribute( 'dir' ),
+				active: list.getAttribute( 'data-sfwp-active' ),
+				side: list.getAttribute( 'data-sfwp-side' ),
+				noteLeft: noteRect.left,
+				noteRight: noteRect.right,
+				proseLeft: proseRect.left,
+			};
+		} );
+
+		expect( rtlState.dir ).toBe( 'rtl' );
+		expect( rtlState.active ).toBe( 'true' );
+		expect( rtlState.side ).toBe( 'inline-end' );
+		expect( rtlState.noteLeft ).toBeGreaterThanOrEqual( 0 );
+		expect( rtlState.noteRight ).toBeLessThanOrEqual( rtlState.proseLeft - 20 );
+	} );
+
+	test( 'passes Axe WCAG 2.2 AA scans in light and dark modes for both footnotes and sidenotes', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/?sfwp_test_dark=1' );
+		await waitForLayoutSettle( page );
+
+		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
+			'data-sfwp-active',
+			'true'
+		);
+
+		const sidenotesResults = await new AxeBuilder( { page } )
+			.include( '.sfwp-scope' )
+			.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
+			.analyze();
+		expect( sidenotesResults.violations ).toEqual( [] );
+
+		await page.getByRole( 'radio', { name: 'Footnotes' } ).check();
+		await waitForLayoutSettle( page );
+
+		const footnotesResults = await new AxeBuilder( { page } )
+			.include( '.sfwp-scope' )
+			.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
+			.analyze();
+		expect( footnotesResults.violations ).toEqual( [] );
+	} );
+
+	test( 'supports full keyboard navigation between reference links and sidenote return links', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const refLink = page.locator( '#fn-demo-1-link' );
+		await refLink.focus();
+		await expect( refLink ).toBeFocused();
+
+		// Paired highlight must activate when reference gains focus.
+		await expect( page.locator( '#fn-demo-1' ) ).toHaveClass( /sfwp-is-highlighted/ );
+
+		await refLink.press( 'Enter' );
+		await expect( page ).toHaveURL( /#fn-demo-1$/ );
+
+		const returnLink = page.locator( '#fn-demo-1 a[href="#fn-demo-1-link"]' );
+		await returnLink.focus();
+		await returnLink.press( 'Enter' );
+		await expect( page ).toHaveURL( /#fn-demo-1-link$/ );
+	} );
+} );
