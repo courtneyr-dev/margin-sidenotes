@@ -86,9 +86,10 @@ Yes. Placement attributes store logical `inline-end` and `inline-start` values, 
 
 == Source Code ==
 
-Unminified JavaScript and CSS source files (`src/editor/` and `src/frontend/`), build configuration (`package.json`, `webpack.config.js`), and automated tests are maintained publicly at:
+User documentation, unminified JavaScript and CSS source files (`src/editor/` and `src/frontend/`), build configuration (`package.json`, `webpack.config.js`), and automated tests are maintained publicly at:
 
-* https://github.com/courtneyr-dev/margin-sidenotes
+* Documentation: https://courtneyr-dev.github.io/margin-sidenotes/
+* Source code: https://github.com/courtneyr-dev/margin-sidenotes
 
 Build compiled distribution bundles locally with `@wordpress/scripts`:
 
