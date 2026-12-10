@@ -2,11 +2,6 @@ name: Update visual baselines
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - margin-sidenotes-gap-closure
-    paths:
-      - '.github/workflows/update-visual-baselines.yml'
 
 permissions:
   contents: read
