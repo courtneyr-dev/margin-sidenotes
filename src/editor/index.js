@@ -155,21 +155,21 @@ const withSidenotesPreview = createHigherOrderComponent( ( BlockListBlock ) => {
 		if ( placement === 'inline-end' ) {
 			desktopLabel = rtl
 				? __(
-						'Sidenotes preview — left margin on larger screens',
+						'Left-margin sidenotes when published (edit notes here)',
 						'margin-sidenotes'
 					)
 				: __(
-						'Sidenotes preview — right margin on larger screens',
+						'Right-margin sidenotes when published (edit notes here)',
 						'margin-sidenotes'
 					);
 		} else if ( placement === 'inline-start' ) {
 			desktopLabel = rtl
 				? __(
-						'Sidenotes preview — right margin on larger screens',
+						'Right-margin sidenotes when published (edit notes here)',
 						'margin-sidenotes'
 					)
 				: __(
-						'Sidenotes preview — left margin on larger screens',
+						'Left-margin sidenotes when published (edit notes here)',
 						'margin-sidenotes'
 					);
 		}
@@ -178,7 +178,7 @@ const withSidenotesPreview = createHigherOrderComponent( ( BlockListBlock ) => {
 			placement === 'footnotes'
 				? ''
 				: __(
-						'Mobile preview — displays as traditional footnotes',
+						'Mobile preview: displays as traditional footnotes',
 						'margin-sidenotes'
 					);
 
