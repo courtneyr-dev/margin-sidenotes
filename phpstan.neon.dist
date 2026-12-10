@@ -5,7 +5,7 @@ parameters:
 	level: 6
 	paths:
 		- includes/
-		- sidenotes-for-wordpress.php
+		- margin-sidenotes.php
 	excludePaths:
 		- vendor/
 		- node_modules/ (?)
@@ -14,10 +14,10 @@ parameters:
 	bootstrapFiles:
 		- vendor/autoload.php
 	scanFiles:
-		- sidenotes-for-wordpress.php
+		- margin-sidenotes.php
 	parallel:
 		maximumNumberOfProcesses: 1
 		processTimeout: 600.0
 	treatPhpDocTypesAsCertain: false
 	ignoreErrors:
-		- '#Constant SFWP_[A-Z_]+ not found\.#'
+		- '#Constant MSID_[A-Z_]+ not found\.#'

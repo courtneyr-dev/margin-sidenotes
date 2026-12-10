@@ -30,10 +30,10 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 
 			const metrics = await page.evaluate( () => {
 				const list = document.querySelector( 'ol.wp-block-footnotes' );
-				const control = document.querySelector( '.sfwp-reader-control' );
+				const control = document.querySelector( '.msid-reader-control' );
 				return {
-					active: list?.getAttribute( 'data-sfwp-active' ),
-					reason: list?.getAttribute( 'data-sfwp-fallback-reason' ),
+					active: list?.getAttribute( 'data-msid-active' ),
+					reason: list?.getAttribute( 'data-msid-fallback-reason' ),
 					controlVisible: control
 						? ! control.hasAttribute( 'hidden' ) &&
 						  getComputedStyle( control ).display !== 'none'
@@ -77,8 +77,8 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 		await page.setViewportSize( { width: 1280, height: 900 } );
 		await waitForLayoutSettle( page );
 		const leftAt1280 = await page.evaluate( () => ( {
-			active: document.querySelector( 'ol.wp-block-footnotes' )?.getAttribute( 'data-sfwp-active' ),
-			side: document.querySelector( 'ol.wp-block-footnotes' )?.getAttribute( 'data-sfwp-side' ),
+			active: document.querySelector( 'ol.wp-block-footnotes' )?.getAttribute( 'data-msid-active' ),
+			side: document.querySelector( 'ol.wp-block-footnotes' )?.getAttribute( 'data-msid-side' ),
 		} ) );
 		expect( leftAt1280.active ).toBe( 'true' );
 		expect( leftAt1280.side ).toBe( 'inline-start' );
@@ -101,9 +101,9 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 			const state = await page.evaluate( () => ( {
 				active: document
 					.querySelector( 'ol.wp-block-footnotes' )
-					?.getAttribute( 'data-sfwp-active' ),
+					?.getAttribute( 'data-msid-active' ),
 				controlHidden: document
-					.querySelector( '.sfwp-reader-control' )
+					.querySelector( '.msid-reader-control' )
 					?.hasAttribute( 'hidden' ),
 			} ) );
 
@@ -116,9 +116,9 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 		const desktopState = await page.evaluate( () => ( {
 			active: document
 				.querySelector( 'ol.wp-block-footnotes' )
-				?.getAttribute( 'data-sfwp-active' ),
+				?.getAttribute( 'data-msid-active' ),
 			controlHidden: document
-				.querySelector( '.sfwp-reader-control' )
+				.querySelector( '.msid-reader-control' )
 				?.hasAttribute( 'hidden' ),
 		} ) );
 		expect( desktopState.active ).toBe( 'true' );
@@ -137,7 +137,7 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 			const notes = Array.from( list.children ).map( ( li ) => {
 				const rect = li.getBoundingClientRect();
 				const ref = document.querySelector(
-					`[data-sfwp-ref][data-fn="${ CSS.escape( li.id ) }"]`
+					`[data-msid-ref][data-fn="${ CSS.escape( li.id ) }"]`
 				);
 				const refRect = ref.getBoundingClientRect();
 				const img = li.querySelector( 'img' );
@@ -162,8 +162,8 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 			const commentsRect = comments ? comments.getBoundingClientRect() : null;
 
 			return {
-				active: list.getAttribute( 'data-sfwp-active' ),
-				side: list.getAttribute( 'data-sfwp-side' ),
+				active: list.getAttribute( 'data-msid-active' ),
+				side: list.getAttribute( 'data-msid-side' ),
 				notes,
 				proseRight: proseRect.right,
 				commentsTop: commentsRect ? commentsRect.top : null,
@@ -227,8 +227,8 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 			const firstNote = list.querySelector( 'li' ).getBoundingClientRect();
 			const prose = document.querySelector( '.wp-block-post-content p' ).getBoundingClientRect();
 			return {
-				active: list.getAttribute( 'data-sfwp-active' ),
-				side: list.getAttribute( 'data-sfwp-side' ),
+				active: list.getAttribute( 'data-msid-active' ),
+				side: list.getAttribute( 'data-msid-side' ),
 				noteLeft: firstNote.left,
 				noteRight: firstNote.right,
 				proseLeft: prose.left,
@@ -254,7 +254,7 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 		expect(
 			await page
 				.locator( 'ol.wp-block-footnotes' )
-				.getAttribute( 'data-sfwp-active' )
+				.getAttribute( 'data-msid-active' )
 		).toBe( 'true' );
 
 		// Simulate high zoom / narrow viewport (500px CSS viewport).
@@ -263,12 +263,12 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 		expect(
 			await page
 				.locator( 'ol.wp-block-footnotes' )
-				.getAttribute( 'data-sfwp-active' )
+				.getAttribute( 'data-msid-active' )
 		).toBe( 'false' );
 
 		// Stored reader preference must remain intact.
 		const storedDuringFallback = await page.evaluate( () =>
-			window.localStorage.getItem( 'sfwp_note_placement' )
+			window.localStorage.getItem( 'msid_note_placement' )
 		);
 		expect( storedDuringFallback ).toBe( 'sidenotes' );
 
@@ -278,7 +278,7 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 		expect(
 			await page
 				.locator( 'ol.wp-block-footnotes' )
-				.getAttribute( 'data-sfwp-active' )
+				.getAttribute( 'data-msid-active' )
 		).toBe( 'true' );
 	} );
 } );

@@ -1,9 +1,9 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
-		"title": "Sidenotes for WordPress Demo",
+		"title": "Margin Sidenotes Demo",
 		"author": "Courtney Robertson",
-		"description": "Try Sidenotes for WordPress with sample articles featuring stacked sidenotes, long notes, RTL layout, and reader placement controls."
+		"description": "Try Margin Sidenotes with sample articles featuring stacked sidenotes, long notes, RTL layout, and reader placement controls."
 	},
 	"landingPage": "/sidenotes-demo/",
 	"preferredVersions": {
@@ -19,7 +19,7 @@
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "git:directory",
-				"url": "https://github.com/courtneyr-dev/sidenotes-for-wordpress.git",
+				"url": "https://github.com/courtneyr-dev/margin-sidenotes.git",
 				"ref": "main",
 				"refType": "branch",
 				"path": "/"
@@ -30,7 +30,7 @@
 		},
 		{
 			"step": "runPHP",
-			"code": "<?php require '/wordpress/wp-load.php'; require_once WP_PLUGIN_DIR . '/sidenotes-for-wordpress/examples/seed-demo.php'; sfwp_seed_demo_posts(); ?>"
+			"code": "<?php require '/wordpress/wp-load.php'; require_once WP_PLUGIN_DIR . '/margin-sidenotes/examples/seed-demo.php'; msid_seed_demo_posts(); ?>"
 		}
 	]
 }

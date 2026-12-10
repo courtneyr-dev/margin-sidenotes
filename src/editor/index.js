@@ -47,7 +47,7 @@ function addSidenotesAttribute( settings, name ) {
 
 addFilter(
 	'blocks.registerBlockType',
-	'sidenotes-for-wordpress/register-attribute',
+	'margin-sidenotes/register-attribute',
 	addSidenotesAttribute
 );
 
@@ -66,40 +66,31 @@ const withSidenotesInspector = createHigherOrderComponent( ( BlockEdit ) => {
 
 		const options = [
 			{
-				label: __( 'Footnotes', 'sidenotes-for-wordpress' ),
+				label: __( 'Footnotes', 'margin-sidenotes' ),
 				value: 'footnotes',
 				description: __(
 					'Display notes together at the end of the article.',
-					'sidenotes-for-wordpress'
+					'margin-sidenotes'
 				),
 			},
 			{
 				label: rtl
-					? __( 'Sidenotes — left margin', 'sidenotes-for-wordpress' )
-					: __(
-							'Sidenotes — right margin',
-							'sidenotes-for-wordpress'
-						),
+					? __( 'Sidenotes — left margin', 'margin-sidenotes' )
+					: __( 'Sidenotes — right margin', 'margin-sidenotes' ),
 				value: 'inline-end',
 				description: __(
 					'Display notes adjacent to their references.',
-					'sidenotes-for-wordpress'
+					'margin-sidenotes'
 				),
 			},
 			{
 				label: rtl
-					? __(
-							'Sidenotes — right margin',
-							'sidenotes-for-wordpress'
-						)
-					: __(
-							'Sidenotes — left margin',
-							'sidenotes-for-wordpress'
-						),
+					? __( 'Sidenotes — right margin', 'margin-sidenotes' )
+					: __( 'Sidenotes — left margin', 'margin-sidenotes' ),
 				value: 'inline-start',
 				description: __(
 					'Display notes in the opposite margin.',
-					'sidenotes-for-wordpress'
+					'margin-sidenotes'
 				),
 			},
 		];
@@ -110,23 +101,20 @@ const withSidenotesInspector = createHigherOrderComponent( ( BlockEdit ) => {
 				{ isSelected && (
 					<InspectorControls>
 						<PanelBody
-							title={ __(
-								'Note placement',
-								'sidenotes-for-wordpress'
-							) }
+							title={ __( 'Note placement', 'margin-sidenotes' ) }
 							initialOpen={ true }
 						>
 							<RadioControl
 								label={ __(
 									'Author default placement',
-									'sidenotes-for-wordpress'
+									'margin-sidenotes'
 								) }
 								hideLabelFromVision
 								selected={ placement }
 								options={ options }
 								help={ __(
 									'Readers on larger screens can choose their preferred note placement. Smaller screens display traditional footnotes automatically.',
-									'sidenotes-for-wordpress'
+									'margin-sidenotes'
 								) }
 								onChange={ ( nextPlacement ) =>
 									setAttributes( {
@@ -145,7 +133,7 @@ const withSidenotesInspector = createHigherOrderComponent( ( BlockEdit ) => {
 
 addFilter(
 	'editor.BlockEdit',
-	'sidenotes-for-wordpress/inspector-controls',
+	'margin-sidenotes/inspector-controls',
 	withSidenotesInspector
 );
 
@@ -168,21 +156,21 @@ const withSidenotesPreview = createHigherOrderComponent( ( BlockListBlock ) => {
 			desktopLabel = rtl
 				? __(
 						'Sidenotes preview — left margin on larger screens',
-						'sidenotes-for-wordpress'
+						'margin-sidenotes'
 					)
 				: __(
 						'Sidenotes preview — right margin on larger screens',
-						'sidenotes-for-wordpress'
+						'margin-sidenotes'
 					);
 		} else if ( placement === 'inline-start' ) {
 			desktopLabel = rtl
 				? __(
 						'Sidenotes preview — right margin on larger screens',
-						'sidenotes-for-wordpress'
+						'margin-sidenotes'
 					)
 				: __(
 						'Sidenotes preview — left margin on larger screens',
-						'sidenotes-for-wordpress'
+						'margin-sidenotes'
 					);
 		}
 
@@ -191,14 +179,14 @@ const withSidenotesPreview = createHigherOrderComponent( ( BlockListBlock ) => {
 				? ''
 				: __(
 						'Mobile preview — displays as traditional footnotes',
-						'sidenotes-for-wordpress'
+						'margin-sidenotes'
 					);
 
 		const wrapperProps = {
 			...( props.wrapperProps || {} ),
-			'data-sfwp-editor-placement': placement,
-			'data-sfwp-editor-label': desktopLabel,
-			'data-sfwp-editor-mobile-label': mobileLabel,
+			'data-msid-editor-placement': placement,
+			'data-msid-editor-label': desktopLabel,
+			'data-msid-editor-mobile-label': mobileLabel,
 		};
 
 		return <BlockListBlock { ...props } wrapperProps={ wrapperProps } />;
@@ -207,6 +195,6 @@ const withSidenotesPreview = createHigherOrderComponent( ( BlockListBlock ) => {
 
 addFilter(
 	'editor.BlockListBlock',
-	'sidenotes-for-wordpress/editor-preview',
+	'margin-sidenotes/editor-preview',
 	withSidenotesPreview
 );

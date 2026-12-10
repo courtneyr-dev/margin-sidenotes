@@ -1,5 +1,5 @@
 {
-  "name": "courtneyr-dev/sidenotes-for-wordpress",
+  "name": "courtneyr-dev/margin-sidenotes",
   "description": "Responsive CSS anchor-positioned sidenotes for the native WordPress Footnotes block with reader-controlled placement.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
@@ -21,7 +21,7 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "SidenotesForWordPress\\Tests\\": "tests/phpunit/"
+      "MarginSidenotes\\Tests\\": "tests/phpunit/"
     }
   },
   "scripts": {

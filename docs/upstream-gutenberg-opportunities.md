@@ -1,6 +1,6 @@
 # Upstream Gutenberg contribution opportunities
 
-Inspecting `packages/block-library/src/footnotes/` and `wp-includes/blocks/footnotes.php` while building Sidenotes for WordPress revealed four upstream improvements that would benefit Core and third-party footnotes extensions:
+Inspecting `packages/block-library/src/footnotes/` and `wp-includes/blocks/footnotes.php` while building Margin Sidenotes revealed four upstream improvements that would benefit Core and third-party footnotes extensions:
 
 ## 1. Typed placement or layout hook on `core/footnotes`
 

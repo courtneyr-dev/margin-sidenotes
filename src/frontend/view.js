@@ -22,7 +22,7 @@ const DEFAULT_CONFIG = {
 		noteGap: 16,
 	},
 	allowReaderSideChoice: true,
-	storageKey: 'sfwp_note_placement',
+	storageKey: 'msid_note_placement',
 	strings: {
 		controlLabel: 'Note placement',
 		optionDefault: "Author's default",
@@ -53,11 +53,11 @@ export function supportsAnchorPositioning() {
 	}
 
 	return (
-		CSS.supports( 'anchor-name', '--sfwp-a' ) &&
-		CSS.supports( 'position-anchor', '--sfwp-a' ) &&
+		CSS.supports( 'anchor-name', '--msid-a' ) &&
+		CSS.supports( 'position-anchor', '--msid-a' ) &&
 		CSS.supports(
 			'top',
-			'max(anchor(top), anchor(--sfwp-a bottom, 0px) + 1px)'
+			'max(anchor(top), anchor(--msid-a bottom, 0px) + 1px)'
 		)
 	);
 }
@@ -69,8 +69,8 @@ export function supportsAnchorPositioning() {
  */
 function getConfig() {
 	const raw =
-		typeof window !== 'undefined' && window.sfwpConfig
-			? window.sfwpConfig
+		typeof window !== 'undefined' && window.msidConfig
+			? window.msidConfig
 			: {};
 
 	return {
@@ -153,8 +153,8 @@ function findScopeRoot( list ) {
  * @param {HTMLOListElement} list  Footnotes `<ol>` element.
  */
 function ensureAnchorPairs( scope, list ) {
-	const postId = list.getAttribute( 'data-sfwp-post-id' ) || '0';
-	const instance = list.getAttribute( 'data-sfwp-instance' ) || '1';
+	const postId = list.getAttribute( 'data-msid-post-id' ) || '0';
+	const instance = list.getAttribute( 'data-msid-instance' ) || '1';
 	const notes = Array.from( list.children ).filter(
 		( el ) => el.tagName === 'LI' && el.id
 	);
@@ -162,11 +162,11 @@ function ensureAnchorPairs( scope, list ) {
 	const seenRefs = new Set();
 
 	notes.forEach( ( li, index ) => {
-		let anchorName = li.getAttribute( 'data-sfwp-anchor' );
+		let anchorName = li.getAttribute( 'data-msid-anchor' );
 		if ( ! anchorName ) {
-			anchorName = `--sfwp-r-${ postId }-${ instance }-js-${ index + 1 }`;
-			li.setAttribute( 'data-sfwp-anchor', anchorName );
-			li.style.setProperty( '--sfwp-anchor', anchorName );
+			anchorName = `--msid-r-${ postId }-${ instance }-js-${ index + 1 }`;
+			li.setAttribute( 'data-msid-anchor', anchorName );
+			li.style.setProperty( '--msid-anchor', anchorName );
 		}
 
 		const matchingRefs = Array.from(
@@ -176,17 +176,17 @@ function ensureAnchorPairs( scope, list ) {
 		);
 
 		matchingRefs.forEach( ( ref ) => {
-			ref.setAttribute( 'data-sfwp-anchor', anchorName );
+			ref.setAttribute( 'data-msid-anchor', anchorName );
 
 			if ( ! seenRefs.has( li.id ) ) {
 				seenRefs.add( li.id );
-				ref.setAttribute( 'data-sfwp-ref', '1' );
-				ref.removeAttribute( 'data-sfwp-ref-duplicate' );
-				ref.style.setProperty( '--sfwp-anchor', anchorName );
+				ref.setAttribute( 'data-msid-ref', '1' );
+				ref.removeAttribute( 'data-msid-ref-duplicate' );
+				ref.style.setProperty( '--msid-anchor', anchorName );
 			} else {
-				ref.removeAttribute( 'data-sfwp-ref' );
-				ref.setAttribute( 'data-sfwp-ref-duplicate', '1' );
-				ref.style.removeProperty( '--sfwp-anchor' );
+				ref.removeAttribute( 'data-msid-ref' );
+				ref.setAttribute( 'data-msid-ref-duplicate', '1' );
+				ref.style.removeProperty( '--msid-anchor' );
 			}
 		} );
 	} );
@@ -204,7 +204,7 @@ function measureProseColumnBounds( scope, list ) {
 
 	const isInsideWideChild = ( block ) => {
 		const wideAncestor = block.closest(
-			'.alignwide, .alignfull, .sfwp-reader-control'
+			'.alignwide, .alignfull, .msid-reader-control'
 		);
 		return (
 			Boolean( wideAncestor ) &&
@@ -215,7 +215,7 @@ function measureProseColumnBounds( scope, list ) {
 
 	// 1. Blocks directly containing footnote references.
 	const refs = scope.querySelectorAll(
-		'[data-sfwp-ref], sup.fn[data-fn], a.fn[data-fn]'
+		'[data-msid-ref], sup.fn[data-fn], a.fn[data-fn]'
 	);
 	refs.forEach( ( ref ) => {
 		const block = ref.closest(
@@ -395,7 +395,7 @@ class SidenotesController {
 		this.config = config;
 		this.scope = findScopeRoot( list );
 		this.authorPlacement = normalizeAuthorPlacement(
-			list.getAttribute( 'data-sfwp-author-placement' )
+			list.getAttribute( 'data-msid-author-placement' )
 		);
 		this.supportsAnchors = supportsAnchorPositioning();
 		this.anchorFailureReason = null;
@@ -415,10 +415,10 @@ class SidenotesController {
 				window.getComputedStyle( this.scope ).paddingBlockEnd
 			) || 0;
 		this.scope.style.setProperty(
-			'--sfwp-base-padding-block-end',
+			'--msid-base-padding-block-end',
 			`${ this.basePaddingBlockEnd }px`
 		);
-		this.scope.classList.add( 'sfwp-scope' );
+		this.scope.classList.add( 'msid-scope' );
 		ensureAnchorPairs( this.scope, this.list );
 
 		this.buildControl();
@@ -432,7 +432,7 @@ class SidenotesController {
 	buildControl() {
 		// Reuse or avoid duplicates if re-initialized on client-side navigation.
 		const existing = this.scope.querySelector(
-			':scope > .sfwp-reader-control'
+			':scope > .msid-reader-control'
 		);
 		if ( existing ) {
 			existing.remove();
@@ -440,23 +440,23 @@ class SidenotesController {
 
 		const { strings } = this.config;
 		const nav = document.createElement( 'nav' );
-		nav.className = 'sfwp-reader-control';
+		nav.className = 'msid-reader-control';
 		nav.setAttribute( 'aria-label', strings.controlLabel );
 		nav.hidden = true;
 
 		const fieldset = document.createElement( 'fieldset' );
-		fieldset.className = 'sfwp-reader-control__group';
+		fieldset.className = 'msid-reader-control__group';
 
 		const legend = document.createElement( 'legend' );
-		legend.className = 'sfwp-reader-control__legend';
+		legend.className = 'msid-reader-control__legend';
 		legend.textContent = strings.controlLabel;
 		fieldset.appendChild( legend );
 
 		const optionsWrap = document.createElement( 'div' );
-		optionsWrap.className = 'sfwp-reader-control__options';
+		optionsWrap.className = 'msid-reader-control__options';
 
 		controlSequence += 1;
-		const groupName = `sfwp-placement-${ controlSequence }`;
+		const groupName = `msid-placement-${ controlSequence }`;
 
 		const options = [
 			{ value: 'default', label: strings.optionDefault },
@@ -467,7 +467,7 @@ class SidenotesController {
 		options.forEach( ( opt ) => {
 			const inputId = `${ groupName }-${ opt.value }`;
 			const item = document.createElement( 'label' );
-			item.className = 'sfwp-reader-control__option';
+			item.className = 'msid-reader-control__option';
 			item.setAttribute( 'for', inputId );
 
 			const input = document.createElement( 'input' );
@@ -475,7 +475,7 @@ class SidenotesController {
 			input.name = groupName;
 			input.id = inputId;
 			input.value = opt.value;
-			input.className = 'sfwp-reader-control__radio';
+			input.className = 'msid-reader-control__radio';
 			input.addEventListener( 'change', () => {
 				if ( input.checked ) {
 					this.handleReaderChoice( opt.value, input );
@@ -483,7 +483,7 @@ class SidenotesController {
 			} );
 
 			const text = document.createElement( 'span' );
-			text.className = 'sfwp-reader-control__text';
+			text.className = 'msid-reader-control__text';
 			text.textContent = opt.label;
 
 			item.appendChild( input );
@@ -496,7 +496,7 @@ class SidenotesController {
 
 		const sideBtn = document.createElement( 'button' );
 		sideBtn.type = 'button';
-		sideBtn.className = 'sfwp-reader-control__side-toggle';
+		sideBtn.className = 'msid-reader-control__side-toggle';
 		sideBtn.hidden = true;
 		sideBtn.addEventListener( 'click', () =>
 			this.handleSideToggle( sideBtn )
@@ -505,7 +505,7 @@ class SidenotesController {
 		fieldset.appendChild( sideBtn );
 
 		const live = document.createElement( 'span' );
-		live.className = 'sfwp-sr-only';
+		live.className = 'msid-sr-only';
 		live.setAttribute( 'aria-live', 'polite' );
 		live.setAttribute( 'aria-atomic', 'true' );
 		this.liveEl = live;
@@ -517,7 +517,7 @@ class SidenotesController {
 		// Place the control before the first top-level block containing a footnote reference,
 		// or at the beginning of the scope container.
 		const firstRef = this.scope.querySelector(
-			'[data-sfwp-ref], sup.fn[data-fn], a.fn[data-fn]'
+			'[data-msid-ref], sup.fn[data-fn], a.fn[data-fn]'
 		);
 		let insertTarget = this.scope.firstElementChild;
 		if ( firstRef ) {
@@ -580,12 +580,12 @@ class SidenotesController {
 		this.onHighlightStart = ( event ) => {
 			const target =
 				event.target instanceof Element
-					? event.target.closest( '[data-sfwp-anchor]' )
+					? event.target.closest( '[data-msid-anchor]' )
 					: null;
 			if ( ! target || ! this.scope.contains( target ) ) {
 				return;
 			}
-			const anchor = target.getAttribute( 'data-sfwp-anchor' );
+			const anchor = target.getAttribute( 'data-msid-anchor' );
 			if ( anchor ) {
 				this.setHighlightedAnchor( anchor, true );
 			}
@@ -594,12 +594,12 @@ class SidenotesController {
 		this.onHighlightEnd = ( event ) => {
 			const target =
 				event.target instanceof Element
-					? event.target.closest( '[data-sfwp-anchor]' )
+					? event.target.closest( '[data-msid-anchor]' )
 					: null;
 			if ( ! target || ! this.scope.contains( target ) ) {
 				return;
 			}
-			const anchor = target.getAttribute( 'data-sfwp-anchor' );
+			const anchor = target.getAttribute( 'data-msid-anchor' );
 			if ( anchor ) {
 				this.setHighlightedAnchor( anchor, false );
 			}
@@ -627,10 +627,10 @@ class SidenotesController {
 	 */
 	setHighlightedAnchor( anchorName, active ) {
 		const matches = this.scope.querySelectorAll(
-			`[data-sfwp-anchor="${ CSS.escape( anchorName ) }"]`
+			`[data-msid-anchor="${ CSS.escape( anchorName ) }"]`
 		);
 		matches.forEach( ( el ) => {
-			el.classList.toggle( 'sfwp-is-highlighted', active );
+			el.classList.toggle( 'msid-is-highlighted', active );
 		} );
 	}
 
@@ -814,23 +814,23 @@ class SidenotesController {
 		} );
 
 		this.scope.style.setProperty(
-			'--sfwp-note-computed-width',
+			'--msid-note-computed-width',
 			`${ targetMetrics.width }px`
 		);
 		this.scope.style.setProperty(
-			'--sfwp-note-inline-offset',
+			'--msid-note-inline-offset',
 			`${ offset.offsetPx }px`
 		);
 		this.scope.style.setProperty(
-			'--sfwp-note-gap',
+			'--msid-note-gap',
 			`${ this.config.layout.noteGap }px`
 		);
 
-		this.scope.setAttribute( 'data-sfwp-active', 'true' );
-		this.scope.setAttribute( 'data-sfwp-side', resolved.side );
-		this.list.setAttribute( 'data-sfwp-active', 'true' );
-		this.list.setAttribute( 'data-sfwp-side', resolved.side );
-		this.list.removeAttribute( 'data-sfwp-fallback-reason' );
+		this.scope.setAttribute( 'data-msid-active', 'true' );
+		this.scope.setAttribute( 'data-msid-side', resolved.side );
+		this.list.setAttribute( 'data-msid-active', 'true' );
+		this.list.setAttribute( 'data-msid-side', resolved.side );
+		this.list.removeAttribute( 'data-msid-fallback-reason' );
 
 		this.postLayoutFrame = window.requestAnimationFrame( () => {
 			this.postLayoutFrame = 0;
@@ -854,7 +854,7 @@ class SidenotesController {
 	verifyPostLayout( columnRect, allObstructions ) {
 		const notes = Array.from( this.list.children ).filter(
 			( el ) =>
-				el.tagName === 'LI' && el.hasAttribute( 'data-sfwp-anchor' )
+				el.tagName === 'LI' && el.hasAttribute( 'data-msid-anchor' )
 		);
 
 		if ( notes.length === 0 ) {
@@ -946,7 +946,7 @@ class SidenotesController {
 			this.appliedExtraBlockEnd = extraBlockEnd;
 			this.ignoreNextScopeResize = true;
 			this.scope.style.setProperty(
-				'--sfwp-extra-block-end',
+				'--msid-extra-block-end',
 				`${ extraBlockEnd }px`
 			);
 		}
@@ -958,17 +958,17 @@ class SidenotesController {
 	 * @param {string} reason Diagnostic fallback reason attribute.
 	 */
 	deactivate( reason ) {
-		this.scope.setAttribute( 'data-sfwp-active', 'false' );
-		this.scope.removeAttribute( 'data-sfwp-side' );
+		this.scope.setAttribute( 'data-msid-active', 'false' );
+		this.scope.removeAttribute( 'data-msid-side' );
 		if ( this.appliedExtraBlockEnd !== 0 ) {
 			this.appliedExtraBlockEnd = 0;
 			this.ignoreNextScopeResize = true;
 		}
-		this.scope.style.setProperty( '--sfwp-extra-block-end', '0px' );
-		this.list.setAttribute( 'data-sfwp-active', 'false' );
-		this.list.removeAttribute( 'data-sfwp-side' );
+		this.scope.style.setProperty( '--msid-extra-block-end', '0px' );
+		this.list.setAttribute( 'data-msid-active', 'false' );
+		this.list.removeAttribute( 'data-msid-side' );
 		if ( reason ) {
-			this.list.setAttribute( 'data-sfwp-fallback-reason', reason );
+			this.list.setAttribute( 'data-msid-fallback-reason', reason );
 		}
 
 		if ( this.currentState ) {
@@ -1053,7 +1053,7 @@ class SidenotesController {
 }
 
 /**
- * Initializes controllers for all eligible `ol.wp-block-footnotes[data-sfwp-footnotes]` elements.
+ * Initializes controllers for all eligible `ol.wp-block-footnotes[data-msid-footnotes]` elements.
  */
 export function initSidenotes() {
 	if ( typeof document === 'undefined' ) {
@@ -1070,7 +1070,7 @@ export function initSidenotes() {
 
 	const config = getConfig();
 	const lists = document.querySelectorAll(
-		'ol.wp-block-footnotes[data-sfwp-footnotes]'
+		'ol.wp-block-footnotes[data-msid-footnotes]'
 	);
 
 	lists.forEach( ( list ) => {
@@ -1097,10 +1097,10 @@ if ( typeof document !== 'undefined' ) {
 					if (
 						node.nodeType === 1 &&
 						( node.matches?.(
-							'ol.wp-block-footnotes[data-sfwp-footnotes]'
+							'ol.wp-block-footnotes[data-msid-footnotes]'
 						) ||
 							node.querySelector?.(
-								'ol.wp-block-footnotes[data-sfwp-footnotes]'
+								'ol.wp-block-footnotes[data-msid-footnotes]'
 							) )
 					) {
 						initSidenotes();

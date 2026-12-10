@@ -8,13 +8,13 @@
 
 We inspected `wp-includes/blocks/footnotes.php` in `WordPress/WordPress` (latest tag `7.2`) and `packages/block-library/src/footnotes/*` in `WordPress/gutenberg`:
 
-| Release / Milestone | Relevant behavior & change | Impact on Sidenotes for WordPress |
+| Release / Milestone | Relevant behavior & change | Impact on Margin Sidenotes |
 | --- | --- | --- |
 | WordPress 6.3 | Introduced `core/footnotes` (`apiVersion: 2/3`), `footnotes` post meta, and `<ol class="wp-block-footnotes">` server render. | Establishes canonical markup (`<li id="...">...<a href="#...-link">↩︎</a></li>`). |
 | WordPress 6.5 (`6.5.0`) | `register_block_core_footnotes_post_meta()` registers `footnotes` meta automatically across REST-enabled post types supporting `editor`, `custom-fields`, and `revisions`. Also stabilizes `WP_HTML_Tag_Processor` attribute APIs used here. | Minimum supported WordPress version set to **6.5**. |
 | Gutenberg PR #81201 / #86715 (WP 7.1–7.2) | Hardens server and client rendering against malformed/non-array `footnotes` meta entries. | `Renderer::get_valid_footnote_ids()` mirrors this defensive array/string check. |
-| Gutenberg PR #82398 (Sep 2026, WP 7.2) | Prefixes new footnote IDs with `fn-` (`fn-{uuid}`) so CSS `#id` selectors and `querySelector()` do not break on digit-leading UUIDs; existing posts keep legacy bare UUIDs. | `Renderer::build_anchor_name()` hashes every ID into `--sfwp-r-{post}-{instance}-{hash}`, and JS always uses `CSS.escape()` / `document.getElementById()`. |
-| Gutenberg PR #83044 / #83224 / #83579 (Sep 2026) | Adds shadow, background image/gradient, and min-width/min-height supports to `core/footnotes`. | When sidenotes activate (`[data-sfwp-active="true"]`), the `<ol>` resets box shadow/padding/min-dimensions so theme-applied container decorations do not leave an empty box at the bottom of the post. |
+| Gutenberg PR #82398 (Sep 2026, WP 7.2) | Prefixes new footnote IDs with `fn-` (`fn-{uuid}`) so CSS `#id` selectors and `querySelector()` do not break on digit-leading UUIDs; existing posts keep legacy bare UUIDs. | `Renderer::build_anchor_name()` hashes every ID into `--msid-r-{post}-{instance}-{hash}`, and JS always uses `CSS.escape()` / `document.getElementById()`. |
+| Gutenberg PR #83044 / #83224 / #83579 (Sep 2026) | Adds shadow, background image/gradient, and min-width/min-height supports to `core/footnotes`. | When sidenotes activate (`[data-msid-active="true"]`), the `<ol>` resets box shadow/padding/min-dimensions so theme-applied container decorations do not leave an empty box at the bottom of the post. |
 | Gutenberg `style.scss` legacy compatibility | Still styles `a[data-fn].fn` alongside `<sup data-fn class="fn">`. | `Renderer::filter_post_content()` and `view.js` support both `sup.fn[data-fn]` and `a.fn[data-fn]`. |
 
 ## Existing WordPress plugin survey
@@ -28,4 +28,10 @@ We queried the WordPress.org Plugin Directory API (`api.wordpress.org/plugins/in
 | Inline Context (`inline-context`) | 2.12.0 / WP 7.2 | Custom block-editor term annotations / inline reveal popups. | GPL-2.0-or-later | Interactive click-to-reveal inline tooltips; separate storage from `core/footnotes`. |
 | Modern Footnotes (`modern-footnotes`) | 1.5.1 / WP 7.2 | `[mfn]` shortcodes or custom format rendering desktop tooltips / mobile expanders. | GPL-2.0-or-later | Custom storage/shortcode and popup interaction rather than responsive margin sidenotes for `core/footnotes`. |
 
-No existing WordPress.org plugin extends `core/footnotes` with CSS Anchor Positioning, and an SVN check of `plugins.svn.wordpress.org/sidenotes-for-wordpress/` returned HTTP 404 (slug unregistered). Note that WordPress Plugin Check (`2.2.0`) raises a `trademarked_term` warning (`severity 5`) on the working name `"Sidenotes for WordPress"` and slug `"sidenotes-for-wordpress"` because `"wordpress"` is a restricted trademark term unless granted a WordPress.org Plugin Review exception (for example under an approved `"for WordPress"` suffix naming decision or pre-submission rename). No third-party plugin code was copied or adapted.
+No existing WordPress.org plugin extends `core/footnotes` with CSS Anchor Positioning. Slug verification against the WordPress.org Plugin Directory and SVN recorded three facts:
+
+- `sidenotes` (`plugins.svn.wordpress.org/sidenotes/` -> HTTP 200) is closed permanently as of May 24, 2019 for a Guideline Violation and unavailable for registration.
+- The original working name **Sidenotes for WordPress** (`sidenotes-for-wordpress`) returned HTTP 404 on SVN, while WordPress Plugin Check (`2.2.0`) raised a `trademarked_term` warning (`severity 5`) because `"wordpress"` is a restricted trademark term under WordPress.org Guideline 17.
+- The final plugin name **Margin Sidenotes** and slug `margin-sidenotes` returned HTTP 404 on SVN (unregistered) and pass Plugin Check cleanly without trademark warnings.
+
+No third-party plugin code was copied or adapted.

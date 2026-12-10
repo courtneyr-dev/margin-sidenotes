@@ -2,7 +2,7 @@
 /**
  * PHPUnit bootstrap and WordPress test stubs for unit tests.
  *
- * @package SidenotesForWordPress\Tests
+ * @package MarginSidenotes\Tests
  */
 
 declare(strict_types=1);
@@ -11,20 +11,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/../../' );
 }
 
-if ( ! defined( 'SFWP_VERSION' ) ) {
-	define( 'SFWP_VERSION', '1.0.0' );
+if ( ! defined( 'MSID_VERSION' ) ) {
+	define( 'MSID_VERSION', '1.0.0' );
 }
 
-if ( ! defined( 'SFWP_PLUGIN_FILE' ) ) {
-	define( 'SFWP_PLUGIN_FILE', dirname( __DIR__, 2 ) . '/sidenotes-for-wordpress.php' );
+if ( ! defined( 'MSID_PLUGIN_FILE' ) ) {
+	define( 'MSID_PLUGIN_FILE', dirname( __DIR__, 2 ) . '/margin-sidenotes.php' );
 }
 
-if ( ! defined( 'SFWP_PLUGIN_DIR' ) ) {
-	define( 'SFWP_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
+if ( ! defined( 'MSID_PLUGIN_DIR' ) ) {
+	define( 'MSID_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
 }
 
-if ( ! defined( 'SFWP_PLUGIN_URL' ) ) {
-	define( 'SFWP_PLUGIN_URL', 'https://example.org/wp-content/plugins/sidenotes-for-wordpress/' );
+if ( ! defined( 'MSID_PLUGIN_URL' ) ) {
+	define( 'MSID_PLUGIN_URL', 'https://example.org/wp-content/plugins/margin-sidenotes/' );
 }
 
 require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
@@ -32,7 +32,7 @@ require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 /**
  * Minimal WordPress runtime state store for unit tests.
  */
-final class SFWP_Test_State {
+final class MSID_Test_State {
 	/** @var array<string, mixed> */
 	public static array $globals = [];
 	/** @var array<string, array<int, array<int, array{callback: callable, accepted_args: int}>>> */
@@ -79,7 +79,7 @@ final class SFWP_Test_State {
 	}
 }
 
-SFWP_Test_State::reset();
+MSID_Test_State::reset();
 
 if ( ! class_exists( 'WP_Post' ) ) {
 	class WP_Post {
@@ -222,7 +222,7 @@ if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 }
 
 function add_filter( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
-	SFWP_Test_State::$filters[ $hook_name ][ $priority ][] = [
+	MSID_Test_State::$filters[ $hook_name ][ $priority ][] = [
 		'callback'      => $callback,
 		'accepted_args' => $accepted_args,
 	];
@@ -234,11 +234,11 @@ function add_action( string $hook_name, callable $callback, int $priority = 10, 
 }
 
 function apply_filters( string $hook_name, mixed $value, mixed ...$args ): mixed {
-	if ( empty( SFWP_Test_State::$filters[ $hook_name ] ) ) {
+	if ( empty( MSID_Test_State::$filters[ $hook_name ] ) ) {
 		return $value;
 	}
-	ksort( SFWP_Test_State::$filters[ $hook_name ] );
-	foreach ( SFWP_Test_State::$filters[ $hook_name ] as $callbacks ) {
+	ksort( MSID_Test_State::$filters[ $hook_name ] );
+	foreach ( MSID_Test_State::$filters[ $hook_name ] as $callbacks ) {
 		foreach ( $callbacks as $entry ) {
 			$pass = array_merge( [ $value ], $args );
 			$pass = array_slice( $pass, 0, $entry['accepted_args'] );
@@ -249,7 +249,7 @@ function apply_filters( string $hook_name, mixed $value, mixed ...$args ): mixed
 }
 
 function did_action( string $hook_name ): int {
-	return SFWP_Test_State::$did_actions[ $hook_name ] ?? 0;
+	return MSID_Test_State::$did_actions[ $hook_name ] ?? 0;
 }
 
 function absint( mixed $maybeint ): int {
@@ -278,62 +278,62 @@ function wp_json_encode( mixed $data, int $flags = 0, int $depth = 512 ): string
 }
 
 function is_admin(): bool {
-	return (bool) ( SFWP_Test_State::$globals['is_admin'] ?? false );
+	return (bool) ( MSID_Test_State::$globals['is_admin'] ?? false );
 }
 
 function is_feed(): bool {
-	return (bool) ( SFWP_Test_State::$globals['is_feed'] ?? false );
+	return (bool) ( MSID_Test_State::$globals['is_feed'] ?? false );
 }
 
 function is_embed(): bool {
-	return (bool) ( SFWP_Test_State::$globals['is_embed'] ?? false );
+	return (bool) ( MSID_Test_State::$globals['is_embed'] ?? false );
 }
 
 function wp_doing_ajax(): bool {
-	return (bool) ( SFWP_Test_State::$globals['wp_doing_ajax'] ?? false );
+	return (bool) ( MSID_Test_State::$globals['wp_doing_ajax'] ?? false );
 }
 
 function wp_doing_cron(): bool {
-	return (bool) ( SFWP_Test_State::$globals['wp_doing_cron'] ?? false );
+	return (bool) ( MSID_Test_State::$globals['wp_doing_cron'] ?? false );
 }
 
 function is_singular(): bool {
-	return (bool) ( SFWP_Test_State::$globals['is_singular'] ?? false );
+	return (bool) ( MSID_Test_State::$globals['is_singular'] ?? false );
 }
 
 function get_queried_object_id(): int {
-	return (int) ( SFWP_Test_State::$globals['queried_object_id'] ?? 0 );
+	return (int) ( MSID_Test_State::$globals['queried_object_id'] ?? 0 );
 }
 
 function get_the_ID(): int|false {
-	return (int) ( SFWP_Test_State::$globals['the_id'] ?? 0 );
+	return (int) ( MSID_Test_State::$globals['the_id'] ?? 0 );
 }
 
 function post_password_required( int|WP_Post|null $post = null ): bool {
 	$id = $post instanceof WP_Post ? $post->ID : (int) $post;
-	return in_array( $id, SFWP_Test_State::$globals['password_required_ids'] ?? [], true );
+	return in_array( $id, MSID_Test_State::$globals['password_required_ids'] ?? [], true );
 }
 
 function get_post_meta( int $post_id, string $key = '', bool $single = false ): mixed {
-	return SFWP_Test_State::$post_meta[ $post_id ][ $key ] ?? ( $single ? '' : [] );
+	return MSID_Test_State::$post_meta[ $post_id ][ $key ] ?? ( $single ? '' : [] );
 }
 
 function get_post( int $post_id ): ?WP_Post {
-	return SFWP_Test_State::$posts[ $post_id ] ?? null;
+	return MSID_Test_State::$posts[ $post_id ] ?? null;
 }
 
 function has_block( string $block_name, WP_Post|int|string|null $post = null ): bool {
 	$id = $post instanceof WP_Post ? $post->ID : (int) $post;
-	return 'core/footnotes' === $block_name && in_array( $id, SFWP_Test_State::$globals['has_footnotes_block_ids'] ?? [], true );
+	return 'core/footnotes' === $block_name && in_array( $id, MSID_Test_State::$globals['has_footnotes_block_ids'] ?? [], true );
 }
 
 function wp_register_style( string $handle, string $src, array $deps = [], string|bool|null $ver = false ): bool {
-	SFWP_Test_State::$registered_styles[ $handle ] = compact( 'src', 'deps', 'ver' );
+	MSID_Test_State::$registered_styles[ $handle ] = compact( 'src', 'deps', 'ver' );
 	return true;
 }
 
 function wp_register_script( string $handle, string $src, array $deps = [], string|bool|null $ver = false, array|bool $args = false ): bool {
-	SFWP_Test_State::$registered_scripts[ $handle ] = compact( 'src', 'deps', 'ver', 'args' );
+	MSID_Test_State::$registered_scripts[ $handle ] = compact( 'src', 'deps', 'ver', 'args' );
 	return true;
 }
 
@@ -342,19 +342,19 @@ function wp_style_add_data( string $handle, string $key, mixed $value ): bool {
 }
 
 function wp_enqueue_style( string $handle ): void {
-	if ( ! in_array( $handle, SFWP_Test_State::$enqueued_styles, true ) ) {
-		SFWP_Test_State::$enqueued_styles[] = $handle;
+	if ( ! in_array( $handle, MSID_Test_State::$enqueued_styles, true ) ) {
+		MSID_Test_State::$enqueued_styles[] = $handle;
 	}
 }
 
 function wp_enqueue_script( string $handle ): void {
-	if ( ! in_array( $handle, SFWP_Test_State::$enqueued_scripts, true ) ) {
-		SFWP_Test_State::$enqueued_scripts[] = $handle;
+	if ( ! in_array( $handle, MSID_Test_State::$enqueued_scripts, true ) ) {
+		MSID_Test_State::$enqueued_scripts[] = $handle;
 	}
 }
 
 function wp_add_inline_script( string $handle, string $data, string $position = 'after' ): bool {
-	SFWP_Test_State::$inline_scripts[ $handle ][] = $data;
+	MSID_Test_State::$inline_scripts[ $handle ][] = $data;
 	return true;
 }
 

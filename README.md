@@ -1,4 +1,4 @@
-# Sidenotes for WordPress
+# Margin Sidenotes
 
 Responsive margin sidenotes for WordPress Core's native Footnotes block (`core/footnotes`) using progressive CSS Anchor Positioning, theme-aware margin measurement, and accessible reader placement controls.
 
@@ -7,7 +7,7 @@ Responsive margin sidenotes for WordPress Core's native Footnotes block (`core/f
 - **Native Footnotes workflow:** Preserves WordPress's built-in `core/footnotes` editing, post meta storage (`footnotes`), numbering, reference IDs, and return links with zero lock-in. Deactivating the plugin restores ordinary WordPress footnotes cleanly.
 - **Author default placement:** Adds a **Note placement** panel (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin`) to `core/footnotes` InspectorControls with RTL-localized labels and desktop, tablet, and mobile visual previews.
 - **Reader-controlled switching:** Places a semantic `<nav aria-label="Note placement">` radio group (`Author's default`, `Footnotes`, `Sidenotes`, plus opposite-margin button when both margins fit) above the first footnote reference on viewports `>= 1024px`, remembering reader choice in `localStorage` without page reloads, scroll jumps, or focus loss.
-- **Collision-safe CSS Anchor Positioning:** Uses `anchor-name`, `position-anchor`, `anchor()`, `anchor-scope: all`, and inline `--sfwp-anchor` custom properties (`--sfwp-r-*`) to position existing `<li>` elements directly beside references and stack consecutive notes vertically.
+- **Collision-safe CSS Anchor Positioning:** Uses `anchor-name`, `position-anchor`, `anchor()`, `anchor-scope: all`, and inline `--msid-anchor` custom properties (`--msid-r-*`) to position existing `<li>` elements directly beside references and stack consecutive notes vertically.
 - **Automatic responsive & sidebar fallbacks:** Evaluates prose bounds, `overflow-x` clipping ancestors, classic sidebars, `.alignwide`/`.alignfull` blocks, sticky elements, and post-layout collision checks on every resize/zoom change without overwriting stored reader preferences.
 - **WCAG 2.2 AA & conditional loading:** Enqueues assets only on unlocked singular articles with rendered footnotes; supports dark mode, RTL, `forced-colors`, `prefers-reduced-motion`, print, and RSS feeds.
 
@@ -19,7 +19,7 @@ Responsive margin sidenotes for WordPress Core's native Footnotes block (`core/f
 | `768px–1023px` | Author's default placement if unobstructed margin fits (`>= 228px`) | Hidden |
 | `>= 1024px` | Reader preference (`localStorage`), falling back to author's default | Visible when any side margin fits |
 
-Thresholds are filterable via [`sfwp_config`](docs/developers.md) and customizable via CSS custom properties in [the theme integration guide](docs/theme-integration.md).
+Thresholds are filterable via [`msid_config`](docs/developers.md) and customizable via CSS custom properties in [the theme integration guide](docs/theme-integration.md).
 
 ## Screenshots
 
@@ -48,7 +48,7 @@ Load the included [WordPress Playground blueprint](blueprint.json) and [complex 
 
 ```bash
 npx wp-playground-cli server \
-  --mount-before-install="$PWD:/wordpress/wp-content/plugins/sidenotes-for-wordpress" \
+  --mount-before-install="$PWD:/wordpress/wp-content/plugins/margin-sidenotes" \
   --blueprint=./tests/e2e/fixtures/e2e-blueprint.json
 ```
 

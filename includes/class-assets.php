@@ -1,11 +1,11 @@
 <?php
 /**
- * Conditional frontend and editor asset loading for Sidenotes for WordPress.
+ * Conditional frontend and editor asset loading for Margin Sidenotes.
  *
- * @package SidenotesForWordPress
+ * @package MarginSidenotes
  */
 
-namespace SidenotesForWordPress;
+namespace MarginSidenotes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,12 +19,12 @@ class Assets {
 	/**
 	 * Handle for frontend script and stylesheet.
 	 */
-	public const FRONTEND_HANDLE = 'sfwp-frontend';
+	public const FRONTEND_HANDLE = 'msid-frontend';
 
 	/**
 	 * Handle for block editor script and stylesheet.
 	 */
-	public const EDITOR_HANDLE = 'sfwp-editor';
+	public const EDITOR_HANDLE = 'msid-editor';
 
 	/**
 	 * Block extension dependency.
@@ -86,12 +86,12 @@ class Assets {
 	 * Registers compiled script and style assets from webpack asset manifests.
 	 */
 	public function register_assets(): void {
-		$frontend_asset = $this->read_asset_file( SFWP_PLUGIN_DIR . 'build/frontend/view.asset.php' );
-		$editor_asset   = $this->read_asset_file( SFWP_PLUGIN_DIR . 'build/editor/index.asset.php' );
+		$frontend_asset = $this->read_asset_file( MSID_PLUGIN_DIR . 'build/frontend/view.asset.php' );
+		$editor_asset   = $this->read_asset_file( MSID_PLUGIN_DIR . 'build/editor/index.asset.php' );
 
 		wp_register_style(
 			self::FRONTEND_HANDLE,
-			SFWP_PLUGIN_URL . 'build/frontend/style-view.css',
+			MSID_PLUGIN_URL . 'build/frontend/style-view.css',
 			[],
 			$frontend_asset['version']
 		);
@@ -99,7 +99,7 @@ class Assets {
 
 		wp_register_script(
 			self::FRONTEND_HANDLE,
-			SFWP_PLUGIN_URL . 'build/frontend/view.js',
+			MSID_PLUGIN_URL . 'build/frontend/view.js',
 			$frontend_asset['dependencies'],
 			$frontend_asset['version'],
 			[
@@ -110,7 +110,7 @@ class Assets {
 
 		wp_register_style(
 			self::EDITOR_HANDLE,
-			SFWP_PLUGIN_URL . 'build/editor/index.css',
+			MSID_PLUGIN_URL . 'build/editor/index.css',
 			[],
 			$editor_asset['version']
 		);
@@ -118,7 +118,7 @@ class Assets {
 
 		wp_register_script(
 			self::EDITOR_HANDLE,
-			SFWP_PLUGIN_URL . 'build/editor/index.js',
+			MSID_PLUGIN_URL . 'build/editor/index.js',
 			$editor_asset['dependencies'],
 			$editor_asset['version'],
 			true
@@ -184,7 +184,7 @@ class Assets {
 		wp_enqueue_script( self::EDITOR_HANDLE );
 		wp_set_script_translations(
 			self::EDITOR_HANDLE,
-			'sidenotes-for-wordpress'
+			'margin-sidenotes'
 		);
 	}
 
@@ -206,16 +206,16 @@ class Assets {
 	 */
 	public function get_frontend_strings(): array {
 		return [
-			'controlLabel'       => __( 'Note placement', 'sidenotes-for-wordpress' ),
-			'optionDefault'      => __( "Author's default", 'sidenotes-for-wordpress' ),
-			'optionFootnotes'    => __( 'Footnotes', 'sidenotes-for-wordpress' ),
-			'optionSidenotes'    => __( 'Sidenotes', 'sidenotes-for-wordpress' ),
-			'moveLeft'           => __( 'Move to left margin', 'sidenotes-for-wordpress' ),
-			'moveRight'          => __( 'Move to right margin', 'sidenotes-for-wordpress' ),
-			'announcedFootnotes' => __( 'Showing notes as footnotes at the end of the article.', 'sidenotes-for-wordpress' ),
-			'announcedRight'     => __( 'Showing notes as sidenotes in the right margin.', 'sidenotes-for-wordpress' ),
-			'announcedLeft'      => __( 'Showing notes as sidenotes in the left margin.', 'sidenotes-for-wordpress' ),
-			'announcedDefault'   => __( "Restored author's default note placement.", 'sidenotes-for-wordpress' ),
+			'controlLabel'       => __( 'Note placement', 'margin-sidenotes' ),
+			'optionDefault'      => __( "Author's default", 'margin-sidenotes' ),
+			'optionFootnotes'    => __( 'Footnotes', 'margin-sidenotes' ),
+			'optionSidenotes'    => __( 'Sidenotes', 'margin-sidenotes' ),
+			'moveLeft'           => __( 'Move to left margin', 'margin-sidenotes' ),
+			'moveRight'          => __( 'Move to right margin', 'margin-sidenotes' ),
+			'announcedFootnotes' => __( 'Showing notes as footnotes at the end of the article.', 'margin-sidenotes' ),
+			'announcedRight'     => __( 'Showing notes as sidenotes in the right margin.', 'margin-sidenotes' ),
+			'announcedLeft'      => __( 'Showing notes as sidenotes in the left margin.', 'margin-sidenotes' ),
+			'announcedDefault'   => __( "Restored author's default note placement.", 'margin-sidenotes' ),
 		];
 	}
 
@@ -235,7 +235,7 @@ class Assets {
 
 			wp_add_inline_script(
 				self::FRONTEND_HANDLE,
-				'window.sfwpConfig = ' . wp_json_encode( $payload ) . ';',
+				'window.msidConfig = ' . wp_json_encode( $payload ) . ';',
 				'before'
 			);
 		}
@@ -250,7 +250,7 @@ class Assets {
 	private function read_asset_file( string $path ): array {
 		$fallback = [
 			'dependencies' => [],
-			'version'      => SFWP_VERSION,
+			'version'      => MSID_VERSION,
 		];
 
 		if ( ! file_exists( $path ) ) {
@@ -264,7 +264,7 @@ class Assets {
 
 		return [
 			'dependencies' => is_array( $data['dependencies'] ?? null ) ? $data['dependencies'] : [],
-			'version'      => is_string( $data['version'] ?? null ) ? $data['version'] : SFWP_VERSION,
+			'version'      => is_string( $data['version'] ?? null ) ? $data['version'] : MSID_VERSION,
 		];
 	}
 }

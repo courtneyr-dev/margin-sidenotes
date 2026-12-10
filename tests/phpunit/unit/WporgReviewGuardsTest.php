@@ -2,12 +2,12 @@
 /**
  * Deterministic WordPress.org compliance and security guard tests.
  *
- * @package SidenotesForWordPress\Tests
+ * @package MarginSidenotes\Tests
  */
 
 declare(strict_types=1);
 
-namespace SidenotesForWordPress\Tests;
+namespace MarginSidenotes\Tests;
 
 use PHPUnit\Framework\TestCase;
 
@@ -18,7 +18,7 @@ final class WporgReviewGuardsTest extends TestCase {
 	 */
 	private function get_shipped_php_files(): array {
 		$root  = dirname( __DIR__, 3 );
-		$files = [ $root . '/sidenotes-for-wordpress.php' ];
+		$files = [ $root . '/margin-sidenotes.php' ];
 		foreach ( glob( $root . '/includes/*.php' ) ?: [] as $file ) {
 			$files[] = $file;
 		}

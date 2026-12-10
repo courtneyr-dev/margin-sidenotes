@@ -1,12 +1,12 @@
 # Theme integration guide
 
-Sidenotes for WordPress works across block themes, classic themes, and hybrid themes without requiring custom templates or markup overrides.
+Margin Sidenotes works across block themes, classic themes, and hybrid themes without requiring custom templates or markup overrides.
 
 ## How layout measurement adapts to themes
 
 Block themes (`is-layout-constrained`) render `.wp-block-post-content` at 100% viewport width while centering inner paragraphs at `contentSize` (for example, `645px` in Twenty Twenty-Five). Classic themes typically set `.entry-content` to a fixed column width beside a `<aside>` sidebar.
 
-On each layout pass, `src/frontend/layout.js` performs four checks before activating sidenotes (`data-sfwp-active="true"`):
+On each layout pass, `src/frontend/layout.js` performs four checks before activating sidenotes (`data-msid-active="true"`):
 
 1. **Text column bounds:** Measures standard prose paragraphs containing footnote references (ignoring `.alignwide`, `.alignfull`, and `.wp-block-footnotes`), rather than measuring the outer `.wp-block-post-content` wrapper.
 2. **Overflow and containment clipping:** Intersects `[0, document.documentElement.clientWidth]` with every ancestor whose computed `overflow-x` is `hidden`, `clip`, `auto`, or `scroll`, or whose `contain` includes `paint`, `strict`, or `content`.
@@ -15,23 +15,23 @@ On each layout pass, `src/frontend/layout.js` performs four checks before activa
 
 ## `theme.json` and visual inheritance
 
-- The reader control (`nav.sfwp-reader-control`) and sidenote list items inherit `font-family`, `color`, and background surface from the active theme.
+- The reader control (`nav.msid-reader-control`) and sidenote list items inherit `font-family`, `color`, and background surface from the active theme.
 - Borders and highlight accents use `currentColor` mixed with transparency via CSS `color-mix()` so dark color schemes, Global Styles palettes, and `forced-colors` themes maintain readable contrast without custom overrides.
-- When `ol.wp-block-footnotes[data-sfwp-active="true"]` is active, outer `<ol>` borders, padding, background, and box-shadow are cleared so theme-styled block wrappers do not render an empty box at the bottom of the post.
+- When `ol.wp-block-footnotes[data-msid-active="true"]` is active, outer `<ol>` borders, padding, background, and box-shadow are cleared so theme-styled block wrappers do not render an empty box at the bottom of the post.
 
 ## CSS custom properties
 
-Themes can tune sidenote geometry and typography by overriding these properties on `.sfwp-scope` or `:root`:
+Themes can tune sidenote geometry and typography by overriding these properties on `.msid-scope` or `:root`:
 
 | Property | Default | Purpose |
 | --- | --- | --- |
-| `--sfwp-font-family` | `inherit` | Font family inside margin sidenotes |
-| `--sfwp-font-size` | `0.875em` | Font size inside margin sidenotes |
-| `--sfwp-line-height` | `1.5` | Line height inside margin sidenotes |
-| `--sfwp-color` | `inherit` | Text color inside margin sidenotes |
-| `--sfwp-note-padding-block` | `0.25rem` | Top and bottom padding per sidenote |
-| `--sfwp-note-padding-inline` | `0.75rem` | Logical start padding adjacent to the accent border |
-| `--sfwp-note-gap` | `16px` (from config) | Minimum vertical gap between stacked sidenotes |
+| `--msid-font-family` | `inherit` | Font family inside margin sidenotes |
+| `--msid-font-size` | `0.875em` | Font size inside margin sidenotes |
+| `--msid-line-height` | `1.5` | Line height inside margin sidenotes |
+| `--msid-color` | `inherit` | Text color inside margin sidenotes |
+| `--msid-note-padding-block` | `0.25rem` | Top and bottom padding per sidenote |
+| `--msid-note-padding-inline` | `0.75rem` | Logical start padding adjacent to the accent border |
+| `--msid-note-gap` | `16px` (from config) | Minimum vertical gap between stacked sidenotes |
 
 ## When themes safely fall back to footnotes
 

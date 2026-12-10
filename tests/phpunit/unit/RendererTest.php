@@ -2,19 +2,19 @@
 /**
  * Tests for Renderer HTML annotations.
  *
- * @package SidenotesForWordPress\Tests
+ * @package MarginSidenotes\Tests
  */
 
 declare(strict_types=1);
 
-namespace SidenotesForWordPress\Tests;
+namespace MarginSidenotes\Tests;
 
 use PHPUnit\Framework\TestCase;
-use SFWP_Test_State;
-use SidenotesForWordPress\Assets;
-use SidenotesForWordPress\Block_Extension;
-use SidenotesForWordPress\Context;
-use SidenotesForWordPress\Renderer;
+use MSID_Test_State;
+use MarginSidenotes\Assets;
+use MarginSidenotes\Block_Extension;
+use MarginSidenotes\Context;
+use MarginSidenotes\Renderer;
 use WP_Block;
 
 final class RendererTest extends TestCase {
@@ -24,7 +24,7 @@ final class RendererTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		SFWP_Test_State::reset();
+		MSID_Test_State::reset();
 
 		$extension      = new Block_Extension();
 		$context        = new Context();
@@ -35,15 +35,15 @@ final class RendererTest extends TestCase {
 	public function test_build_anchor_name_always_starts_with_valid_dashed_ident_even_for_numeric_uuid(): void {
 		$anchor = Renderer::build_anchor_name( 42, 1, '8a3f9c21-1234-4567-890a-bcdef1234567' );
 
-		$this->assertStringStartsWith( '--sfwp-r-42-1-', $anchor );
-		$this->assertMatchesRegularExpression( '/^--sfwp-r-42-1-[0-9a-f]{10}$/', $anchor );
+		$this->assertStringStartsWith( '--msid-r-42-1-', $anchor );
+		$this->assertMatchesRegularExpression( '/^--msid-r-42-1-[0-9a-f]{10}$/', $anchor );
 	}
 
 	public function test_filter_footnotes_block_annotates_ol_and_valid_list_items_only(): void {
 		$fn_id  = '8a3f9c21-1234-4567-890a-bcdef1234567';
 		$anchor = Renderer::build_anchor_name( 1, 1, $fn_id );
 
-		SFWP_Test_State::$post_meta[1]['footnotes'] = wp_json_encode(
+		MSID_Test_State::$post_meta[1]['footnotes'] = wp_json_encode(
 			[
 				[
 					'id'      => $fn_id,
@@ -63,19 +63,19 @@ final class RendererTest extends TestCase {
 			new WP_Block( [], [ 'postId' => 1 ] )
 		);
 
-		$this->assertStringContainsString( 'data-sfwp-footnotes="1"', $out );
-		$this->assertStringContainsString( 'data-sfwp-author-placement="inline-end"', $out );
-		$this->assertStringContainsString( 'data-sfwp-anchor="' . $anchor . '"', $out );
-		$this->assertStringContainsString( 'color: inherit; --sfwp-anchor: ' . $anchor . ';', $out );
+		$this->assertStringContainsString( 'data-msid-footnotes="1"', $out );
+		$this->assertStringContainsString( 'data-msid-author-placement="inline-end"', $out );
+		$this->assertStringContainsString( 'data-msid-anchor="' . $anchor . '"', $out );
+		$this->assertStringContainsString( 'color: inherit; --msid-anchor: ' . $anchor . ';', $out );
 		// Nested <li> must not receive an anchor attribute.
-		$this->assertSame( 1, substr_count( $out, 'data-sfwp-anchor=' ) );
+		$this->assertSame( 1, substr_count( $out, 'data-msid-anchor=' ) );
 	}
 
 	public function test_filter_post_content_annotates_refs_and_deduplicates_duplicate_ids(): void {
 		$fn_id  = 'fn-abc-123';
 		$anchor = Renderer::build_anchor_name( 1, 1, $fn_id );
 
-		SFWP_Test_State::$post_meta[1]['footnotes'] = wp_json_encode(
+		MSID_Test_State::$post_meta[1]['footnotes'] = wp_json_encode(
 			[
 				[
 					'id'      => $fn_id,
@@ -88,17 +88,17 @@ final class RendererTest extends TestCase {
 
 		$out = $this->renderer->filter_post_content( $content );
 
-		$this->assertStringContainsString( 'data-sfwp-ref="1"', $out );
-		$this->assertStringContainsString( 'data-sfwp-ref-duplicate="1"', $out );
-		$this->assertSame( 1, substr_count( $out, '--sfwp-anchor: ' . $anchor . ';' ) );
-		$this->assertSame( 2, substr_count( $out, 'data-sfwp-anchor="' . $anchor . '"' ) );
+		$this->assertStringContainsString( 'data-msid-ref="1"', $out );
+		$this->assertStringContainsString( 'data-msid-ref-duplicate="1"', $out );
+		$this->assertSame( 1, substr_count( $out, '--msid-anchor: ' . $anchor . ';' ) );
+		$this->assertSame( 2, substr_count( $out, 'data-msid-anchor="' . $anchor . '"' ) );
 	}
 
 	public function test_filter_post_content_handles_legacy_anchor_fn_syntax(): void {
 		$fn_id  = '91ab-legacy';
 		$anchor = Renderer::build_anchor_name( 1, 1, $fn_id );
 
-		SFWP_Test_State::$post_meta[1]['footnotes'] = wp_json_encode(
+		MSID_Test_State::$post_meta[1]['footnotes'] = wp_json_encode(
 			[
 				[
 					'id'      => $fn_id,
@@ -110,7 +110,7 @@ final class RendererTest extends TestCase {
 		$content = '<p>Legacy<a data-fn="' . $fn_id . '" class="fn" href="#' . $fn_id . '">*</a>.</p>';
 		$out     = $this->renderer->filter_post_content( $content );
 
-		$this->assertStringContainsString( 'data-sfwp-ref="1"', $out );
-		$this->assertStringContainsString( 'data-sfwp-anchor="' . $anchor . '"', $out );
+		$this->assertStringContainsString( 'data-msid-ref="1"', $out );
+		$this->assertStringContainsString( 'data-msid-anchor="' . $anchor . '"', $out );
 	}
 }

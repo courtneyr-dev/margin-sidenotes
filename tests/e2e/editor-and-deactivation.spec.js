@@ -93,7 +93,7 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			// Verify desktop preview attribute on core/footnotes block in editor iframe.
 			const editorFootnotes = editorFrame.locator( 'ol.wp-block-footnotes' );
 			await expect( editorFootnotes ).toHaveAttribute(
-				'data-sfwp-editor-placement',
+				'data-msid-editor-placement',
 				'inline-end'
 			);
 			await page.screenshot( {
@@ -158,7 +158,7 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 					)
 			);
 			await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-				'data-sfwp-active',
+				'data-msid-active',
 				'true'
 			);
 			await expect( page.locator( 'ol.wp-block-footnotes' ) ).toContainText(
@@ -168,11 +168,11 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			// Deactivate plugin via WordPress Plugins screen and verify intact ordinary footnotes!
 			await page.goto( '/wp-admin/plugins.php' );
 			await page
-				.locator( 'tr[data-slug="sidenotes-for-wordpress"] a.deactivate, tr[data-plugin="sidenotes-for-wordpress/sidenotes-for-wordpress.php"] a' )
+				.locator( 'tr[data-slug="margin-sidenotes"] a.deactivate, tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] a' )
 				.filter( { hasText: 'Deactivate' } )
 				.click();
 			await expect(
-				page.locator( 'tr[data-plugin="sidenotes-for-wordpress/sidenotes-for-wordpress.php"] a' ).filter( { hasText: 'Activate' } )
+				page.locator( 'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] a' ).filter( { hasText: 'Activate' } )
 			).toBeVisible();
 
 			await page.goto( publishedUrl );
@@ -181,14 +181,14 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			await expect( deactivatedList ).toContainText(
 				'Written natively inside the Footnotes block.'
 			);
-			expect( await deactivatedList.getAttribute( 'data-sfwp-active' ) ).toBeNull();
-			await expect( page.locator( '.sfwp-reader-control' ) ).toHaveCount( 0 );
+			expect( await deactivatedList.getAttribute( 'data-msid-active' ) ).toBeNull();
+			await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 		} finally {
-			// Always re-activate Sidenotes for WordPress so subsequent specs stay valid.
+			// Always re-activate Margin Sidenotes so subsequent specs stay valid.
 			if ( ! page.isClosed() ) {
 				await page.goto( '/wp-admin/plugins.php' );
 				const activateLink = page
-					.locator( 'tr[data-plugin="sidenotes-for-wordpress/sidenotes-for-wordpress.php"] a' )
+					.locator( 'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] a' )
 					.filter( { hasText: 'Activate' } );
 				if ( ( await activateLink.count() ) > 0 ) {
 					await activateLink.click();

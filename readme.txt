@@ -1,4 +1,4 @@
-=== Sidenotes for WordPress ===
+=== Margin Sidenotes ===
 Contributors: courtneyr-dev
 Tags: sidenotes, footnotes, marginalia, block-editor, typography
 Requires at least: 6.5
@@ -12,7 +12,7 @@ Display responsive margin sidenotes alongside your native WordPress footnotes wh
 
 == Description ==
 
-Long-form readers lose their place every time they jump to the bottom of an article to read a footnote. **Sidenotes for WordPress** turns WordPress's native Footnotes block into responsive margin sidenotes on wide screens while keeping your underlying WordPress footnote content untouched.
+Long-form readers lose their place every time they jump to the bottom of an article to read a footnote. **Margin Sidenotes** turns WordPress's native Footnotes block into responsive margin sidenotes on wide screens while keeping your underlying WordPress footnote content untouched.
 
 Authors continue adding and editing footnotes directly inside the block editor. Nothing changes about your post metadata, reference numbering, return links, or rich-text formatting—and if you deactivate the plugin, ordinary WordPress footnotes keep working without content cleanup.
 
@@ -33,14 +33,14 @@ Authors continue adding and editing footnotes directly inside the block editor. 
 
 == Privacy ==
 
-Sidenotes for WordPress makes no external network requests, sets no analytics or tracking cookies, and does not create custom REST endpoints. Reader preferences persist strictly in first-party browser `localStorage` under `sfwp_note_placement`, and unavailable browser storage is handled without errors.
+Margin Sidenotes makes no external network requests, sets no analytics or tracking cookies, and does not create custom REST endpoints. Reader preferences persist strictly in first-party browser `localStorage` under `msid_note_placement`, and unavailable browser storage is handled without errors.
 
 == Installation ==
 
 = Automatic installation =
 
 1. Log in to your WordPress dashboard and navigate to **Plugins > Add New**.
-2. Search for **Sidenotes for WordPress**.
+2. Search for **Margin Sidenotes**.
 3. Click **Install Now**, then **Activate**.
 
 = Manual installation =
@@ -55,7 +55,7 @@ No global settings page is needed. Edit any post that uses footnotes, select the
 
 == Frequently Asked Questions ==
 
-= What happens if I deactivate Sidenotes for WordPress? =
+= What happens if I deactivate Margin Sidenotes? =
 
 Your footnotes remain intact in WordPress post metadata and render as standard end-of-article WordPress footnotes immediately. No shortcodes or broken blocks remain in your content.
 
@@ -89,6 +89,6 @@ Yes. Placement attributes store logical `inline-end` and `inline-start` values, 
 
 = 1.0.0 =
 * Feature: Added **Note placement** setting (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin`) with RTL labels and responsive editor previews on `core/footnotes`.
-* Feature: Added CSS Anchor Positioning sidenote layout (`--sfwp-anchor`, collision stacking, trailing block-end clearance, and post-layout overlap detection).
+* Feature: Added CSS Anchor Positioning sidenote layout (`--msid-anchor`, collision stacking, trailing block-end clearance, and post-layout overlap detection).
 * Feature: Added accessible desktop reader **Note placement** selector with live switching, scroll/focus retention, optional opposite-margin toggle, and resilient `localStorage` persistence.
 * Feature: Added classic/block theme compatibility checks, conditional asset loading, and WCAG 2.2 AA dark-mode, RTL, forced-colors, and reduced-motion styles.

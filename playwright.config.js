@@ -2,7 +2,7 @@ const path = require( 'path' );
 const { defineConfig, devices } = require( '@playwright/test' );
 
 const ROOT_DIR = __dirname;
-const PORT = process.env.SFWP_PLAYGROUND_PORT || '9401';
+const PORT = process.env.MSID_PLAYGROUND_PORT || '9401';
 const BASE_URL = `http://127.0.0.1:${ PORT }`;
 
 module.exports = defineConfig( {
@@ -42,7 +42,7 @@ module.exports = defineConfig( {
 		command: [
 			'npx wp-playground-cli server',
 			`--port=${ PORT }`,
-			`--mount-before-install="${ ROOT_DIR }:/wordpress/wp-content/plugins/sidenotes-for-wordpress"`,
+			`--mount-before-install="${ ROOT_DIR }:/wordpress/wp-content/plugins/margin-sidenotes"`,
 			`--mount-before-install="${ path.join( ROOT_DIR, 'tests/e2e/fixtures/classic-sidebar-theme' ) }:/wordpress/wp-content/themes/classic-sidebar-theme"`,
 			`--mount-before-install="${ path.join( ROOT_DIR, 'tests/e2e/fixtures/mu-plugins' ) }:/wordpress/wp-content/mu-plugins"`,
 			'--blueprint=./tests/e2e/fixtures/e2e-blueprint.json',

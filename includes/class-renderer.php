@@ -2,10 +2,10 @@
 /**
  * HTML annotation for native footnotes blocks and inline references.
  *
- * @package SidenotesForWordPress
+ * @package MarginSidenotes
  */
 
-namespace SidenotesForWordPress;
+namespace MarginSidenotes;
 
 use WP_Block;
 use WP_HTML_Tag_Processor;
@@ -69,7 +69,7 @@ class Renderer {
 	/**
 	 * Builds a valid CSS `<dashed-ident>` anchor name from a post, instance, and footnote ID.
 	 *
-	 * Always begins with `--sfwp-r-` so legacy WordPress bare UUIDs starting with digits
+	 * Always begins with `--msid-r-` so legacy WordPress bare UUIDs starting with digits
 	 * remain valid CSS anchor identifiers.
 	 *
 	 * @param int    $post_id     Post ID.
@@ -79,7 +79,7 @@ class Renderer {
 	 */
 	public static function build_anchor_name( int $post_id, int $instance, string $footnote_id ): string {
 		$hash = substr( md5( $footnote_id ), 0, 10 );
-		return sprintf( '--sfwp-r-%d-%d-%s', absint( $post_id ), max( 1, absint( $instance ) ), $hash );
+		return sprintf( '--msid-r-%d-%d-%s', absint( $post_id ), max( 1, absint( $instance ) ), $hash );
 	}
 
 	/**
@@ -168,10 +168,10 @@ class Renderer {
 			return $block_content;
 		}
 
-		$processor->set_attribute( 'data-sfwp-footnotes', '1' );
-		$processor->set_attribute( 'data-sfwp-post-id', (string) $post_id );
-		$processor->set_attribute( 'data-sfwp-instance', (string) $instance_num );
-		$processor->set_attribute( 'data-sfwp-author-placement', $author_placement );
+		$processor->set_attribute( 'data-msid-footnotes', '1' );
+		$processor->set_attribute( 'data-msid-post-id', (string) $post_id );
+		$processor->set_attribute( 'data-msid-instance', (string) $instance_num );
+		$processor->set_attribute( 'data-msid-author-placement', $author_placement );
 
 		while ( $processor->next_tag( [ 'tag_name' => 'li' ] ) ) {
 			$fn_id = $processor->get_attribute( 'id' );
@@ -180,8 +180,8 @@ class Renderer {
 			}
 
 			$anchor_name = self::build_anchor_name( $post_id, $instance_num, $fn_id );
-			$processor->set_attribute( 'data-sfwp-anchor', $anchor_name );
-			self::append_inline_style( $processor, '--sfwp-anchor: ' . $anchor_name . ';' );
+			$processor->set_attribute( 'data-msid-anchor', $anchor_name );
+			self::append_inline_style( $processor, '--msid-anchor: ' . $anchor_name . ';' );
 		}
 
 		$this->assets->mark_has_footnotes( $post_id );
@@ -215,7 +215,7 @@ class Renderer {
 
 		$queried_id = absint( get_queried_object_id() );
 		if ( $queried_id > 0 && $post_id !== $queried_id ) {
-			if ( ! (bool) apply_filters( 'sfwp_is_eligible_context', false, null ) ) {
+			if ( ! (bool) apply_filters( 'msid_is_eligible_context', false, null ) ) {
 				return $content;
 			}
 		}
@@ -243,15 +243,15 @@ class Renderer {
 			}
 
 			$anchor_name = self::build_anchor_name( $post_id, $instance_num, $fn_id );
-			$processor->set_attribute( 'data-sfwp-anchor', $anchor_name );
+			$processor->set_attribute( 'data-msid-anchor', $anchor_name );
 
 			// CSS anchor-name must remain unique per reference ID inside a scope.
 			if ( ! isset( $seen_refs[ $fn_id ] ) ) {
 				$seen_refs[ $fn_id ] = true;
-				$processor->set_attribute( 'data-sfwp-ref', '1' );
-				self::append_inline_style( $processor, '--sfwp-anchor: ' . $anchor_name . ';' );
+				$processor->set_attribute( 'data-msid-ref', '1' );
+				self::append_inline_style( $processor, '--msid-anchor: ' . $anchor_name . ';' );
 			} else {
-				$processor->set_attribute( 'data-sfwp-ref-duplicate', '1' );
+				$processor->set_attribute( 'data-msid-ref-duplicate', '1' );
 			}
 		}
 
@@ -268,7 +268,7 @@ class Renderer {
 		$existing = $processor->get_attribute( 'style' );
 
 		if ( is_string( $existing ) && '' !== trim( $existing ) ) {
-			if ( str_contains( $existing, '--sfwp-anchor:' ) ) {
+			if ( str_contains( $existing, '--msid-anchor:' ) ) {
 				return;
 			}
 			$trimmed = rtrim( $existing );

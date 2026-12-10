@@ -2,23 +2,23 @@
 /**
  * Tests for Context eligibility rules.
  *
- * @package SidenotesForWordPress\Tests
+ * @package MarginSidenotes\Tests
  */
 
 declare(strict_types=1);
 
-namespace SidenotesForWordPress\Tests;
+namespace MarginSidenotes\Tests;
 
 use PHPUnit\Framework\TestCase;
-use SFWP_Test_State;
-use SidenotesForWordPress\Context;
+use MSID_Test_State;
+use MarginSidenotes\Context;
 use WP_Block;
 
 final class ContextTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		SFWP_Test_State::reset();
+		MSID_Test_State::reset();
 	}
 
 	public function test_allows_unlocked_singular_matching_queried_object(): void {
@@ -32,23 +32,23 @@ final class ContextTest extends TestCase {
 		$context = new Context();
 		$block   = new WP_Block( [], [ 'postId' => 1 ] );
 
-		SFWP_Test_State::$globals['is_singular'] = false;
+		MSID_Test_State::$globals['is_singular'] = false;
 		$this->assertFalse( $context->is_eligible_context( $block ) );
 
-		SFWP_Test_State::reset();
-		SFWP_Test_State::$globals['is_feed'] = true;
+		MSID_Test_State::reset();
+		MSID_Test_State::$globals['is_feed'] = true;
 		$this->assertFalse( $context->is_eligible_context( $block ) );
 
-		SFWP_Test_State::reset();
-		SFWP_Test_State::$globals['is_embed'] = true;
+		MSID_Test_State::reset();
+		MSID_Test_State::$globals['is_embed'] = true;
 		$this->assertFalse( $context->is_eligible_context( $block ) );
 
-		SFWP_Test_State::reset();
-		SFWP_Test_State::$globals['is_admin'] = true;
+		MSID_Test_State::reset();
+		MSID_Test_State::$globals['is_admin'] = true;
 		$this->assertFalse( $context->is_eligible_context( $block ) );
 
-		SFWP_Test_State::reset();
-		SFWP_Test_State::$globals['password_required_ids'] = [ 1 ];
+		MSID_Test_State::reset();
+		MSID_Test_State::$globals['password_required_ids'] = [ 1 ];
 		$this->assertFalse( $context->is_eligible_context( $block ) );
 	}
 
@@ -58,7 +58,7 @@ final class ContextTest extends TestCase {
 
 		$this->assertFalse( $context->is_eligible_context( $block ) );
 
-		add_filter( 'sfwp_is_eligible_context', '__return_true' );
+		add_filter( 'msid_is_eligible_context', '__return_true' );
 		$this->assertTrue( $context->is_eligible_context( $block ) );
 	}
 }

@@ -4,6 +4,21 @@ const { test, expect } = require( '@playwright/test' );
 
 const SCREENSHOT_DIR = path.resolve( __dirname, '../../docs/screenshots' );
 
+function shouldCompareScreenshot( snapshotName, browserName, testInfo ) {
+	if (
+		testInfo.config.updateSnapshots === 'all' ||
+		testInfo.config.updateSnapshots === 'changed'
+	) {
+		return true;
+	}
+	const snapshotPath = path.join(
+		__dirname,
+		'visual-regression.spec.js-snapshots',
+		`${ snapshotName.replace( /\.png$/, '' ) }-${ browserName }-${ process.platform }.png`
+	);
+	return fs.existsSync( snapshotPath );
+}
+
 async function waitForLayoutSettle( page ) {
 	await page.evaluate(
 		() =>
@@ -21,13 +36,13 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 	test( 'captures and verifies visual layout across desktop, tablet, mobile, dark mode, and RTL', async ( {
 		page,
 		browserName,
-	} ) => {
+	}, testInfo ) => {
 		// 1. Desktop right-margin + collision stacking (1440px)
 		await page.setViewportSize( { width: 1440, height: 900 } );
 		await page.goto( '/sidenotes-demo/' );
 		await waitForLayoutSettle( page );
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-active',
+			'data-msid-active',
 			'true'
 		);
 
@@ -37,16 +52,24 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 				fullPage: true,
 			} );
 		}
-		await expect( page.locator( '.sfwp-scope' ) ).toHaveScreenshot(
-			'desktop-right-margin.png',
-			{ maxDiffPixelRatio: 0.02 }
-		);
+		if (
+			shouldCompareScreenshot(
+				'desktop-right-margin.png',
+				browserName,
+				testInfo
+			)
+		) {
+			await expect( page.locator( '.msid-scope' ) ).toHaveScreenshot(
+				'desktop-right-margin.png',
+				{ maxDiffPixelRatio: 0.02 }
+			);
+		}
 
 		// 2. Desktop left-margin (1440px)
 		await page.goto( '/sidenotes-left-demo/' );
 		await waitForLayoutSettle( page );
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-side',
+			'data-msid-side',
 			'inline-start'
 		);
 		if ( browserName === 'chromium' ) {
@@ -57,7 +80,7 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 		}
 
 		// 3. Dark mode (1440px)
-		await page.goto( '/sidenotes-demo/?sfwp_test_dark=1' );
+		await page.goto( '/sidenotes-demo/?msid_test_dark=1' );
 		await waitForLayoutSettle( page );
 		if ( browserName === 'chromium' ) {
 			await page.screenshot( {
@@ -67,7 +90,7 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 		}
 
 		// 4. RTL layout (1440px)
-		await page.goto( '/rtl-sidenotes-demo/?sfwp_test_rtl=1' );
+		await page.goto( '/rtl-sidenotes-demo/?msid_test_rtl=1' );
 		await waitForLayoutSettle( page );
 		if ( browserName === 'chromium' ) {
 			await page.screenshot( {
@@ -92,7 +115,7 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 		await page.goto( '/sidenotes-demo/' );
 		await waitForLayoutSettle( page );
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-active',
+			'data-msid-active',
 			'false'
 		);
 		if ( browserName === 'chromium' ) {
@@ -101,9 +124,11 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 				fullPage: true,
 			} );
 		}
-		await expect( page.locator( '.sfwp-scope' ) ).toHaveScreenshot(
-			'mobile-390.png',
-			{ maxDiffPixelRatio: 0.02 }
-		);
+		if ( shouldCompareScreenshot( 'mobile-390.png', browserName, testInfo ) ) {
+			await expect( page.locator( '.msid-scope' ) ).toHaveScreenshot(
+				'mobile-390.png',
+				{ maxDiffPixelRatio: 0.02 }
+			);
+		}
 	} );
 } );

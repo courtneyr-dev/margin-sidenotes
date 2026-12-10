@@ -1,11 +1,11 @@
 <?php
 /**
- * Core block extension and developer configuration for Sidenotes for WordPress.
+ * Core block extension and developer configuration for Margin Sidenotes.
  *
- * @package SidenotesForWordPress
+ * @package MarginSidenotes
  */
 
-namespace SidenotesForWordPress;
+namespace MarginSidenotes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -110,18 +110,18 @@ class Block_Extension {
 				'noteGap'      => 16,
 			],
 			'allowReaderSideChoice' => true,
-			'storageKey'            => 'sfwp_note_placement',
+			'storageKey'            => 'msid_note_placement',
 		];
 
 		/**
-		 * Filters Sidenotes for WordPress responsive breakpoints and margin geometry thresholds.
+		 * Filters Margin Sidenotes responsive breakpoints and margin geometry thresholds.
 		 *
 		 * @since 1.0.0
 		 *
 		 * @param array<string, mixed> $defaults Default configuration array.
 		 * @param int                  $post_id  Current post ID.
 		 */
-		$filtered = apply_filters( 'sfwp_config', $defaults, $post_id );
+		$filtered = apply_filters( 'msid_config', $defaults, $post_id );
 
 		if ( ! is_array( $filtered ) ) {
 			$filtered = $defaults;

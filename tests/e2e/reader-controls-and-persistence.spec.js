@@ -17,14 +17,14 @@ test.describe( 'Reader Controls & Preference Persistence', () => {
 		await page.goto( '/footnotes-default-demo/' );
 		await waitForLayoutSettle( page );
 
-		const control = page.locator( 'nav.sfwp-reader-control' );
+		const control = page.locator( 'nav.msid-reader-control' );
 		await expect( control ).toBeVisible();
 		await expect( control ).toHaveAttribute( 'aria-label', 'Note placement' );
 
 		// Control must appear before the first footnote reference.
 		const positions = await page.evaluate( () => {
-			const c = document.querySelector( '.sfwp-reader-control' ).getBoundingClientRect();
-			const firstRef = document.querySelector( '[data-sfwp-ref]' ).getBoundingClientRect();
+			const c = document.querySelector( '.msid-reader-control' ).getBoundingClientRect();
+			const firstRef = document.querySelector( '[data-msid-ref]' ).getBoundingClientRect();
 			return { controlBottom: c.bottom, firstRefTop: firstRef.top };
 		} );
 		expect( positions.controlBottom ).toBeLessThanOrEqual( positions.firstRefTop + 4 );
@@ -32,7 +32,7 @@ test.describe( 'Reader Controls & Preference Persistence', () => {
 		// Author default is footnotes; radio "Author's default" is checked.
 		await expect( page.getByRole( 'radio', { name: "Author's default" } ) ).toBeChecked();
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-active',
+			'data-msid-active',
 			'false'
 		);
 
@@ -45,7 +45,7 @@ test.describe( 'Reader Controls & Preference Persistence', () => {
 		await waitForLayoutSettle( page );
 
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-active',
+			'data-msid-active',
 			'true'
 		);
 		await expect( sidenotesRadio ).toBeFocused();
@@ -64,7 +64,7 @@ test.describe( 'Reader Controls & Preference Persistence', () => {
 		await sideToggle.click();
 		await waitForLayoutSettle( page );
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-side',
+			'data-msid-side',
 			'inline-start'
 		);
 		await expect( page.getByRole( 'button', { name: 'Move to right margin' } ) ).toBeFocused();
@@ -73,11 +73,11 @@ test.describe( 'Reader Controls & Preference Persistence', () => {
 		await page.goto( '/sidenotes-demo/' );
 		await waitForLayoutSettle( page );
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-active',
+			'data-msid-active',
 			'true'
 		);
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-side',
+			'data-msid-side',
 			'inline-start'
 		);
 
@@ -85,11 +85,11 @@ test.describe( 'Reader Controls & Preference Persistence', () => {
 		await page.getByRole( 'radio', { name: "Author's default" } ).check();
 		await waitForLayoutSettle( page );
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-side',
+			'data-msid-side',
 			'inline-end'
 		);
 		const storedAfterReset = await page.evaluate( () =>
-			window.localStorage.getItem( 'sfwp_note_placement' )
+			window.localStorage.getItem( 'msid_note_placement' )
 		);
 		expect( storedAfterReset ).toBeNull();
 	} );
@@ -116,7 +116,7 @@ test.describe( 'Reader Controls & Preference Persistence', () => {
 		await waitForLayoutSettle( page );
 
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-active',
+			'data-msid-active',
 			'true'
 		);
 		expect( pageErrors ).toEqual( [] );

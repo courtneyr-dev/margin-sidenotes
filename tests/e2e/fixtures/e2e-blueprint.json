@@ -8,11 +8,11 @@
 	"steps": [
 		{
 			"step": "activatePlugin",
-			"pluginPath": "sidenotes-for-wordpress/sidenotes-for-wordpress.php"
+			"pluginPath": "margin-sidenotes/margin-sidenotes.php"
 		},
 		{
 			"step": "runPHP",
-			"code": "<?php require '/wordpress/wp-load.php'; require_once WP_PLUGIN_DIR . '/sidenotes-for-wordpress/examples/seed-demo.php'; sfwp_seed_demo_posts(); ?>"
+			"code": "<?php require '/wordpress/wp-load.php'; require_once WP_PLUGIN_DIR . '/margin-sidenotes/examples/seed-demo.php'; msid_seed_demo_posts(); ?>"
 		}
 	]
 }

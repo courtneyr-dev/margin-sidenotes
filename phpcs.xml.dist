@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Sidenotes for WordPress Coding Standards">
-	<description>WordPress Coding Standards for Sidenotes for WordPress.</description>
+<ruleset name="Margin Sidenotes Coding Standards">
+	<description>WordPress Coding Standards for Margin Sidenotes.</description>
 
 	<!-- What to scan -->
 	<file>.</file>
@@ -56,7 +56,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="sidenotes-for-wordpress"/>
+				<element value="margin-sidenotes"/>
 			</property>
 		</properties>
 	</rule>
@@ -71,10 +71,10 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="sfwp"/>
-				<element value="SFWP"/>
-				<element value="sidenotes_for_wordpress"/>
-				<element value="SidenotesForWordPress"/>
+				<element value="msid"/>
+				<element value="MSID"/>
+				<element value="margin_sidenotes"/>
+				<element value="MarginSidenotes"/>
 			</property>
 		</properties>
 	</rule>

@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions to Sidenotes for WordPress are welcome.
+Contributions to Margin Sidenotes are welcome.
 
 ## Development environment
 

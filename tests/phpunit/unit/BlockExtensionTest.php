@@ -2,22 +2,22 @@
 /**
  * Tests for Block_Extension.
  *
- * @package SidenotesForWordPress\Tests
+ * @package MarginSidenotes\Tests
  */
 
 declare(strict_types=1);
 
-namespace SidenotesForWordPress\Tests;
+namespace MarginSidenotes\Tests;
 
 use PHPUnit\Framework\TestCase;
-use SFWP_Test_State;
-use SidenotesForWordPress\Block_Extension;
+use MSID_Test_State;
+use MarginSidenotes\Block_Extension;
 
 final class BlockExtensionTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		SFWP_Test_State::reset();
+		MSID_Test_State::reset();
 	}
 
 	public function test_adds_sidenotes_placement_attribute_only_to_core_footnotes(): void {
@@ -49,7 +49,7 @@ final class BlockExtensionTest extends TestCase {
 
 	public function test_get_config_clamps_and_sanitizes_filtered_values(): void {
 		add_filter(
-			'sfwp_config',
+			'msid_config',
 			static function ( array $config ): array {
 				$config['breakpoints']['tablet']  = 100;
 				$config['breakpoints']['desktop'] = 50;

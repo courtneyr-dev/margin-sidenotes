@@ -1,24 +1,24 @@
 <?php
 /**
- * Seeds representative demo posts and fixtures for Sidenotes for WordPress.
+ * Seeds representative demo posts and fixtures for Margin Sidenotes.
  *
  * Designed to run inside WordPress Playground blueprints or WP-CLI `eval-file`.
  *
- * @package SidenotesForWordPress
+ * @package MarginSidenotes
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'sfwp_seed_demo_posts' ) ) {
+if ( ! function_exists( 'msid_seed_demo_posts' ) ) {
 	/**
 	 * Creates or updates demo posts covering complex footnote scenarios.
 	 *
 	 * @return array<string, int> Map of post slug to created/updated post ID.
 	 */
-	function sfwp_seed_demo_posts(): array {
-		$diagram_url = plugins_url( 'examples/sidenote-diagram.svg', dirname( __DIR__ ) . '/sidenotes-for-wordpress.php' );
+	function msid_seed_demo_posts(): array {
+		$diagram_url = plugins_url( 'examples/sidenote-diagram.svg', dirname( __DIR__ ) . '/margin-sidenotes.php' );
 
 		$complex_footnotes = [
 			[
@@ -113,7 +113,7 @@ if ( ! function_exists( 'sfwp_seed_demo_posts' ) ) {
 						[
 							[
 								'id'      => '8a3f9c21-1234-4567-890a-bcdef1234567',
-								'content' => 'Legacy bare UUID note starting with digit 8 still anchors safely via --sfwp-r- prefix.',
+								'content' => 'Legacy bare UUID note starting with digit 8 still anchors safely via --msid-r- prefix.',
 							],
 						]
 					),

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64" role="img" aria-labelledby="sfwp-diagram-title">
-	<title id="sfwp-diagram-title">Anchored margin note layout diagram</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64" role="img" aria-labelledby="msid-diagram-title">
+	<title id="msid-diagram-title">Anchored margin note layout diagram</title>
 	<rect x="2" y="2" width="216" height="60" rx="4" fill="#eef3f8" stroke="#1b365d" stroke-width="1.5"/>
 	<rect x="14" y="14" width="110" height="8" rx="2" fill="#1b365d" opacity="0.25"/>
 	<rect x="14" y="28" width="96" height="8" rx="2" fill="#1b365d" opacity="0.25"/>

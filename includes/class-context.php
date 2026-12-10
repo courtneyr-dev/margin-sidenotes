@@ -1,11 +1,11 @@
 <?php
 /**
- * Context eligibility checks for Sidenotes for WordPress.
+ * Context eligibility checks for Margin Sidenotes.
  *
- * @package SidenotesForWordPress
+ * @package MarginSidenotes
  */
 
-namespace SidenotesForWordPress;
+namespace MarginSidenotes;
 
 use WP_Block;
 
@@ -46,14 +46,14 @@ class Context {
 		}
 
 		/**
-		 * Filters whether Sidenotes for WordPress should enhance the current rendering context.
+		 * Filters whether Margin Sidenotes should enhance the current rendering context.
 		 *
 		 * @since 1.0.0
 		 *
 		 * @param bool          $eligible Whether the current context is eligible.
 		 * @param WP_Block|null $block    Block instance when evaluated during block rendering.
 		 */
-		return (bool) apply_filters( 'sfwp_is_eligible_context', $eligible, $block );
+		return (bool) apply_filters( 'msid_is_eligible_context', $eligible, $block );
 	}
 
 	/**

@@ -16,15 +16,15 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 	} ) => {
 		// At 1440px in Classic Sidebar Fixture, right sidebar blocks right margin.
 		await page.setViewportSize( { width: 1440, height: 900 } );
-		await page.goto( '/sidenotes-demo/?sfwp_test_theme=classic-sidebar-theme' );
+		await page.goto( '/sidenotes-demo/?msid_test_theme=classic-sidebar-theme' );
 		await waitForLayoutSettle( page );
 
 		const rightBlocked = await page.evaluate( () => {
 			const list = document.querySelector( 'ol.wp-block-footnotes' );
 			const sidebar = document.querySelector( '#secondary' ).getBoundingClientRect();
 			return {
-				active: list.getAttribute( 'data-sfwp-active' ),
-				reason: list.getAttribute( 'data-sfwp-fallback-reason' ),
+				active: list.getAttribute( 'data-msid-active' ),
+				reason: list.getAttribute( 'data-msid-fallback-reason' ),
 				sidebarWidth: sidebar.width,
 			};
 		} );
@@ -33,7 +33,7 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 
 		// At 1600px, left margin beside the classic theme is wide enough for left-margin sidenotes.
 		await page.setViewportSize( { width: 1600, height: 900 } );
-		await page.goto( '/sidenotes-left-demo/?sfwp_test_theme=classic-sidebar-theme' );
+		await page.goto( '/sidenotes-left-demo/?msid_test_theme=classic-sidebar-theme' );
 		await waitForLayoutSettle( page );
 
 		const leftAllowed = await page.evaluate( () => {
@@ -41,8 +41,8 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 			const firstNote = list.querySelector( 'li' ).getBoundingClientRect();
 			const prose = document.querySelector( '.entry-content p' ).getBoundingClientRect();
 			return {
-				active: list.getAttribute( 'data-sfwp-active' ),
-				side: list.getAttribute( 'data-sfwp-side' ),
+				active: list.getAttribute( 'data-msid-active' ),
+				side: list.getAttribute( 'data-msid-side' ),
 				noteRight: firstNote.right,
 				proseLeft: prose.left,
 			};
@@ -56,7 +56,7 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 		page,
 	} ) => {
 		await page.setViewportSize( { width: 1440, height: 900 } );
-		await page.goto( '/rtl-sidenotes-demo/?sfwp_test_rtl=1' );
+		await page.goto( '/rtl-sidenotes-demo/?msid_test_rtl=1' );
 		await waitForLayoutSettle( page );
 
 		const rtlState = await page.evaluate( () => {
@@ -67,8 +67,8 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 				.getBoundingClientRect();
 			return {
 				dir: document.documentElement.getAttribute( 'dir' ),
-				active: list.getAttribute( 'data-sfwp-active' ),
-				side: list.getAttribute( 'data-sfwp-side' ),
+				active: list.getAttribute( 'data-msid-active' ),
+				side: list.getAttribute( 'data-msid-side' ),
 				noteLeft: noteRect.left,
 				noteRight: noteRect.right,
 				proseLeft: proseRect.left,
@@ -86,16 +86,16 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 		page,
 	} ) => {
 		await page.setViewportSize( { width: 1440, height: 900 } );
-		await page.goto( '/sidenotes-demo/?sfwp_test_dark=1' );
+		await page.goto( '/sidenotes-demo/?msid_test_dark=1' );
 		await waitForLayoutSettle( page );
 
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-sfwp-active',
+			'data-msid-active',
 			'true'
 		);
 
 		const sidenotesResults = await new AxeBuilder( { page } )
-			.include( '.sfwp-scope' )
+			.include( '.msid-scope' )
 			.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
 			.analyze();
 		expect( sidenotesResults.violations ).toEqual( [] );
@@ -104,7 +104,7 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 		await waitForLayoutSettle( page );
 
 		const footnotesResults = await new AxeBuilder( { page } )
-			.include( '.sfwp-scope' )
+			.include( '.msid-scope' )
 			.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
 			.analyze();
 		expect( footnotesResults.violations ).toEqual( [] );
@@ -122,7 +122,7 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 		await expect( refLink ).toBeFocused();
 
 		// Paired highlight must activate when reference gains focus.
-		await expect( page.locator( '#fn-demo-1' ) ).toHaveClass( /sfwp-is-highlighted/ );
+		await expect( page.locator( '#fn-demo-1' ) ).toHaveClass( /msid-is-highlighted/ );
 
 		await refLink.press( 'Enter' );
 		await expect( page ).toHaveURL( /#fn-demo-1$/ );

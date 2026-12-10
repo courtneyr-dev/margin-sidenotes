@@ -21,17 +21,17 @@ test( 'storage module reads, writes, clears, and handles blocked storage gracefu
 	assert.equal( normalizePreference( 'sidenotes' ), 'sidenotes' );
 	assert.equal( normalizePreference( 'unexpected' ), 'default' );
 
-	assert.equal( readPreference( 'sfwp_test', mockStorage ), 'default' );
-	assert.equal( writePreference( 'sfwp_test', 'footnotes', mockStorage ), true );
-	assert.equal( readPreference( 'sfwp_test', mockStorage ), 'footnotes' );
+	assert.equal( readPreference( 'msid_test', mockStorage ), 'default' );
+	assert.equal( writePreference( 'msid_test', 'footnotes', mockStorage ), true );
+	assert.equal( readPreference( 'msid_test', mockStorage ), 'footnotes' );
 
-	clearPreference( 'sfwp_test', mockStorage );
-	assert.equal( readPreference( 'sfwp_test', mockStorage ), 'default' );
+	clearPreference( 'msid_test', mockStorage );
+	assert.equal( readPreference( 'msid_test', mockStorage ), 'default' );
 
 	// Selecting 'default' clears storage cleanly.
-	writePreference( 'sfwp_test', 'sidenotes', mockStorage );
-	writePreference( 'sfwp_test', 'default', mockStorage );
-	assert.equal( readPreference( 'sfwp_test', mockStorage ), 'default' );
+	writePreference( 'msid_test', 'sidenotes', mockStorage );
+	writePreference( 'msid_test', 'default', mockStorage );
+	assert.equal( readPreference( 'msid_test', mockStorage ), 'default' );
 
 	// Throwing storage falls back to in-memory without throwing.
 	const blockedStorage = {
@@ -46,8 +46,8 @@ test( 'storage module reads, writes, clears, and handles blocked storage gracefu
 		},
 	};
 
-	assert.equal( writePreference( 'sfwp_blocked', 'sidenotes', blockedStorage ), false );
-	assert.equal( readPreference( 'sfwp_blocked', blockedStorage ), 'sidenotes' );
-	clearPreference( 'sfwp_blocked', blockedStorage );
-	assert.equal( readPreference( 'sfwp_blocked', blockedStorage ), 'default' );
+	assert.equal( writePreference( 'msid_blocked', 'sidenotes', blockedStorage ), false );
+	assert.equal( readPreference( 'msid_blocked', blockedStorage ), 'sidenotes' );
+	clearPreference( 'msid_blocked', blockedStorage );
+	assert.equal( readPreference( 'msid_blocked', blockedStorage ), 'default' );
 } );

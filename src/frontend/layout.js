@@ -119,7 +119,7 @@ export function computeMarginAvailability( {
 }
 
 /**
- * Computes the logical inline offset (`--sfwp-note-inline-offset`) relative to
+ * Computes the logical inline offset (`--msid-note-inline-offset`) relative to
  * the sidenote's containing block so the note sits cleanly outside the prose column.
  *
  * @param {Object} params                Inputs.
@@ -223,7 +223,7 @@ export function rectsIntersect( a, b, tolerance = 1 ) {
  * @param {number} maxNoteBottom       Greatest `bottom` coordinate across active sidenotes.
  * @param {number} baseContainerBottom Natural `bottom` of the scope container without extra padding.
  * @param {number} noteGap             Minimum breathing space below the final note.
- * @return {number} Non-negative pixel padding for `--sfwp-extra-block-end`.
+ * @return {number} Non-negative pixel padding for `--msid-extra-block-end`.
  */
 export function computeExtraBlockEnd(
 	maxNoteBottom,

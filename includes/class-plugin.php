@@ -1,11 +1,11 @@
 <?php
 /**
- * Main plugin coordinator for Sidenotes for WordPress.
+ * Main plugin coordinator for Margin Sidenotes.
  *
- * @package SidenotesForWordPress
+ * @package MarginSidenotes
  */
 
-namespace SidenotesForWordPress;
+namespace MarginSidenotes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
