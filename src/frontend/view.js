@@ -832,21 +832,12 @@ class SidenotesController {
 		this.list.setAttribute( 'data-sfwp-side', resolved.side );
 		this.list.removeAttribute( 'data-sfwp-fallback-reason' );
 
-		// Capture baseline scope bottom without our extra block-end clearance.
-		const baseScopeBottom =
-			this.scope.getBoundingClientRect().bottom -
-			this.appliedExtraBlockEnd;
-
 		this.postLayoutFrame = window.requestAnimationFrame( () => {
 			this.postLayoutFrame = 0;
 			if ( this.destroyed ) {
 				return;
 			}
-			this.verifyPostLayout(
-				columnRect,
-				baseScopeBottom,
-				rawObstructions
-			);
+			this.verifyPostLayout( columnRect, rawObstructions );
 			if ( typeof afterVerify === 'function' ) {
 				afterVerify();
 			}
@@ -858,10 +849,9 @@ class SidenotesController {
 	 * no horizontal overflow, and sufficient clearance at the end of the article.
 	 *
 	 * @param {Object} columnRect      Prose column horizontal bounds.
-	 * @param {number} baseScopeBottom Scope bottom coordinate prior to extra clearance.
 	 * @param {Array}  allObstructions Obstruction rects (including internal wide blocks).
 	 */
-	verifyPostLayout( columnRect, baseScopeBottom, allObstructions ) {
+	verifyPostLayout( columnRect, allObstructions ) {
 		const notes = Array.from( this.list.children ).filter(
 			( el ) =>
 				el.tagName === 'LI' && el.hasAttribute( 'data-sfwp-anchor' )
@@ -942,6 +932,9 @@ class SidenotesController {
 		}
 
 		// 5. Add bottom clearance if end-of-article sidenotes extend past article height.
+		const baseScopeBottom =
+			this.scope.getBoundingClientRect().bottom -
+			this.appliedExtraBlockEnd;
 		const maxNoteBottom = Math.max( ...noteRects.map( ( r ) => r.bottom ) );
 		const extraBlockEnd = computeExtraBlockEnd(
 			maxNoteBottom,

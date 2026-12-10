@@ -184,8 +184,7 @@ class Assets {
 		wp_enqueue_script( self::EDITOR_HANDLE );
 		wp_set_script_translations(
 			self::EDITOR_HANDLE,
-			'sidenotes-for-wordpress',
-			SFWP_PLUGIN_DIR . 'languages'
+			'sidenotes-for-wordpress'
 		);
 	}
 

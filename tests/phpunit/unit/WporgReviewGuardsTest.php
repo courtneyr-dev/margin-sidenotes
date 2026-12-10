@@ -84,9 +84,11 @@ final class WporgReviewGuardsTest extends TestCase {
 		$expected = [
 			'build/editor/index.js',
 			'build/editor/index.css',
+			'build/editor/index-rtl.css',
 			'build/editor/index.asset.php',
 			'build/frontend/view.js',
 			'build/frontend/style-view.css',
+			'build/frontend/style-view-rtl.css',
 			'build/frontend/view.asset.php',
 		];
 
