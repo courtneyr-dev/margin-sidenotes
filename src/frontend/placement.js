@@ -146,8 +146,27 @@ export function resolvePlacement( {
 
 	const desiredFits = desiredTarget === 'inline-end' ? canEnd : canStart;
 	if ( ! desiredFits ) {
-		// If the author chose footnotes and reader picked a specific side that no longer fits,
-		// try the other viable margin only when preference was generic 'sidenotes' (already handled above).
+		// When a specific margin preference no longer fits this article, fall back to the
+		// other viable margin without mutating stored preference so Sidenotes stays active.
+		const fallbackSide =
+			desiredTarget === 'inline-end' ? 'inline-start' : 'inline-end';
+		const fallbackFits = fallbackSide === 'inline-end' ? canEnd : canStart;
+
+		if (
+			fallbackFits &&
+			( readerPreference === 'inline-end' ||
+				readerPreference === 'inline-start' )
+		) {
+			return {
+				active: true,
+				side: fallbackSide,
+				mode: 'sidenotes',
+				showControl: true,
+				showSideSwitch: false,
+				reason: 'active-sidenotes',
+			};
+		}
+
 		return {
 			active: false,
 			side: null,

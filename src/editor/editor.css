@@ -15,19 +15,19 @@
 	}
 
 	ol.wp-block-footnotes[data-msid-editor-placement="inline-end"] {
-		margin-inline-start: auto;
-		margin-inline-end: 0;
+		margin-inline-start: auto !important;
+		margin-inline-end: 0 !important;
 		padding-inline-start: 1rem;
 		padding-inline-end: 0.5rem;
-		border-inline-start: 2px solid color-mix(in srgb, currentcolor 32%, transparent);
+		border-inline-start: 2px solid color-mix(in srgb, currentcolor 45%, transparent);
 	}
 
 	ol.wp-block-footnotes[data-msid-editor-placement="inline-start"] {
-		margin-inline-start: 0;
-		margin-inline-end: auto;
+		margin-inline-start: 0 !important;
+		margin-inline-end: auto !important;
 		padding-inline-start: 0.5rem;
 		padding-inline-end: 1rem;
-		border-inline-end: 2px solid color-mix(in srgb, currentcolor 32%, transparent);
+		border-inline-end: 2px solid color-mix(in srgb, currentcolor 45%, transparent);
 	}
 
 	ol.wp-block-footnotes[data-msid-editor-placement="inline-end"]::before,
@@ -38,7 +38,6 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		line-height: 1.4;
-		opacity: 0.78;
 	}
 }
 
@@ -52,7 +51,6 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		line-height: 1.4;
-		opacity: 0.78;
 	}
 }
 

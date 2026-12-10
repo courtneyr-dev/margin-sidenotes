@@ -1,7 +1,7 @@
 name: Plugin readme preview
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '**/readme.txt'
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   preview:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     permissions:
       contents: read

@@ -105,20 +105,34 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			} );
 
 			// Verify desktop preview label via computed pseudo-element inside the editor iframe.
-			const desktopPseudo = await editorFootnotes.evaluate( ( el ) =>
-				el.ownerDocument.defaultView.getComputedStyle( el, '::before' ).content
-			);
-			expect( desktopPseudo ).toContain( 'Sidenotes preview' );
+			await expect
+				.poll( () =>
+					editorFootnotes.evaluate(
+						( el ) =>
+							el.ownerDocument.defaultView.getComputedStyle(
+								el,
+								'::before'
+							).content
+					)
+				)
+				.toContain( 'Sidenotes preview' );
 
 			// Verify Tablet preview keeps sidenotes preview indicator cleanly within 780px frame.
 			await page.evaluate( () => {
 				window.wp?.data?.dispatch( 'core/editor' )?.setDeviceType?.( 'Tablet' );
 			} );
 			await expect( editorFootnotes ).toBeVisible();
-			const tabletPseudo = await editorFootnotes.evaluate( ( el ) =>
-				el.ownerDocument.defaultView.getComputedStyle( el, '::before' ).content
-			);
-			expect( tabletPseudo ).toContain( 'Sidenotes preview' );
+			await expect
+				.poll( () =>
+					editorFootnotes.evaluate(
+						( el ) =>
+							el.ownerDocument.defaultView.getComputedStyle(
+								el,
+								'::before'
+							).content
+					)
+				)
+				.toContain( 'Sidenotes preview' );
 
 			// Verify Mobile preview collapses visually via View menu while keeping block editable.
 			const previewToggle = page.getByRole( 'button', { name: 'View', exact: true } );
@@ -126,10 +140,17 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			await page.getByRole( 'menuitemradio', { name: 'Mobile' } ).click();
 			await expect( editorFootnotes ).toBeVisible();
 			await expect( page.getByText( /Mobile \(/ ) ).toBeVisible();
-			const mobilePseudo = await editorFootnotes.evaluate( ( el ) =>
-				el.ownerDocument.defaultView.getComputedStyle( el, '::before' ).content
-			);
-			expect( mobilePseudo ).toContain( 'Mobile preview — displays as traditional footnotes' );
+			await expect
+				.poll( () =>
+					editorFootnotes.evaluate(
+						( el ) =>
+							el.ownerDocument.defaultView.getComputedStyle(
+								el,
+								'::before'
+							).content
+					)
+				)
+				.toContain( 'Mobile preview — displays as traditional footnotes' );
 
 			// Switch back to Desktop before publishing.
 			await page.evaluate( () => {
@@ -168,11 +189,10 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			// Deactivate plugin via WordPress Plugins screen and verify intact ordinary footnotes!
 			await page.goto( '/wp-admin/plugins.php' );
 			await page
-				.locator( 'tr[data-slug="margin-sidenotes"] a.deactivate, tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] a' )
-				.filter( { hasText: 'Deactivate' } )
+				.locator( 'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] span.deactivate a' )
 				.click();
 			await expect(
-				page.locator( 'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] a' ).filter( { hasText: 'Activate' } )
+				page.locator( 'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] span.activate a' )
 			).toBeVisible();
 
 			await page.goto( publishedUrl );
@@ -187,9 +207,9 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			// Always re-activate Margin Sidenotes so subsequent specs stay valid.
 			if ( ! page.isClosed() ) {
 				await page.goto( '/wp-admin/plugins.php' );
-				const activateLink = page
-					.locator( 'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] a' )
-					.filter( { hasText: 'Activate' } );
+				const activateLink = page.locator(
+					'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] span.activate a'
+				);
 				if ( ( await activateLink.count() ) > 0 ) {
 					await activateLink.click();
 				}

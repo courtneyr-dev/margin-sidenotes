@@ -12,31 +12,33 @@ The plugin never clones footnote `<ol>` or `<li>` items into aside wrappers or p
 
 ## Reader preference control
 
-When the viewport is `1024px` or wider and at least one side margin has `>= 228px` unobstructed width, [src/frontend/view.js](../src/frontend/view.js) inserts `<nav class="msid-reader-control" aria-label="Note placement">` immediately before the first block containing a footnote reference:
+When the viewport is `1024px` or wider and at least one side margin has `>= 228px` unobstructed width, [src/frontend/view.js](../src/frontend/view.js) inserts `<section class="msid-reader-control" aria-label="Note placement">` immediately before the first block containing a footnote reference, paired with a sibling live status node in `.msid-scope`:
 
 - Uses a semantic `<fieldset>` and `<legend>` (`Note placement`) grouping real `<input type="radio">` options (`Author's default`, `Footnotes`, `Sidenotes`).
+- Uses high-contrast `appearance: none` radio styling (`75%` `currentColor` unchecked ring, solid `currentColor` center when checked) with native `appearance: auto` restored under `@media (forced-colors: active)`, and a `62%` `currentColor` boundary border on `.msid-reader-control__side-toggle` (`>= 3:1` WCAG 1.4.11 non-text contrast in light and dark themes).
 - When both `inline-start` and `inline-end` margins have sufficient room and `allowReaderSideChoice` is enabled, includes a secondary `<button type="button">` (`Move to left margin` / `Move to right margin`).
-- Announces placement switches politely via an `.msid-sr-only` `aria-live="polite"` `aria-atomic="true"` status region.
-- Preserves keyboard focus on the changed radio or side-toggle button and adjusts `window.scrollBy` (`behavior: 'instant'`) to keep the reader's approximate reading position steady without a page reload.
+- If a reader previously stored a specific margin side (`inline-start` or `inline-end`) that does not fit on the current article while the opposite margin fits, placement activates on the fitting margin cleanly without erasing the saved preference.
+- Announces placement switches politely via `<span class="msid-sr-only" data-msid-live="1" aria-live="polite" aria-atomic="true">` placed outside `<section class="msid-reader-control">`, so fallback notices remain audible even if post-layout verification hides the selector.
+- Preserves keyboard focus on the changed radio or side-toggle button (or moves focus to a visible focusable target inside `.msid-scope` and keeps the first block containing a footnote reference, or the footnote list when no reference precedes it, anchored if post-layout verification hides the selector) and adjusts `window.scrollBy` (`behavior: 'instant'`) without a page reload.
 - Meets WCAG 2.2 Target Size (Minimum) (`24px` minimum height on radio labels and `28px` on the toggle button).
 
 ## Keyboard navigation and visual indicators
 
-- Reference superscript links (`sup.fn a`) and return links remain standard native `<a>` elements with visible `2px solid currentColor` `:focus-visible` outlines.
-- Hovering or focusing (`focusin`) any reference or sidenote adds `.msid-is-highlighted` to both paired elements so readers see which note corresponds to which marker.
-- Paired highlighting never relies on color alone: active sidenotes add a `2px` logical border stripe (`border-inline-start` or `border-inline-end`), highlight backgrounds increase contrast cleanly, and `:target` jumps outline the destination note (`2px solid currentColor`).
+- Reference superscript links (`sup.fn a`) and return links remain standard native `<a>` elements with visible `2px solid currentColor` `:focus-visible` outlines and `scroll-margin-top: 3.5rem` so `:target` jumps clear `#wpadminbar` (`32px`/`46px`).
+- Hovering or focusing (`focusin`) any reference or sidenote adds `.msid-is-highlighted` (a `1px` `color-mix(in srgb, currentcolor 60%, transparent)` outline plus solid border accent on active sidenotes) without darkening text backgrounds or relying on color alone, and ignores internal child pointer/focus transitions to prevent hover flicker.
+- Because the single canonical `<ol class="wp-block-footnotes">` stays at the end of `.msid-scope` rather than cloning notes after paragraphs, sequential `Tab` reaches footnote return links after the article prose while direct `#fn-*` / `#fn-*-link` Enter navigation jumps straight between reference and sidenote.
 - Interactive controls use explicit text labels (`Note placement`, `Move to left margin`, `Move to right margin`) rather than icon-only buttons.
 
 ## Reflow, zoom, forced colors, and reduced motion
 
 - **Reflow & zoom (1.4.10 Reflow):** Viewports below `768px` CSS width or high zoom levels that shrink unobstructed margins below `228px` automatically revert to end-of-article footnotes (`scrollWidth <= clientWidth + 1`). Automatic fallbacks never erase the reader's saved `localStorage` preference.
-- **Forced colors:** `@media (forced-colors: active)` maps control borders and sidenote borders to `CanvasText` and highlights to `Highlight` with transparent backgrounds.
+- **Forced colors:** `@media (forced-colors: active)` restores native `appearance: auto` and `background: none` on `.msid-reader-control__radio` (including `:checked` radios), maps control and sidenote borders to `CanvasText`, and renders highlights with `Highlight` outline and transparent backgrounds.
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` disables the target highlight fade animation on `:target` jumps.
 - **Print and feeds:** `@media print` hides `.msid-reader-control`, and RSS feeds omit all sidenote annotations.
 
 ## Automated accessibility verification
 
-- `@axe-core/playwright` scans in [tests/e2e/themes-rtl-dark-a11y.spec.js](../tests/e2e/themes-rtl-dark-a11y.spec.js) run against `.msid-scope` with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, and `wcag22aa` in dark mode for both **sidenotes** and **footnotes** modes.
-- Observed results: 0 violations on Chromium (`151.0.7922.34`) and 0 violations on WebKit (`26.5`).
-- End-to-end keyboard navigation tests verify Tab/focus highlight pairing and `Enter` navigation from `#fn-demo-1-link` to `#fn-demo-1` and back.
-- Manual testing with standalone screen readers (VoiceOver / NVDA) and physical iPadOS hardware has not yet been performed.
+- `@axe-core/playwright` scans in [tests/e2e/themes-rtl-dark-a11y.spec.js](../tests/e2e/themes-rtl-dark-a11y.spec.js) run against `.msid-scope` with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, and `wcag22aa` in both light and dark modes for both **sidenotes** and **footnotes** modes.
+- Observed results: `0` violations across Chromium (`159.0`), Firefox (`159.0`), and WebKit (`27.2`), with `forced-colors: active` verified on checked radios.
+- End-to-end keyboard navigation tests verify Tab/focus highlight pairing, `Enter` navigation from `#fn-demo-1-link` to `#fn-demo-1` and back, and safe scroll/focus/live-region fallback when post-layout collision checks hide the control.
+- Manual testing with standalone screen readers (VoiceOver / NVDA) and physical iPadOS hardware remains open; track sign-off using the [manual QA checklist](manual-qa-checklist.md).
