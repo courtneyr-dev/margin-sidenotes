@@ -19,7 +19,7 @@ When the viewport is `1024px` or wider and at least one side margin has `>= 228p
 - When both `inline-start` and `inline-end` margins have sufficient room and `allowReaderSideChoice` is enabled, includes a secondary `<button type="button">` (`Move to left margin` / `Move to right margin`).
 - If a reader previously stored a specific margin side (`inline-start` or `inline-end`) that does not fit on the current article while the opposite margin fits, placement activates on the fitting margin cleanly without erasing the saved preference.
 - Announces placement switches politely via `<span class="msid-sr-only" data-msid-live="1" aria-live="polite" aria-atomic="true">` placed outside `<section class="msid-reader-control">`, so fallback notices remain audible even if post-layout verification hides the selector.
-- Preserves keyboard focus on the changed radio or side-toggle button (or moves focus to a visible focusable target inside `.msid-scope` and keeps the first prose paragraph anchored if post-layout verification hides the selector) and adjusts `window.scrollBy` (`behavior: 'instant'`) without a page reload.
+- Preserves keyboard focus on the changed radio or side-toggle button (or moves focus to a visible focusable target inside `.msid-scope` and keeps the first block containing a footnote reference, or the footnote list when no reference precedes it, anchored if post-layout verification hides the selector) and adjusts `window.scrollBy` (`behavior: 'instant'`) without a page reload.
 - Meets WCAG 2.2 Target Size (Minimum) (`24px` minimum height on radio labels and `28px` on the toggle button).
 
 ## Keyboard navigation and visual indicators
@@ -32,13 +32,13 @@ When the viewport is `1024px` or wider and at least one side margin has `>= 228p
 ## Reflow, zoom, forced colors, and reduced motion
 
 - **Reflow & zoom (1.4.10 Reflow):** Viewports below `768px` CSS width or high zoom levels that shrink unobstructed margins below `228px` automatically revert to end-of-article footnotes (`scrollWidth <= clientWidth + 1`). Automatic fallbacks never erase the reader's saved `localStorage` preference.
-- **Forced colors:** `@media (forced-colors: active)` maps control borders and sidenote borders to `CanvasText` and highlights to `Highlight` with transparent backgrounds.
+- **Forced colors:** `@media (forced-colors: active)` restores native `appearance: auto` and `background: none` on `.msid-reader-control__radio` (including `:checked` radios), maps control and sidenote borders to `CanvasText`, and renders highlights with `Highlight` outline and transparent backgrounds.
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` disables the target highlight fade animation on `:target` jumps.
 - **Print and feeds:** `@media print` hides `.msid-reader-control`, and RSS feeds omit all sidenote annotations.
 
 ## Automated accessibility verification
 
 - `@axe-core/playwright` scans in [tests/e2e/themes-rtl-dark-a11y.spec.js](../tests/e2e/themes-rtl-dark-a11y.spec.js) run against `.msid-scope` with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, and `wcag22aa` in both light and dark modes for both **sidenotes** and **footnotes** modes.
-- Observed results: `0` violations across Chromium (`151`), Firefox (`159.0`), and WebKit (`27.2`).
+- Observed results: `0` violations across Chromium (`159.0`), Firefox (`159.0`), and WebKit (`27.2`), with `forced-colors: active` verified on checked radios.
 - End-to-end keyboard navigation tests verify Tab/focus highlight pairing, `Enter` navigation from `#fn-demo-1-link` to `#fn-demo-1` and back, and safe scroll/focus/live-region fallback when post-layout collision checks hide the control.
 - Manual testing with standalone screen readers (VoiceOver / NVDA) and physical iPadOS hardware remains open; track sign-off using the [manual QA checklist](manual-qa-checklist.md).

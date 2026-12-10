@@ -236,7 +236,8 @@
 		border-color: CanvasText;
 	}
 
-	.msid-reader-control__radio {
+	.msid-reader-control__radio,
+	.msid-reader-control__radio:checked {
 		appearance: auto;
 		background: none;
 	}

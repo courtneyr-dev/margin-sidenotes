@@ -9,6 +9,8 @@ Start a local WordPress instance with all seeded edge-case posts from the reposi
 ```bash
 npx wp-playground-cli server \
   --mount-before-install="$PWD:/wordpress/wp-content/plugins/margin-sidenotes" \
+  --mount-before-install="$PWD/tests/e2e/fixtures/classic-sidebar-theme:/wordpress/wp-content/themes/classic-sidebar-theme" \
+  --mount-before-install="$PWD/tests/e2e/fixtures/mu-plugins:/wordpress/wp-content/mu-plugins" \
   --blueprint=./tests/e2e/fixtures/e2e-blueprint.json
 ```
 
@@ -21,8 +23,8 @@ Alternatively, use the WordPress Playground link posted by [.github/workflows/pl
 | `/sidenotes-demo/` | Right-margin default with 8 complex notes (consecutive stacked citations, long URL, inline SVG diagram, `<details>` toggle, comment clearance) |
 | `/sidenotes-left-demo/` | Opposite (`inline-start`) margin default |
 | `/footnotes-default-demo/` | Author default set to `footnotes` with reader control at `>= 1024px` |
-| `/rtl-sidenotes-demo/?msid_test_rtl=1` | Arabic RTL layout with `inline-end` notes in the physical left margin (requires the E2E MU helper active in `e2e-blueprint.json`) |
-| `/sidenotes-demo/?msid_test_dark=1` | Dark color scheme (`html { color-scheme: dark; }`) |
+| `/rtl-sidenotes-demo/?msid_test_rtl=1` | Arabic RTL layout with `inline-end` notes in the physical left margin (uses the mounted `e2e-test-helpers.php` MU plugin above) |
+| `/sidenotes-demo/?msid_test_dark=1` | Dark color scheme (`html { color-scheme: dark; }`; uses the mounted `e2e-test-helpers.php` MU plugin above) |
 | `/no-footnotes-demo/` | Plain post without footnotes (zero frontend plugin assets) |
 | `/` | Home/archive Query Loop view (traditional baseline footnotes only) |
 

@@ -76,7 +76,7 @@ npm run test:unit
 npm run test:e2e
 ```
 
-See [docs/browser-support.md](docs/browser-support.md) for Chromium `151`, Firefox `159.0`, and WebKit `27.2` test results; full cross-engine Playwright runs execute both locally (`npm run test:e2e`) and in Ubuntu `24.04` CI via [.github/workflows/ci.yml](.github/workflows/ci.yml). Visual regression snapshots in `tests/e2e/visual-regression.spec.js-snapshots/` are keyed by OS (`*-darwin.png` locally, `*-linux.png` enforced on Ubuntu CI).
+See [docs/browser-support.md](docs/browser-support.md) for Chromium `159.0`, Firefox `159.0`, and WebKit `27.2` test results; full cross-engine Playwright runs execute both locally (`npm run test:e2e`) and in Ubuntu `24.04` CI via [.github/workflows/ci.yml](.github/workflows/ci.yml). Visual regression snapshots in `tests/e2e/visual-regression.spec.js-snapshots/` are keyed by OS (`*-darwin.png` locally, `*-linux.png` enforced on Ubuntu CI).
 
 ## Documentation
 

@@ -122,6 +122,19 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 			await page.getByRole( 'radio', { name: "Author's default" } ).check();
 			await waitForLayoutSettle( page );
 		}
+
+		// Verify forced-colors overrides checked radio radial-gradient background cleanly.
+		await page.emulateMedia( { forcedColors: 'active' } );
+		const checkedBg = await page.evaluate( () => {
+			const checked = document.querySelector(
+				'.msid-reader-control__radio:checked'
+			);
+			return checked
+				? window.getComputedStyle( checked ).backgroundImage
+				: null;
+		} );
+		expect( checkedBg ).toBe( 'none' );
+		await page.emulateMedia( { forcedColors: 'none' } );
 	} );
 
 	test( 'detects fixed corner widgets nested inside footer and prevents sidenote overlap', async ( {
