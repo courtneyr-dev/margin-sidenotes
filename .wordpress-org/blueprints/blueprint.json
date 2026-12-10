@@ -1,0 +1,33 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Margin Sidenotes Live Preview",
+		"author": "Courtney Robertson",
+		"description": "Try Margin Sidenotes with sample stacked notes, long URLs, and author-controlled margin placement on native WordPress Footnotes."
+	},
+	"landingPage": "/sidenotes-demo/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"login": true,
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "margin-sidenotes"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; $notes = [ [ 'id' => 'fn-msid-1', 'content' => 'Edward Tufte popularized modern web sidenotes, while <strong>CSS Anchor Positioning</strong> aligns notes beside text without cloning DOM nodes.' ], [ 'id' => 'fn-msid-2', 'content' => 'Margin Sidenotes keeps WordPress core <code>&lt;ol class=\"wp-block-footnotes\"&gt;</code> markup intact so turning the plugin off cleanly restores bottom footnotes.' ], [ 'id' => 'fn-msid-3', 'content' => 'First of two consecutive citations in one paragraph. Stacked notes automatically push downward with an explicit vertical gap so neighboring text never overlaps.' ], [ 'id' => 'fn-msid-4', 'content' => 'Second consecutive note (<code>fn-msid-4</code>) aligned directly below note 3 with long URL wrapping: <a href=\"https://example.org/long/segment/testing/overflow-wrap/inside/sidenote/column\">https://example.org/long/segment/testing/overflow-wrap/inside/sidenote/column</a>.' ] ]; $body = '<!-- wp:paragraph --><p>Long-form articles benefit when commentary sits directly beside the claim readers are inspecting.<sup data-fn=\"fn-msid-1\" class=\"fn\"><a href=\"#fn-msid-1\" id=\"fn-msid-1-link\">1</a></sup> Rather than maintaining a separate block type, Margin Sidenotes builds on native WordPress Footnotes.<sup data-fn=\"fn-msid-2\" class=\"fn\"><a href=\"#fn-msid-2\" id=\"fn-msid-2-link\">2</a></sup></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>When an author stacks consecutive references in the same sentence, the layout engine preserves strict vertical order without overlap.<sup data-fn=\"fn-msid-3\" class=\"fn\"><a href=\"#fn-msid-3\" id=\"fn-msid-3-link\">3</a></sup><sup data-fn=\"fn-msid-4\" class=\"fn\"><a href=\"#fn-msid-4\" id=\"fn-msid-4-link\">4</a></sup></p><!-- /wp:paragraph --><!-- wp:footnotes {\"sidenotesPlacement\":\"inline-end\"} /-->'; $id = wp_insert_post( [ 'post_title' => 'Margin Sidenotes Demo', 'post_name' => 'sidenotes-demo', 'post_status' => 'publish', 'post_type' => 'post', 'post_content' => $body ] ); if ( $id && ! is_wp_error( $id ) ) { update_post_meta( $id, 'footnotes', wp_slash( wp_json_encode( $notes ) ) ); } flush_rewrite_rules(); ?>"
+		}
+	]
+}

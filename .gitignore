@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 vendor/
+docs/node_modules/
+docs/dist/
+docs/.astro/
 
 # Note: build/ is intentionally tracked in git so git-based installs and
 # WordPress Playground previews include compiled editor and frontend bundles.

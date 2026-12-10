@@ -78,6 +78,7 @@ See [docs/browser-support.md](docs/browser-support.md) for Chromium `159.0`, Fir
 
 ## Documentation
 
+- [Documentation site (GitHub Pages)](https://courtneyr-dev.github.io/margin-sidenotes/) — installation, getting started, theme integration, screenshots, accessibility, FAQ, and troubleshooting
 - [Architecture Decision Records (ADRs)](docs/adr/0001-editor-extension-architecture.md) — [0001 Editor Extension](docs/adr/0001-editor-extension-architecture.md), [0002 CSS Anchor Positioning](docs/adr/0002-css-anchor-positioning-and-progressive-enhancement.md), [0003 WordPress Compatibility & Plugin Survey](docs/adr/0003-wordpress-version-compatibility-and-plugin-survey.md)
 - [Browser support & Bernat comparison](docs/browser-support.md)
 - [Accessibility (WCAG 2.2 AA)](docs/accessibility.md)
