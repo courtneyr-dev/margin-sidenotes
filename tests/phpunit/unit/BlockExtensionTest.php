@@ -52,9 +52,10 @@ final class BlockExtensionTest extends TestCase {
 			'msid_config',
 			static function ( array $config ): array {
 				$config['breakpoints']['tablet']  = 100;
-				$config['breakpoints']['desktop'] = 50;
+				$config['breakpoints']['desktop'] = 1024;
 				$config['layout']['minNoteWidth'] = 10;
 				$config['layout']['maxNoteWidth'] = 50;
+				$config['allowReaderSideChoice']  = true;
 				$config['storageKey']             = 'Bad Key!!';
 				return $config;
 			}
@@ -63,10 +64,10 @@ final class BlockExtensionTest extends TestCase {
 		$extension = new Block_Extension();
 		$config    = $extension->get_config( 42 );
 
-		$this->assertSame( 320, $config['breakpoints']['tablet'] );
-		$this->assertSame( 320, $config['breakpoints']['desktop'] );
+		$this->assertSame( [ 'tablet' => 320 ], $config['breakpoints'] );
 		$this->assertSame( 120, $config['layout']['minNoteWidth'] );
 		$this->assertSame( 120, $config['layout']['maxNoteWidth'] );
-		$this->assertSame( 'badkey', $config['storageKey'] );
+		$this->assertArrayNotHasKey( 'allowReaderSideChoice', $config );
+		$this->assertArrayNotHasKey( 'storageKey', $config );
 	}
 }

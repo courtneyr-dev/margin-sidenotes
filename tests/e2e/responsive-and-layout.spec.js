@@ -30,14 +30,10 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 
 			const metrics = await page.evaluate( () => {
 				const list = document.querySelector( 'ol.wp-block-footnotes' );
-				const control = document.querySelector( '.msid-reader-control' );
 				return {
 					active: list?.getAttribute( 'data-msid-active' ),
 					reason: list?.getAttribute( 'data-msid-fallback-reason' ),
-					controlVisible: control
-						? ! control.hasAttribute( 'hidden' ) &&
-						  getComputedStyle( control ).display !== 'none'
-						: false,
+					controlCount: document.querySelectorAll( '.msid-reader-control' ).length,
 					scrollWidth: document.documentElement.scrollWidth,
 					clientWidth: document.documentElement.clientWidth,
 				};
@@ -47,28 +43,31 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 				metrics.scrollWidth,
 				`Horizontal overflow at ${ width }px`
 			).toBeLessThanOrEqual( metrics.clientWidth + 1 );
+			expect(
+				metrics.controlCount,
+				`Expected no reader control at ${ width }px`
+			).toBe( 0 );
 
 			if ( width < 768 ) {
 				expect( metrics.active ).toBe( 'false' );
-				expect( metrics.controlVisible ).toBe( false );
+				expect( metrics.reason ).toBe( 'viewport-below-tablet' );
 			} else if ( width < 1024 ) {
 				// Twenty Twenty-Five centered 645px prose lacks 228px margin at 768-834px,
-				// so insufficient-margin fallback must keep notes at bottom with no toggle.
+				// so insufficient-margin fallback must keep notes at bottom.
 				expect( metrics.active ).toBe( 'false' );
-				expect( metrics.controlVisible ).toBe( false );
+				expect( metrics.reason ).toBe( 'insufficient-margin' );
 			} else if ( width === 1024 ) {
 				// 1024px centered 640px leaves ~192px < 228px on each side -> safe fallback.
 				expect( metrics.active ).toBe( 'false' );
+				expect( metrics.reason ).toBe( 'insufficient-margin' );
 			} else if ( width === 1280 ) {
 				// In WordPress 7.2's `ipsum` theme, the 131px bottom-right sticky search button narrows
-				// the unobstructed right margin below 228px at 1280px, while the left margin fits so
-				// the reader control remains available to switch sides.
+				// the unobstructed right margin below 228px at 1280px, so right-margin sidenotes fall back.
 				expect( metrics.active ).toBe( 'false' );
-				expect( metrics.controlVisible ).toBe( true );
+				expect( metrics.reason ).toBe( 'insufficient-margin' );
 			} else {
-				// 1440 and 1920 have >= 269px clear right margin beside sticky elements -> active sidenotes + toggle.
+				// 1440 and 1920 have >= 269px clear right margin beside sticky elements -> active sidenotes.
 				expect( metrics.active ).toBe( 'true' );
-				expect( metrics.controlVisible ).toBe( true );
 			}
 		}
 
@@ -84,7 +83,7 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 		expect( leftAt1280.side ).toBe( 'inline-start' );
 	} );
 
-	test( 'activates tablet author-only sidenotes (768-1023) and 1024 reader control when margin fits', async ( {
+	test( 'activates author-controlled sidenotes across 768px and 1024px+ when margin fits', async ( {
 		page,
 	} ) => {
 		await page.goto( '/sidenotes-demo/' );
@@ -94,7 +93,7 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 				'.wp-block-post-content > :not(.alignwide):not(.alignfull):not(.wp-block-footnotes) { max-width: 440px !important; margin-inline-start: 32px !important; margin-inline-end: auto !important; } .is-style-sticky-bottom { display: none !important; }',
 		} );
 
-		for ( const width of [ 768, 820, 834 ] ) {
+		for ( const width of [ 768, 820, 834, 1024 ] ) {
 			await page.setViewportSize( { width, height: 900 } );
 			await waitForLayoutSettle( page );
 
@@ -102,27 +101,12 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 				active: document
 					.querySelector( 'ol.wp-block-footnotes' )
 					?.getAttribute( 'data-msid-active' ),
-				controlHidden: document
-					.querySelector( '.msid-reader-control' )
-					?.hasAttribute( 'hidden' ),
+				controlCount: document.querySelectorAll( '.msid-reader-control' ).length,
 			} ) );
 
 			expect( state.active ).toBe( 'true' );
-			expect( state.controlHidden ).toBe( true );
+			expect( state.controlCount ).toBe( 0 );
 		}
-
-		await page.setViewportSize( { width: 1024, height: 900 } );
-		await waitForLayoutSettle( page );
-		const desktopState = await page.evaluate( () => ( {
-			active: document
-				.querySelector( 'ol.wp-block-footnotes' )
-				?.getAttribute( 'data-msid-active' ),
-			controlHidden: document
-				.querySelector( '.msid-reader-control' )
-				?.hasAttribute( 'hidden' ),
-		} ) );
-		expect( desktopState.active ).toBe( 'true' );
-		expect( desktopState.controlHidden ).toBe( false );
 	} );
 
 	test( 'aligns sidenotes with references, prevents collisions, wraps URLs, fits images, and clears comments', async ( {
@@ -241,15 +225,11 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 		expect( data.noteRight ).toBeLessThanOrEqual( data.proseLeft - 20 );
 	} );
 
-	test( 'handles browser zoom/resize fallback without overwriting stored reader preference', async ( {
+	test( 'handles browser zoom/resize fallback cleanly without writing localStorage', async ( {
 		page,
 	} ) => {
 		await page.setViewportSize( { width: 1440, height: 900 } );
-		await page.goto( '/footnotes-default-demo/' );
-		await waitForLayoutSettle( page );
-
-		// Reader selects Sidenotes on desktop.
-		await page.getByRole( 'radio', { name: 'Sidenotes' } ).check();
+		await page.goto( '/sidenotes-demo/' );
 		await waitForLayoutSettle( page );
 		expect(
 			await page
@@ -266,11 +246,11 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 				.getAttribute( 'data-msid-active' )
 		).toBe( 'false' );
 
-		// Stored reader preference must remain intact.
-		const storedDuringFallback = await page.evaluate( () =>
-			window.localStorage.getItem( 'msid_note_placement' )
-		);
-		expect( storedDuringFallback ).toBe( 'sidenotes' );
+		// Plugin must never write reader state to browser localStorage.
+		expect(
+			await page.evaluate( () => window.localStorage.length )
+		).toBe( 0 );
+		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 
 		// Restore desktop viewport: Sidenotes must automatically return.
 		await page.setViewportSize( { width: 1440, height: 900 } );
@@ -280,5 +260,8 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 				.locator( 'ol.wp-block-footnotes' )
 				.getAttribute( 'data-msid-active' )
 		).toBe( 'true' );
+		expect(
+			await page.evaluate( () => window.localStorage.length )
+		).toBe( 0 );
 	} );
 } );

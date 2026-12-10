@@ -63,7 +63,7 @@ final class AssetsTest extends TestCase {
 		$this->assertStringEndsWith( 'build/frontend/style-view.css', (string) ( $style['src'] ?? '' ) );
 	}
 
-	public function test_inline_config_escapes_script_breakout_sequences(): void {
+	public function test_inline_config_contains_author_only_layout_settings_without_reader_keys(): void {
 		MSID_Test_State::$posts[1]                           = new WP_Post( 1, '<!-- wp:footnotes /-->' );
 		MSID_Test_State::$globals['has_footnotes_block_ids'] = [ 1 ];
 		MSID_Test_State::$post_meta[1]['footnotes']          = wp_json_encode(
@@ -75,24 +75,22 @@ final class AssetsTest extends TestCase {
 			]
 		);
 
-		add_filter(
-			'gettext',
-			static function ( string $translated ): string {
-				if ( 'Note placement' === $translated ) {
-					return '</script><script>alert(1)&';
-				}
-				return $translated;
-			}
-		);
-
 		$assets = new Assets( new Block_Extension(), new Context() );
 		$assets->register_assets();
 		$assets->maybe_enqueue_frontend_assets();
 
 		$inline = implode( "\n", MSID_Test_State::$inline_scripts[ Assets::FRONTEND_HANDLE ] ?? [] );
-		$this->assertStringContainsString( '\u003C', $inline );
-		$this->assertStringContainsString( '\u003E', $inline );
-		$this->assertStringContainsString( '\u0026', $inline );
-		$this->assertStringNotContainsString( '</script>', $inline );
+		$this->assertStringStartsWith( 'window.msidConfig = ', $inline );
+		$this->assertStringNotContainsString( 'storageKey', $inline );
+		$this->assertStringNotContainsString( 'strings', $inline );
+		$this->assertStringNotContainsString( 'allowReaderSideChoice', $inline );
+		$this->assertStringNotContainsString( '"desktop"', $inline );
+
+		$json_part = substr( $inline, strlen( 'window.msidConfig = ' ) );
+		$json_part = rtrim( trim( (string) $json_part ), ';' );
+		$decoded   = json_decode( $json_part, true );
+
+		$this->assertSame( [ 'tablet' => 768 ], $decoded['breakpoints'] ?? null );
+		$this->assertArrayHasKey( 'layout', $decoded );
 	}
 }

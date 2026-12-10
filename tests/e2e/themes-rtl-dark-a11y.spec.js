@@ -102,38 +102,65 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 				'data-msid-active',
 				'true'
 			);
+			await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 
 			const sidenotesResults = await new AxeBuilder( { page } )
 				.include( '.msid-scope' )
 				.withTags( axeTags )
 				.analyze();
 			expect( sidenotesResults.violations ).toEqual( [] );
+		}
 
-			await page.getByRole( 'radio', { name: 'Footnotes' } ).check();
+		for ( const url of [
+			'/footnotes-default-demo/',
+			'/footnotes-default-demo/?msid_test_dark=1',
+		] ) {
+			await page.setViewportSize( { width: 1440, height: 900 } );
+			await page.goto( url );
 			await waitForLayoutSettle( page );
+
+			await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
+				'data-msid-active',
+				'false'
+			);
+			await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
+				'data-msid-fallback-reason',
+				'author-default-footnotes'
+			);
+			await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 
 			const footnotesResults = await new AxeBuilder( { page } )
 				.include( '.msid-scope' )
 				.withTags( axeTags )
 				.analyze();
 			expect( footnotesResults.violations ).toEqual( [] );
-
-			// Reset reader preference before the next theme pass.
-			await page.getByRole( 'radio', { name: "Author's default" } ).check();
-			await waitForLayoutSettle( page );
 		}
 
-		// Verify forced-colors overrides checked radio radial-gradient background cleanly.
+		// Verify forced-colors applies high-contrast outline and transparent background on highlighted sidenote.
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
 		await page.emulateMedia( { forcedColors: 'active' } );
-		const checkedBg = await page.evaluate( () => {
-			const checked = document.querySelector(
-				'.msid-reader-control__radio:checked'
-			);
-			return checked
-				? window.getComputedStyle( checked ).backgroundImage
-				: null;
+		await page.locator( '#fn-demo-1-link' ).focus();
+
+		const highlightStyle = await page.evaluate( () => {
+			const note = document.querySelector( '#fn-demo-1' );
+			if ( ! note ) {
+				return null;
+			}
+			const style = window.getComputedStyle( note );
+			return {
+				hasHighlightClass: note.classList.contains( 'msid-is-highlighted' ),
+				outlineStyle: style.outlineStyle,
+				backgroundColor: style.backgroundColor,
+			};
 		} );
-		expect( checkedBg ).toBe( 'none' );
+		expect( highlightStyle ).not.toBeNull();
+		expect( highlightStyle.hasHighlightClass ).toBe( true );
+		expect( highlightStyle.outlineStyle ).not.toBe( 'none' );
+		expect( highlightStyle.backgroundColor ).toMatch(
+			/^(transparent|rgba\(\d+,\s*\d+,\s*\d+,\s*0\))$/
+		);
 		await page.emulateMedia( { forcedColors: 'none' } );
 	} );
 
@@ -188,5 +215,25 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 		await returnLink.focus();
 		await returnLink.press( 'Enter' );
 		await expect( page ).toHaveURL( /#fn-demo-1-link$/ );
+	} );
+
+	test( 'maintains paired hover highlight when pointer moves onto nested child elements', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const firstNote = page.locator( '#fn-demo-1' );
+		const firstRef = page.locator( '[data-msid-ref][data-fn="fn-demo-1"]' );
+		const strongChild = page.locator( '#fn-demo-1 strong' );
+
+		await firstNote.hover();
+		await expect( firstNote ).toHaveClass( /msid-is-highlighted/ );
+		await expect( firstRef ).toHaveClass( /msid-is-highlighted/ );
+
+		await strongChild.hover();
+		await expect( firstNote ).toHaveClass( /msid-is-highlighted/ );
+		await expect( firstRef ).toHaveClass( /msid-is-highlighted/ );
 	} );
 } );

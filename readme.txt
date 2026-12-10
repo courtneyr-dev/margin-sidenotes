@@ -8,7 +8,7 @@ Requires PHP: 8.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display responsive margin sidenotes alongside your native WordPress footnotes while letting desktop readers switch note placement live
+Display responsive margin sidenotes alongside your native WordPress footnotes while automatically keeping mobile layouts as footnotes
 
 == Description ==
 
@@ -19,21 +19,20 @@ Authors continue adding and editing footnotes directly inside the block editor. 
 == Features ==
 
 * **Native `core/footnotes` integration** — Adds a **Note placement** panel directly to the Footnotes block settings (`Footnotes`, `Sidenotes — right margin`, or `Sidenotes — left margin`) with desktop, tablet, and mobile preview support.
-* **Reader-controlled placement** — Displays an accessible **Note placement** control before the first footnote on eligible desktop viewports (`1024px+`) so readers can switch between `Author's default`, `Footnotes`, and `Sidenotes` live without reloading, preserving focus and scroll position.
+* **Author-controlled placement** — Respects the author's chosen presentation on wide screens with zero extra toggles, banners, or browser storage cluttering the reading view.
 * **CSS Anchor Positioning with collision protection** — Positions existing `<ol class="wp-block-footnotes">` items directly beside their references without cloning DOM nodes, and pushes consecutive notes downward so stacked notes never overlap.
 * **Theme-aware responsive fallbacks** — Measures actual prose column widths, CSS `overflow-x` / `contain` bounds, classic theme sidebars, `.alignwide` blocks, and sticky corner buttons. When margin room drops below threshold, sidenotes automatically return to end-of-article footnotes with zero horizontal scrolling.
-* **WCAG 2.2 AA and RTL support** — Uses logical CSS properties, RTL-localized labels, inherited `theme.json` typography and colors, keyboard highlight pairing, polite ARIA status announcements, `forced-colors` support, and `prefers-reduced-motion` rules.
+* **WCAG 2.2 AA and RTL support** — Uses logical CSS properties, RTL-localized editor labels, inherited `theme.json` typography and colors, keyboard highlight pairing, `forced-colors` support, and `prefers-reduced-motion` rules.
 * **Zero lock-in and conditional loading** — Stores only a single `sidenotesPlacement` attribute on `core/footnotes` and loads frontend assets strictly on eligible singular articles that render footnotes.
 
 == Responsive behavior ==
 
-* **Below 768px:** Traditional end-of-article footnotes only; reader control hidden.
-* **768px to 1023px:** Applies the author's default placement when unobstructed margin space fits; reader control hidden.
-* **1024px and above:** Applies reader preference falling back to the author's default, and shows the **Note placement** selector whenever at least one margin has room.
+* **Below 768px:** Traditional end-of-article footnotes only.
+* **768px and above:** Applies the author's placement setting whenever unobstructed margin space (`>= 228px`) fits cleanly without collisions.
 
 == Privacy ==
 
-Margin Sidenotes makes no external network requests, sets no analytics or tracking cookies, and does not create custom REST endpoints. Reader preferences persist strictly in first-party browser `localStorage` under `msid_note_placement`, and unavailable browser storage is handled without errors.
+Margin Sidenotes makes no external network requests, sets no analytics or tracking cookies, writes nothing to browser `localStorage`, and creates no custom REST endpoints.
 
 == Installation ==
 
@@ -51,7 +50,7 @@ Margin Sidenotes makes no external network requests, sets no analytics or tracki
 
 = After activation =
 
-No global settings page is needed. Edit any post that uses footnotes, select the Footnotes block, and choose your default option in the **Note placement** inspector panel. Existing posts continue using traditional footnotes until you change their setting.
+No global settings page is needed. Edit any post that uses footnotes, select the Footnotes block, and choose your preferred placement in the **Note placement** inspector panel. Existing posts continue using traditional footnotes until you change their setting.
 
 == Frequently Asked Questions ==
 
@@ -73,17 +72,17 @@ Traditional WordPress footnotes remain active by default. If JavaScript is off, 
 
 = Does it work in right-to-left (RTL) languages? =
 
-Yes. Placement attributes store logical `inline-end` and `inline-start` values, CSS offsets use logical properties (`inset-inline-start`, `inset-inline-end`), and editor/reader labels flip physically when `isRTL()` is active.
+Yes. Placement attributes store logical `inline-end` and `inline-start` values, CSS offsets use logical properties (`inset-inline-start`, `inset-inline-end`), and editor labels flip physically when `isRTL()` is active.
 
 == Screenshots ==
 
 1. Footnotes block InspectorControls showing **Note placement** options and live editor margin preview.
 2. Desktop right-margin sidenotes with collision-stacked consecutive citations, long URL wrapping, inline SVG diagram, and trailing comment clearance.
-3. Desktop left-margin sidenotes placed in the logical `inline-start` margin with opposite-margin reader toggle.
-4. Dark mode reader control and sidenotes inheriting theme palette and color scheme.
+3. Desktop left-margin sidenotes placed in the logical `inline-start` margin.
+4. Dark mode sidenotes inheriting theme palette and color scheme.
 5. Arabic right-to-left (RTL) layout placing `inline-end` sidenotes in the physical left margin.
 6. Responsive 768px tablet layout falling back cleanly to end-of-article footnotes when centered theme prose lacks margin width.
-7. Mobile 390px layout rendering traditional footnotes with no reader toggle and zero horizontal overflow.
+7. Mobile 390px layout rendering traditional footnotes with zero horizontal overflow.
 
 == Source Code ==
 
@@ -100,5 +99,4 @@ Build compiled distribution bundles locally with `@wordpress/scripts`:
 = 1.0.0 =
 * Feature: Added **Note placement** setting (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin`) with RTL labels and responsive editor previews on `core/footnotes`.
 * Feature: Added CSS Anchor Positioning sidenote layout (`--msid-anchor`, collision stacking, trailing block-end clearance, and post-layout overlap detection).
-* Feature: Added accessible desktop reader **Note placement** selector with live switching, scroll/focus retention, optional opposite-margin toggle, and resilient `localStorage` persistence.
-* Feature: Added classic/block theme compatibility checks, conditional asset loading, and WCAG 2.2 AA dark-mode, RTL, forced-colors, and reduced-motion styles.
+* Feature: Added classic/block theme compatibility checks, conditional asset loading, paired keyboard/hover highlights, and WCAG 2.2 AA dark-mode, RTL, forced-colors, and reduced-motion styles.

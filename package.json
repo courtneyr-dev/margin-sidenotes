@@ -1,7 +1,7 @@
 {
   "name": "margin-sidenotes",
   "version": "1.0.0",
-  "description": "Responsive CSS anchor-positioned sidenotes for the native WordPress Footnotes block with reader-controlled placement.",
+  "description": "Responsive CSS anchor-positioned sidenotes for the native WordPress Footnotes block with author-controlled placement.",
   "author": "Courtney Robertson",
   "license": "GPL-2.0-or-later",
   "main": "build/editor/index.js",

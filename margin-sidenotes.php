@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Margin Sidenotes
  * Plugin URI:        https://github.com/courtneyr-dev/margin-sidenotes
- * Description:       Extends the native WordPress Footnotes block with responsive CSS anchor-positioned sidenotes and reader-controlled placement.
+ * Description:       Extends the native WordPress Footnotes block with responsive CSS anchor-positioned sidenotes and author-controlled placement.
  * Version:           1.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.2

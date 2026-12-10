@@ -6,13 +6,11 @@ import {
 	rectsIntersect,
 } from './layout';
 import { normalizeAuthorPlacement, resolvePlacement } from './placement';
-import { clearPreference, readPreference, writePreference } from './storage';
 import './style.css';
 
 const DEFAULT_CONFIG = {
 	breakpoints: {
 		tablet: 768,
-		desktop: 1024,
 	},
 	layout: {
 		minNoteWidth: 184,
@@ -21,26 +19,10 @@ const DEFAULT_CONFIG = {
 		outerPadding: 16,
 		noteGap: 16,
 	},
-	allowReaderSideChoice: true,
-	storageKey: 'msid_note_placement',
-	strings: {
-		controlLabel: 'Note placement',
-		optionDefault: "Author's default",
-		optionFootnotes: 'Footnotes',
-		optionSidenotes: 'Sidenotes',
-		moveLeft: 'Move to left margin',
-		moveRight: 'Move to right margin',
-		announcedFootnotes:
-			'Showing notes as footnotes at the end of the article.',
-		announcedRight: 'Showing notes as sidenotes in the right margin.',
-		announcedLeft: 'Showing notes as sidenotes in the left margin.',
-		announcedDefault: "Restored author's default note placement.",
-	},
 };
 
 const controllers = new WeakMap();
 const activeControllers = new Set();
-let controlSequence = 0;
 
 /**
  * Checks browser support for CSS Anchor Positioning features used by this plugin.
@@ -81,18 +63,6 @@ function getConfig() {
 		layout: {
 			...DEFAULT_CONFIG.layout,
 			...( raw.layout || {} ),
-		},
-		allowReaderSideChoice:
-			raw.allowReaderSideChoice !== undefined
-				? Boolean( raw.allowReaderSideChoice )
-				: DEFAULT_CONFIG.allowReaderSideChoice,
-		storageKey:
-			typeof raw.storageKey === 'string' && raw.storageKey
-				? raw.storageKey
-				: DEFAULT_CONFIG.storageKey,
-		strings: {
-			...DEFAULT_CONFIG.strings,
-			...( raw.strings || {} ),
 		},
 	};
 }
@@ -241,9 +211,7 @@ function measureProseColumnBounds( scope, list ) {
 	const proseBlocks = new Set();
 
 	const isInsideWideChild = ( block ) => {
-		const wideAncestor = block.closest(
-			'.alignwide, .alignfull, .msid-reader-control'
-		);
+		const wideAncestor = block.closest( '.alignwide, .alignfull' );
 		return (
 			Boolean( wideAncestor ) &&
 			wideAncestor !== scope &&
@@ -404,7 +372,7 @@ function collectObstructions( scope, columnRect, list ) {
 					seenElements.has( el ) ||
 					el === scope ||
 					list.contains( el ) ||
-					el.closest( '#wpadminbar, .msid-reader-control' )
+					el.closest( '#wpadminbar' )
 				) {
 					return;
 				}
@@ -502,7 +470,7 @@ function findContainingBlock( list, scope ) {
 }
 
 /**
- * Builds and manages a single footnotes instance's responsive sidenote state and reader control.
+ * Builds and manages a single footnotes instance's responsive sidenote state.
  */
 class SidenotesController {
 	/**
@@ -524,12 +492,6 @@ class SidenotesController {
 		this.appliedExtraBlockEnd = 0;
 		this.ignoreNextInternalResize = false;
 		this.baselineScrollWidth = document.documentElement.clientWidth;
-		this.controlEl = null;
-		this.liveEl = null;
-		this.scrollAnchorEl = null;
-		this.sideButton = null;
-		this.radioInputs = new Map();
-		this.currentState = null;
 
 		this.basePaddingBlockEnd =
 			parseFloat(
@@ -542,136 +504,8 @@ class SidenotesController {
 		this.scope.classList.add( 'msid-scope' );
 		ensureAnchorPairs( this.scope, this.list );
 
-		this.buildControl();
 		this.bindEvents();
 		this.evaluate();
-	}
-
-	/**
-	 * Creates the accessible reader control near the top of the article before the first reference.
-	 */
-	buildControl() {
-		// Reuse or avoid duplicates if re-initialized on client-side navigation.
-		const existing = this.scope.querySelector(
-			':scope > .msid-reader-control'
-		);
-		if ( existing ) {
-			existing.remove();
-		}
-		const existingLive = this.scope.querySelector(
-			':scope > .msid-sr-only[data-msid-live]'
-		);
-		if ( existingLive ) {
-			existingLive.remove();
-		}
-
-		const { strings } = this.config;
-		const control = document.createElement( 'section' );
-		control.className = 'msid-reader-control';
-		control.setAttribute( 'aria-label', strings.controlLabel );
-		control.hidden = true;
-
-		const fieldset = document.createElement( 'fieldset' );
-		fieldset.className = 'msid-reader-control__group';
-
-		const legend = document.createElement( 'legend' );
-		legend.className = 'msid-reader-control__legend';
-		legend.textContent = strings.controlLabel;
-		fieldset.appendChild( legend );
-
-		const optionsWrap = document.createElement( 'div' );
-		optionsWrap.className = 'msid-reader-control__options';
-
-		controlSequence += 1;
-		const groupName = `msid-placement-${ controlSequence }`;
-
-		const options = [
-			{ value: 'default', label: strings.optionDefault },
-			{ value: 'footnotes', label: strings.optionFootnotes },
-			{ value: 'sidenotes', label: strings.optionSidenotes },
-		];
-
-		options.forEach( ( opt ) => {
-			const inputId = `${ groupName }-${ opt.value }`;
-			const item = document.createElement( 'label' );
-			item.className = 'msid-reader-control__option';
-			item.setAttribute( 'for', inputId );
-
-			const input = document.createElement( 'input' );
-			input.type = 'radio';
-			input.name = groupName;
-			input.id = inputId;
-			input.value = opt.value;
-			input.className = 'msid-reader-control__radio';
-			input.addEventListener( 'change', () => {
-				if ( input.checked ) {
-					this.handleReaderChoice( opt.value, input );
-				}
-			} );
-
-			const text = document.createElement( 'span' );
-			text.className = 'msid-reader-control__text';
-			text.textContent = opt.label;
-
-			item.appendChild( input );
-			item.appendChild( text );
-			optionsWrap.appendChild( item );
-			this.radioInputs.set( opt.value, input );
-		} );
-
-		fieldset.appendChild( optionsWrap );
-
-		const sideBtn = document.createElement( 'button' );
-		sideBtn.type = 'button';
-		sideBtn.className = 'msid-reader-control__side-toggle';
-		sideBtn.hidden = true;
-		sideBtn.addEventListener( 'click', () =>
-			this.handleSideToggle( sideBtn )
-		);
-		this.sideButton = sideBtn;
-		fieldset.appendChild( sideBtn );
-
-		// Keep live status outside the hideable control container so fallback notices remain audible.
-		const live = document.createElement( 'span' );
-		live.className = 'msid-sr-only';
-		live.setAttribute( 'data-msid-live', '1' );
-		live.setAttribute( 'aria-live', 'polite' );
-		live.setAttribute( 'aria-atomic', 'true' );
-		this.liveEl = live;
-
-		control.appendChild( fieldset );
-		this.controlEl = control;
-
-		// Place the control before the first top-level block containing a footnote reference,
-		// or at the beginning of the scope container.
-		const firstRef = this.scope.querySelector(
-			'[data-msid-ref], sup.fn[data-fn], a.fn[data-fn]'
-		);
-		let insertTarget = this.scope.firstElementChild;
-		if ( firstRef ) {
-			let block = firstRef;
-			while (
-				block.parentElement &&
-				block.parentElement !== this.scope
-			) {
-				block = block.parentElement;
-			}
-			if ( block.parentElement === this.scope ) {
-				insertTarget = block;
-			}
-		}
-
-		const targetNode =
-			insertTarget && insertTarget !== this.list
-				? insertTarget
-				: this.scope.firstChild;
-		this.scrollAnchorEl =
-			insertTarget && insertTarget !== this.list
-				? insertTarget
-				: this.list;
-
-		this.scope.insertBefore( live, targetNode );
-		this.scope.insertBefore( control, targetNode );
 	}
 
 	/**
@@ -805,141 +639,9 @@ class SidenotesController {
 	}
 
 	/**
-	 * Executes a reader control action while preserving scroll offset, focus, and ARIA announcement.
-	 *
-	 * @param {string}      choice      Selected placement option or margin side.
-	 * @param {HTMLElement} focusTarget Activated control element.
-	 * @param {() => void}  action      State update callback.
+	 * Evaluates geometry, breakpoints, and author placement, then verifies rendered layout.
 	 */
-	runReaderControlTransition( choice, focusTarget, action ) {
-		const beforeTop = focusTarget.getBoundingClientRect().top;
-		const anchorEl =
-			this.scrollAnchorEl && this.scrollAnchorEl.isConnected
-				? this.scrollAnchorEl
-				: this.list;
-		const anchorBeforeTop = anchorEl.getBoundingClientRect().top;
-
-		action();
-
-		this.evaluate( () => {
-			const controlVisible =
-				Boolean( this.controlEl ) &&
-				! this.controlEl.hidden &&
-				focusTarget.isConnected &&
-				! focusTarget.closest( '[hidden]' );
-
-			if ( controlVisible ) {
-				const afterTop = focusTarget.getBoundingClientRect().top;
-				const delta = afterTop - beforeTop;
-				if ( Math.abs( delta ) > 1 ) {
-					window.scrollBy( { top: delta, behavior: 'instant' } );
-				}
-				if ( focusTarget.ownerDocument.activeElement !== focusTarget ) {
-					focusTarget.focus( { preventScroll: true } );
-				}
-			} else {
-				const anchorAfterTop = anchorEl.getBoundingClientRect().top;
-				const delta = anchorAfterTop - anchorBeforeTop;
-				if ( Math.abs( delta ) > 1 ) {
-					window.scrollBy( { top: delta, behavior: 'instant' } );
-				}
-				const fallbackFocus =
-					anchorEl.querySelector(
-						'a[href], button, [tabindex="0"]'
-					) ||
-					this.list.querySelector( 'a[href]' ) ||
-					this.scope;
-				if (
-					fallbackFocus === this.scope &&
-					! this.scope.hasAttribute( 'tabindex' )
-				) {
-					this.scope.setAttribute( 'tabindex', '-1' );
-				}
-				if (
-					fallbackFocus &&
-					typeof fallbackFocus.focus === 'function' &&
-					fallbackFocus.ownerDocument.activeElement !== fallbackFocus
-				) {
-					fallbackFocus.focus( { preventScroll: true } );
-				}
-			}
-
-			this.announceCurrentState( choice );
-		} );
-	}
-
-	/**
-	 * Handles a reader placement radio change while preserving reading position and focus.
-	 *
-	 * @param {string}      choice      Selected radio value (`default`, `footnotes`, `sidenotes`).
-	 * @param {HTMLElement} focusTarget Element whose focus and position should stay anchored.
-	 */
-	handleReaderChoice( choice, focusTarget ) {
-		this.runReaderControlTransition( choice, focusTarget, () => {
-			if ( choice === 'default' ) {
-				clearPreference( this.config.storageKey );
-			} else {
-				writePreference( this.config.storageKey, choice );
-			}
-		} );
-	}
-
-	/**
-	 * Toggles between opposite margins when both sides are viable.
-	 *
-	 * @param {HTMLButtonElement} button Toggle button element.
-	 */
-	handleSideToggle( button ) {
-		const currentSide = this.currentState?.side || 'inline-end';
-		const nextSide =
-			currentSide === 'inline-end' ? 'inline-start' : 'inline-end';
-
-		this.runReaderControlTransition( nextSide, button, () => {
-			writePreference( this.config.storageKey, nextSide );
-		} );
-	}
-
-	/**
-	 * Updates polite ARIA live status after explicit reader changes.
-	 *
-	 * @param {string} choice Choice identifier.
-	 */
-	announceCurrentState( choice ) {
-		if ( ! this.liveEl || ! this.currentState ) {
-			return;
-		}
-
-		const { strings } = this.config;
-		let modeMessage = strings.announcedFootnotes;
-
-		if ( this.currentState.active ) {
-			const direction =
-				window.getComputedStyle( this.scope ).direction || 'ltr';
-			const isPhysicalRight =
-				( direction === 'ltr' &&
-					this.currentState.side === 'inline-end' ) ||
-				( direction === 'rtl' &&
-					this.currentState.side === 'inline-start' );
-
-			modeMessage = isPhysicalRight
-				? strings.announcedRight
-				: strings.announcedLeft;
-		}
-
-		if ( choice === 'default' ) {
-			this.liveEl.textContent = `${ strings.announcedDefault } ${ modeMessage }`;
-			return;
-		}
-
-		this.liveEl.textContent = modeMessage;
-	}
-
-	/**
-	 * Evaluates geometry, breakpoints, and preferences, then verifies rendered layout.
-	 *
-	 * @param {() => void} [afterVerify] Optional callback invoked after post-layout verification.
-	 */
-	evaluate( afterVerify ) {
+	evaluate() {
 		if ( this.destroyed ) {
 			return;
 		}
@@ -984,27 +686,17 @@ class SidenotesController {
 					},
 				};
 
-		const readerPref = readPreference( this.config.storageKey );
-
 		const resolved = resolvePlacement( {
 			viewportWidth,
 			authorPlacement: this.authorPlacement,
-			readerPreference: readerPref,
 			breakpoints: this.config.breakpoints,
 			canEnd: availability.logical[ 'inline-end' ].fits,
 			canStart: availability.logical[ 'inline-start' ].fits,
 			supportsAnchors: this.supportsAnchors,
-			allowReaderSideChoice: this.config.allowReaderSideChoice,
 		} );
-
-		this.currentState = resolved;
-		this.syncControlUI( resolved, readerPref, direction );
 
 		if ( ! resolved.active || ! columnRect ) {
 			this.deactivate( this.anchorFailureReason || resolved.reason );
-			if ( typeof afterVerify === 'function' ) {
-				afterVerify();
-			}
 			return;
 		}
 
@@ -1050,23 +742,7 @@ class SidenotesController {
 			}
 			this.ignoreNextInternalResize = false;
 			this.verifyPostLayout( columnRect, rawObstructions );
-			if ( typeof afterVerify === 'function' ) {
-				afterVerify();
-			}
 		} );
-	}
-
-	/**
-	 * Hides the reader control on layout failure without triggering a spurious ResizeObserver loop.
-	 *
-	 * @param {string} reason Fallback reason identifier.
-	 */
-	hideControlAndDeactivate( reason ) {
-		if ( this.controlEl && ! this.controlEl.hidden ) {
-			this.controlEl.hidden = true;
-			this.ignoreNextInternalResize = true;
-		}
-		this.deactivate( reason );
 	}
 
 	/**
@@ -1091,7 +767,7 @@ class SidenotesController {
 		if ( firstPosition !== 'absolute' ) {
 			this.supportsAnchors = false;
 			this.anchorFailureReason = 'css-not-applied';
-			this.hideControlAndDeactivate( 'css-not-applied' );
+			this.deactivate( 'css-not-applied' );
 			return;
 		}
 
@@ -1102,7 +778,7 @@ class SidenotesController {
 		if ( hasVerticalOverlap( noteRects, 2 ) ) {
 			this.supportsAnchors = false;
 			this.anchorFailureReason = 'vertical-collision';
-			this.hideControlAndDeactivate( 'vertical-collision' );
+			this.deactivate( 'vertical-collision' );
 			return;
 		}
 
@@ -1118,7 +794,7 @@ class SidenotesController {
 			outOfViewport ||
 			document.documentElement.scrollWidth > maxAllowedScrollWidth
 		) {
-			this.hideControlAndDeactivate( 'horizontal-overflow' );
+			this.deactivate( 'horizontal-overflow' );
 			return;
 		}
 
@@ -1128,7 +804,7 @@ class SidenotesController {
 				r.left < columnRect.right - 2 && r.right > columnRect.left + 2
 		);
 		if ( intersectsProse ) {
-			this.hideControlAndDeactivate( 'prose-overlap' );
+			this.deactivate( 'prose-overlap' );
 			return;
 		}
 
@@ -1141,7 +817,7 @@ class SidenotesController {
 			)
 		);
 		if ( intersectsObstruction ) {
-			this.hideControlAndDeactivate( 'element-overlap' );
+			this.deactivate( 'element-overlap' );
 			return;
 		}
 
@@ -1187,58 +863,6 @@ class SidenotesController {
 		this.list.removeAttribute( 'data-msid-side' );
 		if ( reason ) {
 			this.list.setAttribute( 'data-msid-fallback-reason', reason );
-		}
-
-		if ( this.currentState ) {
-			this.currentState.active = false;
-			this.currentState.side = null;
-			this.currentState.showSideSwitch = false;
-			if ( this.sideButton ) {
-				this.sideButton.hidden = true;
-			}
-		}
-	}
-
-	/**
-	 * Updates the visibility, checked radio state, and opposite-margin button label.
-	 *
-	 * @param {Object} resolved         Output of `resolvePlacement`.
-	 * @param {string} readerPreference Raw stored reader preference.
-	 * @param {string} direction        Computed writing direction (`'ltr'` or `'rtl'`).
-	 */
-	syncControlUI( resolved, readerPreference, direction ) {
-		if ( ! this.controlEl ) {
-			return;
-		}
-
-		this.controlEl.hidden = ! resolved.showControl;
-
-		let selectedRadio = 'default';
-		if ( readerPreference === 'footnotes' ) {
-			selectedRadio = 'footnotes';
-		} else if (
-			readerPreference === 'sidenotes' ||
-			readerPreference === 'inline-end' ||
-			readerPreference === 'inline-start'
-		) {
-			selectedRadio = 'sidenotes';
-		}
-
-		this.radioInputs.forEach( ( input, key ) => {
-			input.checked = key === selectedRadio;
-		} );
-
-		if ( this.sideButton ) {
-			this.sideButton.hidden = ! resolved.showSideSwitch;
-			if ( resolved.showSideSwitch ) {
-				const isPhysicalRight =
-					( direction === 'ltr' && resolved.side === 'inline-end' ) ||
-					( direction === 'rtl' && resolved.side === 'inline-start' );
-
-				this.sideButton.textContent = isPhysicalRight
-					? this.config.strings.moveLeft
-					: this.config.strings.moveRight;
-			}
 		}
 	}
 

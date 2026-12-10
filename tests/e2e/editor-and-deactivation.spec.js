@@ -84,7 +84,7 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			).toBeVisible();
 			await expect(
 				page.getByText(
-					'Readers on larger screens can choose their preferred note placement. Smaller screens display traditional footnotes automatically.'
+					'Smaller screens and narrow themes display traditional footnotes automatically.'
 				)
 			).toBeVisible();
 
@@ -193,6 +193,7 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 				'data-msid-active',
 				'true'
 			);
+			await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 			await expect( page.locator( 'ol.wp-block-footnotes' ) ).toContainText(
 				'Written natively inside the Footnotes block.'
 			);

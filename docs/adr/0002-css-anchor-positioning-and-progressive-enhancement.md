@@ -27,7 +27,7 @@ Rendering native WordPress footnotes as aligned margin sidenotes without cloning
 | Anchor binding | Typed `attr(data-anchor type(<custom-ident>))` | Custom `--anchor-*` identifiers per note | Inline floats (Tufte) or JS `top` coordinates (Gwern) | Scoped `--msid-anchor` custom property (`--msid-r-*`) |
 | Browser baseline | Chrome 133+, Firefox 155+, Safari 27+ | Prototype Chrome Canary | All browsers (Tufte clips/overlaps; Gwern uses JS layout) | Chrome 125+, Firefox 147+, Safari 26.5+; clean fallback elsewhere |
 | Fallback layout | Inline note cards below each paragraph | Unpositioned endnotes | Tufte toggle checkbox; Gwern popups on narrow viewports | Native WordPress footnotes at end of article |
-| Reader control | None (CSS media query only) | None | None | Accessible `Note placement` selector (`>= 1024px` when viable) |
+| Reader control | None (CSS media query only) | None | None | None (author setting in editor; automatic fallback on narrow screens and themes) |
 | Collision handling | CSS `max(anchor(top), anchor(--lf-sidenote bottom) + 1rlh)` | Conceptual exploration | Tufte manual; Gwern JS greedy shift | CSS `max(anchor(top), anchor(--msid-sidenote bottom) + gap)` + JS overlap guard |
 
 ## Consequences

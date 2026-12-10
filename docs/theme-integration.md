@@ -15,8 +15,7 @@ On each layout pass, `src/frontend/layout.js` performs four checks before activa
 
 ## `theme.json` and visual inheritance
 
-- The reader control (`section.msid-reader-control`) and sidenote list items inherit `font-family`, `color`, and background surface from the active theme.
-- Borders and highlight accents use `currentColor` mixed with transparency via CSS `color-mix()` so dark color schemes, Global Styles palettes, and `forced-colors` themes maintain readable contrast without custom overrides.
+- Borders and highlight accents use `currentColor` mixed with transparency via CSS `color-mix()` so dark color schemes, Global Styles palettes, and `forced-colors` themes maintain readable contrast without custom overrides, and the plugin adds no frontend selector UI.
 - When `ol.wp-block-footnotes[data-msid-active="true"]` is active, outer `<ol>` borders, padding, background, and box-shadow are cleared so theme-styled block wrappers do not render an empty box at the bottom of the post.
 
 ## CSS custom properties
