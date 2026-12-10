@@ -62,16 +62,27 @@
 }
 
 .msid-reader-control__radio {
+	border: 1.5px solid color-mix(in srgb, currentcolor 75%, transparent);
+	border-radius: 50%;
+	appearance: none;
+	flex-shrink: 0;
+	width: 1rem;
+	height: 1rem;
 	margin: 0;
-	accent-color: currentcolor;
+	background: transparent;
 	cursor: pointer;
+}
+
+.msid-reader-control__radio:checked {
+	border-color: currentcolor;
+	background: radial-gradient(circle, currentcolor 42%, transparent 48%);
 }
 
 .msid-reader-control__side-toggle {
 	margin-inline-start: auto;
 	padding: 0.25rem 0.625rem;
 	min-height: 28px;
-	border: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
+	border: 1px solid color-mix(in srgb, currentcolor 62%, transparent);
 	border-radius: 4px;
 	background: transparent;
 	color: inherit;
@@ -92,10 +103,17 @@
 	outline-offset: 2px;
 }
 
-/* Paired highlight feedback in both footnotes and sidenotes modes. */
+/* Paired highlight feedback without degrading text contrast. */
 [data-msid-anchor].msid-is-highlighted {
-	background-color: color-mix(in srgb, currentcolor 10%, transparent);
+	outline: 1px solid color-mix(in srgb, currentcolor 60%, transparent);
+	outline-offset: 2px;
 	border-radius: 2px;
+}
+
+[data-msid-ref]:target,
+[data-msid-ref] a:target,
+[data-msid-footnotes] li:target {
+	scroll-margin-top: 3.5rem;
 }
 
 /* Never apply sidenote positioning in print, feeds, or unsupported browsers. */
@@ -151,7 +169,7 @@
 			color: var(--msid-color, inherit);
 			overflow-wrap: anywhere;
 			word-break: normal;
-			scroll-margin-top: 1.5rem;
+			scroll-margin-top: 3.5rem;
 		}
 
 		/* stylelint-disable-next-line @stylistic/max-line-length */
@@ -216,6 +234,11 @@
 	.msid-reader-control__side-toggle,
 	ol.wp-block-footnotes[data-msid-active="true"] > li[data-msid-anchor] {
 		border-color: CanvasText;
+	}
+
+	.msid-reader-control__radio {
+		appearance: auto;
+		background: none;
 	}
 
 	[data-msid-anchor].msid-is-highlighted {

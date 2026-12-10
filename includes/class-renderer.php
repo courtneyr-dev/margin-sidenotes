@@ -148,7 +148,7 @@ class Renderer {
 			? absint( $instance->context['postId'] )
 			: absint( get_queried_object_id() );
 
-		if ( $post_id <= 0 ) {
+		if ( $post_id <= 0 || post_password_required( $post_id ) ) {
 			return $block_content;
 		}
 
@@ -200,10 +200,6 @@ class Renderer {
 			return $content;
 		}
 
-		if ( ! $this->context->is_singular_request_eligible() ) {
-			return $content;
-		}
-
 		$post_id = absint( get_the_ID() );
 		if ( $post_id <= 0 ) {
 			$post_id = absint( get_queried_object_id() );
@@ -213,11 +209,10 @@ class Renderer {
 			return $content;
 		}
 
-		$queried_id = absint( get_queried_object_id() );
-		if ( $queried_id > 0 && $post_id !== $queried_id ) {
-			if ( ! (bool) apply_filters( 'msid_is_eligible_context', false, null ) ) {
-				return $content;
-			}
+		$queried_id       = absint( get_queried_object_id() );
+		$default_eligible = $this->context->is_singular_request_eligible() && ( 0 === $queried_id || $post_id === $queried_id );
+		if ( ! (bool) apply_filters( 'msid_is_eligible_context', $default_eligible, null ) ) {
+			return $content;
 		}
 
 		$valid_ids = self::get_valid_footnote_ids( $post_id );

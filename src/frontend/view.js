@@ -98,6 +98,19 @@ function getConfig() {
 }
 
 /**
+ * Escapes arbitrary strings for CSS attribute selectors cleanly across environments.
+ *
+ * @param {string} value Raw identifier.
+ * @return {string} Escaped selector value.
+ */
+function escapeSelectorValue( value ) {
+	if ( typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ) {
+		return CSS.escape( String( value ) );
+	}
+	return String( value ).replace( /([^\w-])/g, '\\$1' );
+}
+
+/**
  * Finds the lowest common ancestor of the footnotes block and its references.
  *
  * @param {HTMLOListElement} list Footnotes list element.
@@ -117,10 +130,30 @@ function findScopeRoot( list ) {
 		list.parentElement ||
 		document.body;
 
-	const firstId = notes[ 0 ]?.id;
-	const firstRef = firstId
-		? document.querySelector( `[data-fn="${ CSS.escape( firstId ) }"]` )
-		: null;
+	const localContainer =
+		list.closest(
+			'article, .wp-block-post, .wp-block-post-content, .entry-content'
+		) || document;
+
+	let firstRef = null;
+	for ( const note of notes ) {
+		const selector = `[data-fn="${ escapeSelectorValue( note.id ) }"]`;
+		const localMatch = localContainer.querySelector( selector );
+		if ( localMatch ) {
+			firstRef = localMatch;
+			break;
+		}
+
+		const docMatches = Array.from( document.querySelectorAll( selector ) );
+		const unclaimed = docMatches.find( ( ref ) => {
+			const existingScope = ref.closest( '.msid-scope' );
+			return ! existingScope || existingScope.contains( list );
+		} );
+		if ( unclaimed ) {
+			firstRef = unclaimed;
+			break;
+		}
+	}
 
 	if ( firstRef ) {
 		let walker = list.parentElement;
@@ -137,9 +170,13 @@ function findScopeRoot( list ) {
 		candidate = fallback;
 	}
 
-	// Ensure references aren't outside the selected container when possible.
+	// Ensure references aren't outside the selected container while avoiding body chrome when main wraps both.
 	if ( firstRef && ! candidate.contains( firstRef ) ) {
-		candidate = document.body;
+		const mainAncestor = list.closest( 'main, .wp-site-blocks' );
+		candidate =
+			mainAncestor && mainAncestor.contains( firstRef )
+				? mainAncestor
+				: document.body;
 	}
 
 	return candidate;
@@ -169,9 +206,10 @@ function ensureAnchorPairs( scope, list ) {
 			li.style.setProperty( '--msid-anchor', anchorName );
 		}
 
+		const escapedId = escapeSelectorValue( li.id );
 		const matchingRefs = Array.from(
 			scope.querySelectorAll(
-				`sup.fn[data-fn="${ CSS.escape( li.id ) }"], a.fn[data-fn="${ CSS.escape( li.id ) }"]`
+				`sup.fn[data-fn="${ escapedId }"], a.fn[data-fn="${ escapedId }"]`
 			)
 		);
 
@@ -300,14 +338,17 @@ function computeClippingBounds( list ) {
 }
 
 /**
- * Collects sibling/sidebar and fixed/sticky elements that overlap the article vertically.
+ * Collects sibling/sidebar and fixed/sticky elements that overlap the article or side margins.
  *
- * @param {HTMLElement} scope Scope root element.
- * @return {Array<{left: number, right: number}>} Obstruction bounding rectangles.
+ * @param {HTMLElement}      scope      Scope root element.
+ * @param {Object|null}      columnRect Measured prose column bounds.
+ * @param {HTMLOListElement} list       Footnotes list element.
+ * @return {Array<Object>} Obstruction bounding rectangles.
  */
-function collectObstructions( scope ) {
+function collectObstructions( scope, columnRect, list ) {
 	const scopeRect = scope.getBoundingClientRect();
 	const obstructions = [];
+	const seenElements = new Set();
 
 	let child = scope;
 	let parent = scope.parentElement;
@@ -325,6 +366,7 @@ function collectObstructions( scope ) {
 			if ( rect.width <= 0 || rect.height <= 0 ) {
 				return;
 			}
+			seenElements.add( sibling );
 			// Check vertical overlap with the article scope.
 			if ( rect.bottom > scopeRect.top && rect.top < scopeRect.bottom ) {
 				obstructions.push( { left: rect.left, right: rect.right } );
@@ -339,6 +381,7 @@ function collectObstructions( scope ) {
 	scope
 		.querySelectorAll( '.alignwide, .alignfull, figure, table, pre' )
 		.forEach( ( wideEl ) => {
+			seenElements.add( wideEl );
 			const rect = wideEl.getBoundingClientRect();
 			if ( rect.width > 0 && rect.height > 0 ) {
 				obstructions.push( {
@@ -350,6 +393,82 @@ function collectObstructions( scope ) {
 				} );
 			}
 		} );
+
+	// Detect fixed corner widgets (even nested under footer/header) and sticky side/content blocks.
+	if ( columnRect && document.body ) {
+		const viewportWidth = document.documentElement.clientWidth;
+		document.body
+			.querySelectorAll( 'aside, nav, div, section, button, a' )
+			.forEach( ( el ) => {
+				if (
+					seenElements.has( el ) ||
+					el === scope ||
+					list.contains( el ) ||
+					el.closest( '#wpadminbar, .msid-reader-control' )
+				) {
+					return;
+				}
+
+				const style = window.getComputedStyle( el );
+				if (
+					style.display === 'none' ||
+					style.visibility === 'hidden' ||
+					( style.position !== 'fixed' &&
+						style.position !== 'sticky' )
+				) {
+					return;
+				}
+
+				const rect = el.getBoundingClientRect();
+				if ( rect.width <= 0 || rect.height <= 0 ) {
+					return;
+				}
+
+				// Exclude full-width sticky/fixed headers spanning across the prose column.
+				if (
+					rect.left < columnRect.left - 2 &&
+					rect.right > columnRect.right + 2
+				) {
+					return;
+				}
+
+				const isInSideMargin =
+					rect.left >= columnRect.right - 2 ||
+					rect.right <= columnRect.left + 2;
+
+				if (
+					style.position === 'fixed' &&
+					isInSideMargin &&
+					rect.width < viewportWidth * 0.45
+				) {
+					seenElements.add( el );
+					obstructions.push( { left: rect.left, right: rect.right } );
+					return;
+				}
+
+				if (
+					style.position === 'sticky' &&
+					rect.bottom > scopeRect.top &&
+					rect.top < scopeRect.bottom
+				) {
+					seenElements.add( el );
+					if ( scope.contains( el ) ) {
+						obstructions.push( {
+							left: rect.left,
+							right: rect.right,
+							top: rect.top,
+							bottom: rect.bottom,
+							isInternalWide: true,
+						} );
+					} else if ( isInSideMargin ) {
+						obstructions.push( {
+							left: rect.left,
+							right: rect.right,
+						} );
+					}
+				}
+			} );
+	}
 
 	return obstructions;
 }
@@ -403,9 +522,11 @@ class SidenotesController {
 		this.evalScheduled = false;
 		this.destroyed = false;
 		this.appliedExtraBlockEnd = 0;
-		this.ignoreNextScopeResize = false;
+		this.ignoreNextInternalResize = false;
+		this.baselineScrollWidth = document.documentElement.clientWidth;
 		this.controlEl = null;
 		this.liveEl = null;
+		this.scrollAnchorEl = null;
 		this.sideButton = null;
 		this.radioInputs = new Map();
 		this.currentState = null;
@@ -437,12 +558,18 @@ class SidenotesController {
 		if ( existing ) {
 			existing.remove();
 		}
+		const existingLive = this.scope.querySelector(
+			':scope > .msid-sr-only[data-msid-live]'
+		);
+		if ( existingLive ) {
+			existingLive.remove();
+		}
 
 		const { strings } = this.config;
-		const nav = document.createElement( 'nav' );
-		nav.className = 'msid-reader-control';
-		nav.setAttribute( 'aria-label', strings.controlLabel );
-		nav.hidden = true;
+		const control = document.createElement( 'section' );
+		control.className = 'msid-reader-control';
+		control.setAttribute( 'aria-label', strings.controlLabel );
+		control.hidden = true;
 
 		const fieldset = document.createElement( 'fieldset' );
 		fieldset.className = 'msid-reader-control__group';
@@ -504,15 +631,16 @@ class SidenotesController {
 		this.sideButton = sideBtn;
 		fieldset.appendChild( sideBtn );
 
+		// Keep live status outside the hideable control container so fallback notices remain audible.
 		const live = document.createElement( 'span' );
 		live.className = 'msid-sr-only';
+		live.setAttribute( 'data-msid-live', '1' );
 		live.setAttribute( 'aria-live', 'polite' );
 		live.setAttribute( 'aria-atomic', 'true' );
 		this.liveEl = live;
-		fieldset.appendChild( live );
 
-		nav.appendChild( fieldset );
-		this.controlEl = nav;
+		control.appendChild( fieldset );
+		this.controlEl = control;
 
 		// Place the control before the first top-level block containing a footnote reference,
 		// or at the beginning of the scope container.
@@ -533,18 +661,27 @@ class SidenotesController {
 			}
 		}
 
-		if ( insertTarget && insertTarget !== this.list ) {
-			this.scope.insertBefore( nav, insertTarget );
-		} else {
-			this.scope.insertBefore( nav, this.scope.firstChild );
-		}
+		const targetNode =
+			insertTarget && insertTarget !== this.list
+				? insertTarget
+				: this.scope.firstChild;
+		this.scrollAnchorEl =
+			insertTarget && insertTarget !== this.list
+				? insertTarget
+				: this.list;
+
+		this.scope.insertBefore( live, targetNode );
+		this.scope.insertBefore( control, targetNode );
 	}
 
 	/**
 	 * Attaches resize, font-loading, mutation, and paired hover/focus listeners.
 	 */
 	bindEvents() {
-		this.onResize = () => this.scheduleEvaluate();
+		this.onResize = () => {
+			this.ignoreNextInternalResize = false;
+			this.scheduleEvaluate();
+		};
 		window.addEventListener( 'resize', this.onResize, { passive: true } );
 		window.addEventListener( 'orientationchange', this.onResize, {
 			passive: true,
@@ -553,14 +690,19 @@ class SidenotesController {
 		if ( typeof ResizeObserver === 'function' ) {
 			this.resizeObserver = new ResizeObserver( ( entries ) => {
 				if (
-					this.ignoreNextScopeResize &&
+					this.ignoreNextInternalResize &&
 					entries.length > 0 &&
-					entries.every( ( entry ) => entry.target === this.scope )
+					entries.every(
+						( entry ) =>
+							entry.target === this.scope ||
+							entry.target === this.list ||
+							entry.target === document.documentElement
+					)
 				) {
-					this.ignoreNextScopeResize = false;
+					this.ignoreNextInternalResize = false;
 					return;
 				}
-				this.ignoreNextScopeResize = false;
+				this.ignoreNextInternalResize = false;
 				this.scheduleEvaluate();
 			} );
 			this.resizeObserver.observe( this.scope );
@@ -599,11 +741,23 @@ class SidenotesController {
 			if ( ! target || ! this.scope.contains( target ) ) {
 				return;
 			}
+			if (
+				event.relatedTarget instanceof Element &&
+				target.contains( event.relatedTarget )
+			) {
+				return;
+			}
 			const anchor = target.getAttribute( 'data-msid-anchor' );
 			if ( anchor ) {
 				this.setHighlightedAnchor( anchor, false );
 			}
 		};
+
+		this.onMediaLoad = () => {
+			this.ignoreNextInternalResize = false;
+			this.scheduleEvaluate();
+		};
+		this.list.addEventListener( 'load', this.onMediaLoad, true );
 
 		this.scope.addEventListener(
 			'pointerenter',
@@ -627,7 +781,7 @@ class SidenotesController {
 	 */
 	setHighlightedAnchor( anchorName, active ) {
 		const matches = this.scope.querySelectorAll(
-			`[data-msid-anchor="${ CSS.escape( anchorName ) }"]`
+			`[data-msid-anchor="${ escapeSelectorValue( anchorName ) }"]`
 		);
 		matches.forEach( ( el ) => {
 			el.classList.toggle( 'msid-is-highlighted', active );
@@ -651,30 +805,82 @@ class SidenotesController {
 	}
 
 	/**
+	 * Executes a reader control action while preserving scroll offset, focus, and ARIA announcement.
+	 *
+	 * @param {string}      choice      Selected placement option or margin side.
+	 * @param {HTMLElement} focusTarget Activated control element.
+	 * @param {() => void}  action      State update callback.
+	 */
+	runReaderControlTransition( choice, focusTarget, action ) {
+		const beforeTop = focusTarget.getBoundingClientRect().top;
+		const anchorEl =
+			this.scrollAnchorEl && this.scrollAnchorEl.isConnected
+				? this.scrollAnchorEl
+				: this.list;
+		const anchorBeforeTop = anchorEl.getBoundingClientRect().top;
+
+		action();
+
+		this.evaluate( () => {
+			const controlVisible =
+				Boolean( this.controlEl ) &&
+				! this.controlEl.hidden &&
+				focusTarget.isConnected &&
+				! focusTarget.closest( '[hidden]' );
+
+			if ( controlVisible ) {
+				const afterTop = focusTarget.getBoundingClientRect().top;
+				const delta = afterTop - beforeTop;
+				if ( Math.abs( delta ) > 1 ) {
+					window.scrollBy( { top: delta, behavior: 'instant' } );
+				}
+				if ( focusTarget.ownerDocument.activeElement !== focusTarget ) {
+					focusTarget.focus( { preventScroll: true } );
+				}
+			} else {
+				const anchorAfterTop = anchorEl.getBoundingClientRect().top;
+				const delta = anchorAfterTop - anchorBeforeTop;
+				if ( Math.abs( delta ) > 1 ) {
+					window.scrollBy( { top: delta, behavior: 'instant' } );
+				}
+				const fallbackFocus =
+					anchorEl.querySelector(
+						'a[href], button, [tabindex="0"]'
+					) ||
+					this.list.querySelector( 'a[href]' ) ||
+					this.scope;
+				if (
+					fallbackFocus === this.scope &&
+					! this.scope.hasAttribute( 'tabindex' )
+				) {
+					this.scope.setAttribute( 'tabindex', '-1' );
+				}
+				if (
+					fallbackFocus &&
+					typeof fallbackFocus.focus === 'function' &&
+					fallbackFocus.ownerDocument.activeElement !== fallbackFocus
+				) {
+					fallbackFocus.focus( { preventScroll: true } );
+				}
+			}
+
+			this.announceCurrentState( choice );
+		} );
+	}
+
+	/**
 	 * Handles a reader placement radio change while preserving reading position and focus.
 	 *
 	 * @param {string}      choice      Selected radio value (`default`, `footnotes`, `sidenotes`).
 	 * @param {HTMLElement} focusTarget Element whose focus and position should stay anchored.
 	 */
 	handleReaderChoice( choice, focusTarget ) {
-		const beforeTop = focusTarget.getBoundingClientRect().top;
-
-		if ( choice === 'default' ) {
-			clearPreference( this.config.storageKey );
-		} else {
-			writePreference( this.config.storageKey, choice );
-		}
-
-		this.evaluate( () => {
-			const afterTop = focusTarget.getBoundingClientRect().top;
-			const delta = afterTop - beforeTop;
-			if ( Math.abs( delta ) > 1 ) {
-				window.scrollBy( { top: delta, behavior: 'instant' } );
+		this.runReaderControlTransition( choice, focusTarget, () => {
+			if ( choice === 'default' ) {
+				clearPreference( this.config.storageKey );
+			} else {
+				writePreference( this.config.storageKey, choice );
 			}
-			if ( focusTarget.ownerDocument.activeElement !== focusTarget ) {
-				focusTarget.focus( { preventScroll: true } );
-			}
-			this.announceCurrentState( choice );
 		} );
 	}
 
@@ -684,23 +890,12 @@ class SidenotesController {
 	 * @param {HTMLButtonElement} button Toggle button element.
 	 */
 	handleSideToggle( button ) {
-		const beforeTop = button.getBoundingClientRect().top;
 		const currentSide = this.currentState?.side || 'inline-end';
 		const nextSide =
 			currentSide === 'inline-end' ? 'inline-start' : 'inline-end';
 
-		writePreference( this.config.storageKey, nextSide );
-
-		this.evaluate( () => {
-			const afterTop = button.getBoundingClientRect().top;
-			const delta = afterTop - beforeTop;
-			if ( Math.abs( delta ) > 1 ) {
-				window.scrollBy( { top: delta, behavior: 'instant' } );
-			}
-			if ( button.ownerDocument.activeElement !== button ) {
-				button.focus( { preventScroll: true } );
-			}
-			this.announceCurrentState( nextSide );
+		this.runReaderControlTransition( nextSide, button, () => {
+			writePreference( this.config.storageKey, nextSide );
 		} );
 	}
 
@@ -715,27 +910,28 @@ class SidenotesController {
 		}
 
 		const { strings } = this.config;
+		let modeMessage = strings.announcedFootnotes;
+
+		if ( this.currentState.active ) {
+			const direction =
+				window.getComputedStyle( this.scope ).direction || 'ltr';
+			const isPhysicalRight =
+				( direction === 'ltr' &&
+					this.currentState.side === 'inline-end' ) ||
+				( direction === 'rtl' &&
+					this.currentState.side === 'inline-start' );
+
+			modeMessage = isPhysicalRight
+				? strings.announcedRight
+				: strings.announcedLeft;
+		}
+
 		if ( choice === 'default' ) {
-			this.liveEl.textContent = strings.announcedDefault;
+			this.liveEl.textContent = `${ strings.announcedDefault } ${ modeMessage }`;
 			return;
 		}
 
-		if ( ! this.currentState.active ) {
-			this.liveEl.textContent = strings.announcedFootnotes;
-			return;
-		}
-
-		const direction =
-			window.getComputedStyle( this.scope ).direction || 'ltr';
-		const isPhysicalRight =
-			( direction === 'ltr' &&
-				this.currentState.side === 'inline-end' ) ||
-			( direction === 'rtl' &&
-				this.currentState.side === 'inline-start' );
-
-		this.liveEl.textContent = isPhysicalRight
-			? strings.announcedRight
-			: strings.announcedLeft;
+		this.liveEl.textContent = modeMessage;
 	}
 
 	/**
@@ -754,9 +950,19 @@ class SidenotesController {
 		}
 
 		const viewportWidth = document.documentElement.clientWidth;
+		if ( this.list.getAttribute( 'data-msid-active' ) !== 'true' ) {
+			this.baselineScrollWidth = Math.max(
+				viewportWidth,
+				document.documentElement.scrollWidth
+			);
+		}
 		const columnRect = measureProseColumnBounds( this.scope, this.list );
 		const clipRect = computeClippingBounds( this.list );
-		const rawObstructions = collectObstructions( this.scope );
+		const rawObstructions = collectObstructions(
+			this.scope,
+			columnRect,
+			this.list
+		);
 		const externalObstructions = rawObstructions.filter(
 			( o ) => ! o.isInternalWide
 		);
@@ -826,6 +1032,11 @@ class SidenotesController {
 			`${ this.config.layout.noteGap }px`
 		);
 
+		const wasActive =
+			this.list.getAttribute( 'data-msid-active' ) === 'true';
+		if ( ! wasActive ) {
+			this.ignoreNextInternalResize = true;
+		}
 		this.scope.setAttribute( 'data-msid-active', 'true' );
 		this.scope.setAttribute( 'data-msid-side', resolved.side );
 		this.list.setAttribute( 'data-msid-active', 'true' );
@@ -837,11 +1048,25 @@ class SidenotesController {
 			if ( this.destroyed ) {
 				return;
 			}
+			this.ignoreNextInternalResize = false;
 			this.verifyPostLayout( columnRect, rawObstructions );
 			if ( typeof afterVerify === 'function' ) {
 				afterVerify();
 			}
 		} );
+	}
+
+	/**
+	 * Hides the reader control on layout failure without triggering a spurious ResizeObserver loop.
+	 *
+	 * @param {string} reason Fallback reason identifier.
+	 */
+	hideControlAndDeactivate( reason ) {
+		if ( this.controlEl && ! this.controlEl.hidden ) {
+			this.controlEl.hidden = true;
+			this.ignoreNextInternalResize = true;
+		}
+		this.deactivate( reason );
 	}
 
 	/**
@@ -866,10 +1091,7 @@ class SidenotesController {
 		if ( firstPosition !== 'absolute' ) {
 			this.supportsAnchors = false;
 			this.anchorFailureReason = 'css-not-applied';
-			if ( this.controlEl ) {
-				this.controlEl.hidden = true;
-			}
-			this.deactivate( 'css-not-applied' );
+			this.hideControlAndDeactivate( 'css-not-applied' );
 			return;
 		}
 
@@ -880,25 +1102,23 @@ class SidenotesController {
 		if ( hasVerticalOverlap( noteRects, 2 ) ) {
 			this.supportsAnchors = false;
 			this.anchorFailureReason = 'vertical-collision';
-			if ( this.controlEl ) {
-				this.controlEl.hidden = true;
-			}
-			this.deactivate( 'vertical-collision' );
+			this.hideControlAndDeactivate( 'vertical-collision' );
 			return;
 		}
 
-		// 3. Ensure no sidenote pushes beyond viewport or triggers horizontal scrolling.
+		// 3. Ensure no sidenote pushes beyond viewport or expands document scrollWidth past pre-sidenote baseline.
 		const outOfViewport = noteRects.some(
 			( r ) => r.left < -1 || r.right > clientWidth + 1
 		);
+		const maxAllowedScrollWidth = Math.max(
+			clientWidth + 1,
+			this.baselineScrollWidth + 1
+		);
 		if (
 			outOfViewport ||
-			document.documentElement.scrollWidth > clientWidth + 1
+			document.documentElement.scrollWidth > maxAllowedScrollWidth
 		) {
-			if ( this.controlEl ) {
-				this.controlEl.hidden = true;
-			}
-			this.deactivate( 'horizontal-overflow' );
+			this.hideControlAndDeactivate( 'horizontal-overflow' );
 			return;
 		}
 
@@ -908,10 +1128,7 @@ class SidenotesController {
 				r.left < columnRect.right - 2 && r.right > columnRect.left + 2
 		);
 		if ( intersectsProse ) {
-			if ( this.controlEl ) {
-				this.controlEl.hidden = true;
-			}
-			this.deactivate( 'prose-overlap' );
+			this.hideControlAndDeactivate( 'prose-overlap' );
 			return;
 		}
 
@@ -924,10 +1141,7 @@ class SidenotesController {
 			)
 		);
 		if ( intersectsObstruction ) {
-			if ( this.controlEl ) {
-				this.controlEl.hidden = true;
-			}
-			this.deactivate( 'element-overlap' );
+			this.hideControlAndDeactivate( 'element-overlap' );
 			return;
 		}
 
@@ -944,7 +1158,7 @@ class SidenotesController {
 
 		if ( extraBlockEnd !== this.appliedExtraBlockEnd ) {
 			this.appliedExtraBlockEnd = extraBlockEnd;
-			this.ignoreNextScopeResize = true;
+			this.ignoreNextInternalResize = true;
 			this.scope.style.setProperty(
 				'--msid-extra-block-end',
 				`${ extraBlockEnd }px`
@@ -958,11 +1172,15 @@ class SidenotesController {
 	 * @param {string} reason Diagnostic fallback reason attribute.
 	 */
 	deactivate( reason ) {
+		const wasActive =
+			this.list.getAttribute( 'data-msid-active' ) === 'true';
+		if ( wasActive || this.appliedExtraBlockEnd !== 0 ) {
+			this.ignoreNextInternalResize = true;
+		}
 		this.scope.setAttribute( 'data-msid-active', 'false' );
 		this.scope.removeAttribute( 'data-msid-side' );
 		if ( this.appliedExtraBlockEnd !== 0 ) {
 			this.appliedExtraBlockEnd = 0;
-			this.ignoreNextScopeResize = true;
 		}
 		this.scope.style.setProperty( '--msid-extra-block-end', '0px' );
 		this.list.setAttribute( 'data-msid-active', 'false' );
@@ -1037,6 +1255,7 @@ class SidenotesController {
 		}
 		window.removeEventListener( 'resize', this.onResize );
 		window.removeEventListener( 'orientationchange', this.onResize );
+		this.list.removeEventListener( 'load', this.onMediaLoad, true );
 		this.scope.removeEventListener(
 			'pointerenter',
 			this.onHighlightStart,

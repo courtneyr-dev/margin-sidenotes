@@ -25,7 +25,8 @@
 				"path": "/"
 			},
 			"options": {
-				"activate": true
+				"activate": true,
+				"targetFolderName": "margin-sidenotes"
 			}
 		},
 		{

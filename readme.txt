@@ -85,6 +85,16 @@ Yes. Placement attributes store logical `inline-end` and `inline-start` values, 
 6. Responsive 768px tablet layout falling back cleanly to end-of-article footnotes when centered theme prose lacks margin width.
 7. Mobile 390px layout rendering traditional footnotes with no reader toggle and zero horizontal overflow.
 
+== Source Code ==
+
+Unminified JavaScript and CSS source files (`src/editor/` and `src/frontend/`), build configuration (`package.json`, `webpack.config.js`), and automated tests are maintained publicly at:
+
+* https://github.com/courtneyr-dev/margin-sidenotes
+
+Build compiled distribution bundles locally with `@wordpress/scripts`:
+
+    npm install && npm run build
+
 == Changelog ==
 
 = 1.0.0 =

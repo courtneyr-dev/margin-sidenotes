@@ -233,9 +233,14 @@ class Assets {
 			$payload               = $this->block_extension->get_config( $post_id );
 			$payload['strings']    = $this->get_frontend_strings();
 
+			$encoded = wp_json_encode( $payload, JSON_HEX_TAG | JSON_HEX_AMP );
+			if ( ! is_string( $encoded ) ) {
+				$encoded = '{}';
+			}
+
 			wp_add_inline_script(
 				self::FRONTEND_HANDLE,
-				'window.msidConfig = ' . wp_json_encode( $payload ) . ';',
+				'window.msidConfig = ' . $encoded . ';',
 				'before'
 			);
 		}
