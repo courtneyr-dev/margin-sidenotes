@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Margin Sidenotes">
+  <title>Margin Sidenotes — plugin icon (prose column with margin sidenote blocks)</title>
+  <rect width="256" height="256" fill="#1f3a44"></rect>
+  <rect x="14" y="14" width="228" height="228" rx="10" fill="none" stroke="#faf6ec" stroke-width="5" opacity="0.26"></rect>
+  <rect x="148" y="48" width="4" height="160" fill="#faf6ec" opacity="0.34"></rect>
+  <rect x="44" y="54" width="88" height="14" fill="#faf6ec"></rect>
+  <rect x="44" y="80" width="64" height="14" fill="#faf6ec"></rect>
+  <rect x="116" y="72" width="16" height="16" rx="2" fill="#dc9642"></rect>
+  <rect x="44" y="106" width="88" height="14" fill="#faf6ec"></rect>
+  <rect x="44" y="144" width="64" height="14" fill="#faf6ec"></rect>
+  <rect x="116" y="136" width="16" height="16" rx="2" fill="#dc9642"></rect>
+  <rect x="44" y="170" width="88" height="14" fill="#faf6ec"></rect>
+  <rect x="44" y="196" width="66" height="14" fill="#faf6ec"></rect>
+  <path d="M 164 72 L 204 72 L 214 81 L 204 90 L 164 90 Z" fill="#dc9642"></path>
+  <rect x="164" y="98" width="46" height="10" fill="#faf6ec"></rect>
+  <rect x="164" y="114" width="34" height="10" fill="#faf6ec"></rect>
+  <path d="M 164 138 L 204 138 L 214 147 L 204 156 L 164 156 Z" fill="#dc9642"></path>
+  <rect x="164" y="164" width="46" height="10" fill="#faf6ec"></rect>
+  <rect x="164" y="180" width="38" height="10" fill="#faf6ec"></rect>
+</svg>

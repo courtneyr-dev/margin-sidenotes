@@ -13,7 +13,7 @@
     "lint:css": "wp-scripts lint-style \"src/**/*.css\"",
     "test:unit": "node --test \"tests/js/*.test.js\"",
     "test:e2e": "playwright test",
-    "plugin-zip": "wp-scripts plugin-zip"
+    "plugin-zip": "node bin/build-zip.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
