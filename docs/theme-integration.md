@@ -6,7 +6,7 @@ Margin Sidenotes works across block themes, classic themes, and hybrid themes wi
 
 Block themes (`is-layout-constrained`) render `.wp-block-post-content` at 100% viewport width while centering inner paragraphs at `contentSize` (for example, `645px` in Twenty Twenty-Five). Classic themes typically set `.entry-content` to a fixed column width beside a `<aside>` sidebar.
 
-On each layout pass, `src/frontend/layout.js` performs four checks before activating sidenotes (`data-msid-active="true"`):
+On each layout pass (initial load, resizes, dynamic obstruction mutations, and coalesced scroll updates when sticky elements are present), `src/frontend/layout.js` performs four checks before activating sidenotes (`data-msid-active="true"`):
 
 1. **Text column bounds:** Measures standard prose paragraphs containing footnote references (ignoring `.alignwide`, `.alignfull`, and `.wp-block-footnotes`), rather than measuring the outer `.wp-block-post-content` wrapper.
 2. **Overflow and containment clipping:** Intersects `[0, document.documentElement.clientWidth]` with every ancestor whose computed `overflow-x` is `hidden`, `clip`, `auto`, or `scroll`, or whose `contain` includes `paint`, `strict`, or `content`.

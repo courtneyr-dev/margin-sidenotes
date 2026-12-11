@@ -185,7 +185,6 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 				'position: fixed; right: 12px; bottom: 24px; width: 220px; height: 48px; background: #111; color: #fff;';
 			footer.appendChild( widget );
 		} );
-		await page.setViewportSize( { width: 1279, height: 900 } );
 		await waitForLayoutSettle( page );
 
 		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
@@ -196,6 +195,7 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 
 	test( 'supports full keyboard navigation between reference links and sidenote return links', async ( {
 		page,
+		browserName,
 	} ) => {
 		await page.setViewportSize( { width: 1440, height: 900 } );
 		await page.goto( '/sidenotes-demo/' );
@@ -212,7 +212,16 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 		await expect( page ).toHaveURL( /#fn-demo-1$/ );
 
 		const returnLink = page.locator( '#fn-demo-1 a[href="#fn-demo-1-link"]' );
-		await returnLink.focus();
+		const nextLinkKey =
+			browserName === 'webkit' && process.platform === 'darwin'
+				? 'Alt+Tab'
+				: 'Tab';
+		await page.keyboard.press( nextLinkKey );
+		await expect( returnLink ).toBeFocused();
+		await expect(
+			page.locator( '[data-msid-ref][data-fn="fn-demo-1"]' )
+		).toHaveClass( /msid-is-highlighted/ );
+
 		await returnLink.press( 'Enter' );
 		await expect( page ).toHaveURL( /#fn-demo-1-link$/ );
 	} );

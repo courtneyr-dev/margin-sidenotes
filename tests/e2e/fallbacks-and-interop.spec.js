@@ -107,7 +107,6 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 			scope.appendChild( wideOverlap );
 		} );
 
-		await page.setViewportSize( { width: 1439, height: 900 } );
 		await waitForLayoutSettle( page );
 
 		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
@@ -116,6 +115,131 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 			'element-overlap'
 		);
 		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'falls back cleanly when a positioned wrapper separates footnotes from references', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const baseline = await page.evaluate( () => {
+			const note = document.querySelector( '#fn-demo-1' );
+			const ref = document.querySelector(
+				'[data-msid-ref][data-fn="fn-demo-1"]'
+			);
+			return {
+				active: document
+					.querySelector( 'ol.wp-block-footnotes' )
+					?.getAttribute( 'data-msid-active' ),
+				drift:
+					note && ref
+						? Math.abs(
+								note.getBoundingClientRect().top -
+									ref.getBoundingClientRect().top
+						  )
+						: Infinity,
+			};
+		} );
+		expect( baseline.active ).toBe( 'true' );
+		expect( baseline.drift ).toBeLessThanOrEqual( 24 );
+
+		// Re-parent the list inside a positioned wrapper inserted into the DOM.
+		await page.evaluate( () => {
+			const listEl = document.querySelector( 'ol.wp-block-footnotes' );
+			if ( ! listEl || ! listEl.parentElement ) {
+				return;
+			}
+			const wrapper = document.createElement( 'section' );
+			wrapper.style.position = 'relative';
+			listEl.parentElement.insertBefore( wrapper, listEl );
+			wrapper.appendChild( listEl );
+		} );
+
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'incompatible-containing-block'
+		);
+	} );
+
+	test( 'falls back without resizing when scrolling brings a sticky box over a sidenote', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		await page.evaluate( () => {
+			const scope = document.querySelector( '.msid-scope' );
+			const notes = Array.from(
+				document.querySelectorAll( 'ol.wp-block-footnotes > li' )
+			);
+			const firstRect = notes[ 0 ]?.getBoundingClientRect();
+			if ( ! scope || ! firstRect ) {
+				return;
+			}
+			const marginLeft = Math.round(
+				firstRect.left - scope.getBoundingClientRect().left
+			);
+			const width = Math.max( 120, Math.round( firstRect.width ) );
+			const sticky = document.createElement( 'div' );
+			sticky.id = 'msid-test-sticky-box';
+			sticky.textContent = 'Sticky margin note card';
+			sticky.style.cssText = `position: sticky; top: 0; width: ${ width }px; max-width: none !important; height: 100px; margin-left: ${ marginLeft }px !important; margin-right: 0 !important; background: #eee; z-index: 2;`;
+			scope.insertBefore( sticky, scope.firstChild );
+		} );
+
+		await waitForLayoutSettle( page );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		const initialGeometry = await page.evaluate( () => {
+			const stickyRect = document
+				.querySelector( '#msid-test-sticky-box' )
+				?.getBoundingClientRect();
+			const firstNote = document
+				.querySelector( '#fn-demo-1' )
+				?.getBoundingClientRect();
+			const middleNote = document
+				.querySelectorAll( 'ol.wp-block-footnotes > li' )[ 5 ]
+				?.getBoundingClientRect();
+			return {
+				stickyLeft: stickyRect?.left ?? -1,
+				stickyBottom: stickyRect?.bottom ?? Infinity,
+				firstNoteLeft: firstNote?.left ?? Infinity,
+				firstNoteTop: firstNote?.top ?? 0,
+				scrollTargetY: middleNote
+					? Math.max(
+							0,
+							Math.round( middleNote.top + window.scrollY - 20 )
+					  )
+					: 0,
+			};
+		} );
+		expect( initialGeometry.stickyLeft ).toBeGreaterThanOrEqual(
+			initialGeometry.firstNoteLeft - 4
+		);
+		expect( initialGeometry.stickyBottom ).toBeLessThanOrEqual(
+			initialGeometry.firstNoteTop
+		);
+
+		await page.evaluate( ( y ) => {
+			window.scrollTo( 0, y );
+		}, initialGeometry.scrollTargetY );
+		await waitForLayoutSettle( page );
+
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'element-overlap'
+		);
 	} );
 
 	test( 'emits zero reader controls in print media and emits clean RSS feed without sidenote attributes', async ( {
