@@ -126,12 +126,16 @@ class Renderer {
 	/**
 	 * Annotates rendered `core/footnotes` `<ol>` and `<li>` elements.
 	 *
-	 * @param string               $block_content Rendered block HTML.
-	 * @param array<string, mixed> $block         Parsed block array.
-	 * @param WP_Block|null        $instance      Block instance.
-	 * @return string Annotated HTML, or original HTML if ineligible.
+	 * @param mixed         $block_content Rendered block HTML.
+	 * @param mixed         $block         Parsed block array.
+	 * @param WP_Block|null $instance      Block instance.
+	 * @return mixed Annotated HTML, or original value if ineligible.
 	 */
-	public function filter_footnotes_block( string $block_content, array $block, ?WP_Block $instance = null ): string {
+	public function filter_footnotes_block( mixed $block_content, mixed $block, ?WP_Block $instance = null ): mixed {
+		if ( ! is_string( $block_content ) || ! is_array( $block ) ) {
+			return $block_content;
+		}
+
 		if ( 'core/footnotes' !== ( $block['blockName'] ?? '' ) ) {
 			return $block_content;
 		}
@@ -192,11 +196,11 @@ class Renderer {
 	/**
 	 * Annotates inline footnote references (`sup.fn[data-fn]` or legacy `a.fn[data-fn]`).
 	 *
-	 * @param string $content Post content HTML.
-	 * @return string Annotated post content HTML.
+	 * @param mixed $content Post content HTML.
+	 * @return mixed Annotated post content HTML, or original value unchanged.
 	 */
-	public function filter_post_content( string $content ): string {
-		if ( '' === $content || ! str_contains( $content, 'data-fn=' ) ) {
+	public function filter_post_content( mixed $content ): mixed {
+		if ( ! is_string( $content ) || '' === $content || ! str_contains( $content, 'data-fn=' ) ) {
 			return $content;
 		}
 

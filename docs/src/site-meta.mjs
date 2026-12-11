@@ -10,7 +10,7 @@ export default {
 	github: 'https://github.com/courtneyr-dev/margin-sidenotes',
 	wporg: null,
 	version: '1.0.0',
-	requiresWP: '6.5',
+	requiresWP: '6.6',
 	requiresPHP: '8.2',
 	author: 'Courtney Robertson',
 	authorUrl: 'https://courtneyr.dev/',

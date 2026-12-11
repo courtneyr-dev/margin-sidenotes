@@ -45,11 +45,12 @@ jobs:
 
       - name: Resolve and check the version
         id: version
-        # Strip a leading "v" so the SVN tag matches readme.txt's Stable tag.
+        # Strip a leading "v" so the SVN tag matches readme.txt's Stable tag and the plugin header Version.
         env:
           RAW: ${{ github.event_name == 'release' && github.event.release.tag_name || github.event.inputs.version }}
         run: |
           read_stable_tag() { sed -nE 's/^[Ss]table [Tt]ag:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' "$1" | head -n 1; }
+          read_plugin_version() { sed -nE 's/^[[:space:]]*\*?[[:space:]]*[Vv]ersion:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' "$1" | head -n 1; }
           version="${RAW#v}"
           if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
             echo "::error::'$RAW' isn't a release version."; exit 1
@@ -57,6 +58,10 @@ jobs:
           stable=$(read_stable_tag readme.txt)
           if [ "$version" != "$stable" ]; then
             echo "::error::Release $version doesn't match readme.txt Stable tag $stable."; exit 1
+          fi
+          plugin_version=$(read_plugin_version margin-sidenotes.php)
+          if [ "$version" != "$plugin_version" ]; then
+            echo "::error::Release $version doesn't match margin-sidenotes.php Version $plugin_version."; exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

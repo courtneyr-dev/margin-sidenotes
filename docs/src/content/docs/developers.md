@@ -69,7 +69,7 @@ Inspect these runtime attributes on the frontend:
 - `.msid-scope[data-msid-active="true"|"false"]`: Active sidenote presentation state on the post scope wrapper.
 - `ol.wp-block-footnotes[data-msid-author-placement]`: Sanitized author placement (`footnotes`, `inline-end`, or `inline-start`).
 - `ol.wp-block-footnotes[data-msid-side]`: Active logical side (`inline-end` or `inline-start`) when sidenotes are active.
-- `ol.wp-block-footnotes[data-msid-fallback-reason]`: Fallback cause (`author-default-footnotes`, `viewport-below-tablet`, `insufficient-margin`, `unsupported-css`, `incompatible-containing-block`, `vertical-collision`, `anchor-not-resolved`, `horizontal-overflow`, `prose-overlap`, `element-overlap`, or `css-not-applied`).
+- `ol.wp-block-footnotes[data-msid-fallback-reason]`: Fallback cause (`author-default-footnotes`, `viewport-below-tablet`, `insufficient-margin`, `unsupported-css`, `incompatible-containing-block`, `hidden-reference`, `vertical-collision`, `anchor-not-resolved`, `horizontal-overflow`, `prose-overlap`, `element-overlap`, or `css-not-applied`).
 
 ## Browser support and compatibility gates
 

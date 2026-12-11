@@ -58,4 +58,4 @@ Developers inspecting or styling rendered states can rely on the following attri
 - `.msid-scope[data-msid-active="true"|"false"]`: Active sidenote state on the article scope container.
 - `ol.wp-block-footnotes[data-msid-author-placement]`: Sanitized author setting (`footnotes`, `inline-end`, `inline-start`).
 - `ol.wp-block-footnotes[data-msid-side]`: Active logical placement (`inline-end`, `inline-start`) when active.
-- `ol.wp-block-footnotes[data-msid-fallback-reason]`: Diagnostic reason when falling back (`author-default-footnotes`, `viewport-below-tablet`, `insufficient-margin`, `unsupported-css`, `incompatible-containing-block`, `vertical-collision`, `anchor-not-resolved`, `horizontal-overflow`, `prose-overlap`, `element-overlap`, `css-not-applied`).
+- `ol.wp-block-footnotes[data-msid-fallback-reason]`: Diagnostic reason when falling back (`author-default-footnotes`, `viewport-below-tablet`, `insufficient-margin`, `unsupported-css`, `incompatible-containing-block`, `hidden-reference`, `vertical-collision`, `anchor-not-resolved`, `horizontal-overflow`, `prose-overlap`, `element-overlap`, `css-not-applied`).

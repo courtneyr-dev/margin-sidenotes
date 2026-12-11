@@ -138,7 +138,7 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 						? Math.abs(
 								note.getBoundingClientRect().top -
 									ref.getBoundingClientRect().top
-						  )
+							)
 						: Infinity,
 			};
 		} );
@@ -219,7 +219,7 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 					? Math.max(
 							0,
 							Math.round( middleNote.top + window.scrollY - 20 )
-					  )
+						)
 					: 0,
 			};
 		} );
@@ -252,12 +252,18 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 
 		await page.emulateMedia( { media: 'print' } );
 		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
+		const printPosition = await page
+			.locator( '#fn-demo-1' )
+			.evaluate( ( el ) => window.getComputedStyle( el ).position );
+		expect( printPosition ).toBe( 'static' );
 
-		const feedResponse = await request.get( '/sidenotes-demo/feed/' );
+		const feedResponse = await request.get( '/feed/' );
 		expect( feedResponse.status() ).toBe( 200 );
 		const xml = await feedResponse.text();
 		expect( xml ).toContain( '<rss' );
+		expect( xml ).toContain( 'Sidenotes' );
 		expect( xml ).not.toContain( 'data-msid-anchor' );
+		expect( xml ).not.toContain( 'data-msid-footnotes' );
 		expect( xml ).not.toContain( '--msid-anchor' );
 	} );
 
@@ -292,7 +298,9 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 		// Password-protected post must not leak notes or controls before unlock.
 		await page.goto( '/protected-footnotes-demo/' );
 		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
-		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveCount( 0 );
+		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveCount(
+			0
+		);
 		await expect( page.locator( 'body' ) ).not.toContainText(
 			'Confidential note that must never leak'
 		);
@@ -311,7 +319,347 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 		const list = page.locator( 'ol.wp-block-footnotes' );
 		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
 		await expect( page.locator( '[data-msid-ref]' ) ).toHaveCount( 1 );
-		await expect( page.locator( '[data-msid-ref-duplicate]' ) ).toHaveCount( 1 );
+		await expect( page.locator( '[data-msid-ref-duplicate]' ) ).toHaveCount(
+			1
+		);
 		expect( pageErrors ).toEqual( [] );
+	} );
+
+	test( 'falls back with element-overlap when multi-column prose text occupies the sidenote area', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		await page.evaluate( () => {
+			const scope = document.querySelector( '.msid-scope' );
+			const firstRef = scope?.querySelector( '[data-msid-ref]' );
+			const firstParagraph = firstRef?.closest( 'p' );
+			const noteRect = document
+				.querySelector( '#fn-demo-1' )
+				?.getBoundingClientRect();
+			if ( ! scope || ! firstParagraph || ! noteRect ) {
+				return;
+			}
+			const pRect = firstParagraph.getBoundingClientRect();
+			const row = document.createElement( 'div' );
+			row.style.cssText = `display: flex; align-items: flex-start; gap: 24px; max-width: none; width: ${ Math.round(
+				noteRect.right - pRect.left + 40
+			) }px; margin-left: ${ Math.round(
+				pRect.left - scope.getBoundingClientRect().left
+			) }px;`;
+			const leftCol = document.createElement( 'div' );
+			leftCol.style.cssText = `flex: 0 0 ${ Math.round( pRect.width ) }px;`;
+			const rightCol = document.createElement( 'div' );
+			rightCol.style.cssText = `flex: 0 0 ${ Math.round(
+				noteRect.width + 60
+			) }px;`;
+			const overlapParagraph = document.createElement( 'p' );
+			// Long enough to span note 1's full height beside its reference.
+			overlapParagraph.textContent =
+				'Right column prose content overlapping where note 1 renders. '.repeat(
+					12
+				);
+			rightCol.appendChild( overlapParagraph );
+			firstParagraph.parentNode.insertBefore( row, firstParagraph );
+			leftCol.appendChild( firstParagraph );
+			row.appendChild( leftCol );
+			row.appendChild( rightCol );
+		} );
+
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'element-overlap'
+		);
+	} );
+
+	test( 'does not flicker back to active on unrelated DOM attribute changes under element-overlap', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		await page.evaluate( () => {
+			const scope = document.querySelector( '.msid-scope' );
+			const noteRect = document
+				.querySelector( '#fn-demo-1' )
+				?.getBoundingClientRect();
+			if ( ! scope || ! noteRect ) {
+				return;
+			}
+			const wideOverlap = document.createElement( 'div' );
+			wideOverlap.className = 'alignwide';
+			wideOverlap.style.cssText = `position: fixed; left: ${ Math.round(
+				noteRect.left
+			) }px; top: ${ Math.round( noteRect.top ) }px; width: ${ Math.max(
+				120,
+				Math.round( noteRect.width )
+			) }px; height: ${ Math.max(
+				48,
+				Math.round( noteRect.height )
+			) }px; background: rgba(200, 0, 0, 0.2); z-index: 9999;`;
+			scope.appendChild( wideOverlap );
+		} );
+
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'element-overlap'
+		);
+
+		const flipsToTrue = await page.evaluate( async () => {
+			const ol = document.querySelector( 'ol.wp-block-footnotes' );
+			let flips = 0;
+			const observer = new MutationObserver( () => {
+				if ( ol.getAttribute( 'data-msid-active' ) === 'true' ) {
+					flips++;
+				}
+			} );
+			observer.observe( ol, {
+				attributes: true,
+				attributeFilter: [ 'data-msid-active' ],
+			} );
+
+			const unrelated = document.createElement( 'div' );
+			unrelated.id = 'msid-unrelated-test';
+			document.body.appendChild( unrelated );
+
+			for ( let i = 1; i <= 6; i++ ) {
+				unrelated.style.opacity = String( i * 0.1 );
+				await new Promise( ( resolve ) =>
+					requestAnimationFrame( resolve )
+				);
+			}
+			await new Promise( ( resolve ) =>
+				requestAnimationFrame( () => requestAnimationFrame( resolve ) )
+			);
+			observer.disconnect();
+			return flips;
+		} );
+
+		expect( flipsToTrue ).toBe( 0 );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'element-overlap'
+		);
+	} );
+
+	test( 'falls back with hidden-reference for closed details and recovers on open without resize', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		await page.evaluate( () => {
+			const firstRef = document.querySelector(
+				'.msid-scope [data-msid-ref]'
+			);
+			const firstParagraph = firstRef?.closest( 'p' );
+			if ( ! firstParagraph ) {
+				return;
+			}
+			const details = document.createElement( 'details' );
+			details.id = 'msid-test-details';
+			const summary = document.createElement( 'summary' );
+			summary.textContent = 'Expand closed reference section';
+			details.appendChild( summary );
+			firstParagraph.parentNode.insertBefore( details, firstParagraph );
+			details.appendChild( firstParagraph );
+		} );
+
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'hidden-reference'
+		);
+
+		await page.locator( '#msid-test-details > summary' ).click();
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+	} );
+
+	test( 'keeps external CSS anchor positioning isolated from msid scope', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		const alignment = await page.evaluate( async () => {
+			const scope = document.querySelector( '.msid-scope' );
+			if ( ! scope ) {
+				return null;
+			}
+			const anchor = document.createElement( 'div' );
+			anchor.id = 'msid-ext-anchor';
+			anchor.textContent = 'External Anchor Target';
+			anchor.style.cssText =
+				'anchor-name: --ext-popover-anchor; height: 24px; margin-top: 24px;';
+			scope.appendChild( anchor );
+
+			const popover = document.createElement( 'div' );
+			popover.id = 'msid-ext-popover';
+			popover.textContent = 'External Anchored Popover';
+			popover.style.cssText =
+				'position: fixed; position-anchor: --ext-popover-anchor; top: anchor(top); left: 20px; margin: 0;';
+			document.body.appendChild( popover );
+
+			await new Promise( ( resolve ) =>
+				requestAnimationFrame( () => requestAnimationFrame( resolve ) )
+			);
+
+			return {
+				anchorTop: anchor.getBoundingClientRect().top,
+				popoverTop: popover.getBoundingClientRect().top,
+			};
+		} );
+
+		expect( alignment ).not.toBeNull();
+		expect(
+			Math.abs( alignment.popoverTop - alignment.anchorTop )
+		).toBeLessThanOrEqual( 2 );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+	} );
+
+	test( 'respects theme CSS --msid-note-gap overrides between stacked sidenotes', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		await page.evaluate( () => {
+			const style = document.createElement( 'style' );
+			style.id = 'msid-gap-override';
+			style.textContent = ':root { --msid-note-gap: 48px; }';
+			document.head.appendChild( style );
+		} );
+		await waitForLayoutSettle( page );
+
+		const gapPx = await page.evaluate( () => {
+			const note3 = document.querySelector( '#fn-demo-3' );
+			const note4 = document.querySelector( '#fn-demo-4' );
+			if ( ! note3 || ! note4 ) {
+				return 0;
+			}
+			return (
+				note4.getBoundingClientRect().top -
+				note3.getBoundingClientRect().bottom
+			);
+		} );
+
+		expect( gapPx ).toBeGreaterThanOrEqual( 44 );
+	} );
+
+	test( 'recalculates article trailing clearance when a sidenote item grows dynamically', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		const initialExtraEnd = await page.evaluate( () => {
+			const scope = document.querySelector( '.msid-scope' );
+			return (
+				parseFloat(
+					window
+						.getComputedStyle( scope )
+						.getPropertyValue( '--msid-extra-block-end' )
+				) || 0
+			);
+		} );
+
+		await page.evaluate( () => {
+			const lastNote = document.querySelector( '#fn-demo-8' );
+			if ( ! lastNote ) {
+				return;
+			}
+			const spacer = document.createElement( 'div' );
+			spacer.style.cssText = 'height: 400px; width: 100%;';
+			lastNote.appendChild( spacer );
+		} );
+
+		await expect
+			.poll( async () =>
+				page.evaluate( () => {
+					const scope = document.querySelector( '.msid-scope' );
+					const note8 = document.querySelector( '#fn-demo-8' );
+					if ( ! scope || ! note8 ) {
+						return null;
+					}
+					return {
+						extraEnd:
+							parseFloat(
+								window
+									.getComputedStyle( scope )
+									.getPropertyValue(
+										'--msid-extra-block-end'
+									)
+							) || 0,
+						clearanceDelta:
+							scope.getBoundingClientRect().bottom -
+							note8.getBoundingClientRect().bottom,
+					};
+				} )
+			)
+			.toMatchObject( {
+				extraEnd: expect.any( Number ),
+			} );
+
+		await expect
+			.poll( async () =>
+				page.evaluate(
+					() =>
+						parseFloat(
+							window
+								.getComputedStyle(
+									document.querySelector( '.msid-scope' )
+								)
+								.getPropertyValue( '--msid-extra-block-end' )
+						) || 0
+				)
+			)
+			.toBeGreaterThan( initialExtraEnd );
+
+		const finalMetrics = await page.evaluate( () => {
+			const scope = document.querySelector( '.msid-scope' );
+			const note8 = document.querySelector( '#fn-demo-8' );
+			return {
+				extraEnd:
+					parseFloat(
+						window
+							.getComputedStyle( scope )
+							.getPropertyValue( '--msid-extra-block-end' )
+					) || 0,
+				clearanceDelta:
+					scope.getBoundingClientRect().bottom -
+					note8.getBoundingClientRect().bottom,
+			};
+		} );
+
+		expect( finalMetrics.extraEnd ).toBeGreaterThan( initialExtraEnd );
+		expect( finalMetrics.clearanceDelta ).toBeGreaterThanOrEqual( -1 );
 	} );
 } );
