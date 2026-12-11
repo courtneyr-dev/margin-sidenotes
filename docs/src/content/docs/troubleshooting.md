@@ -15,10 +15,13 @@ Open browser DevTools, inspect `<ol class="wp-block-footnotes">`, and read its `
 | `viewport-below-tablet` | Window is narrower than `768px` (default `breakpoints.tablet`) | View on a wider viewport or adjust `breakpoints.tablet` via [`msid_config`](/margin-sidenotes/developers/#msid_config) |
 | `insufficient-margin` | Less than `228px` of unobstructed room fits next to prose | Check prose column max-width, sibling sidebars, sticky corner widgets, or `overflow: hidden` ancestors |
 | `unsupported-css` | Browser lacks chained CSS Anchor Positioning (`@supports` / `CSS.supports`) | Expected on older browsers; traditional footnotes keep articles readable |
+| `incompatible-containing-block` | A positioned or transformed wrapper separates `<ol class="wp-block-footnotes">` from its citations | Automatic safety fallback when theme templates isolate footnotes inside a separate containing block |
+| `hidden-reference` | A paired citation sits inside a closed `<details>` disclosure or hidden container | Opens automatically when readers expand the hidden section, restoring sidenotes without resizing |
 | `vertical-collision` | Post-layout check caught stacked notes colliding (such as Safari prior to `26.5`, WebKit bug `#315704`) | Automatic safety fallback to keep notes legible |
+| `anchor-not-resolved` | First note drifted vertically away from its citation anchor after layout | Automatic safety fallback when CSS anchor scoping cannot pair citation and note |
 | `horizontal-overflow` | Sidenotes would widen `scrollWidth` past viewport bounds | Automatic safety fallback; reduce `maxNoteWidth` or theme margins if tight |
 | `prose-overlap` | Positioned note overlapped measured paragraph text | Automatic fallback; increase theme outer margins or lower `minNoteWidth` cautiously |
-| `element-overlap` | Positioned note overlapped an `.alignwide` block, figure, table, sidebar, or fixed widget | Move the wide block away from anchored paragraphs or switch to the opposite margin |
+| `element-overlap` | Positioned note overlapped an `.alignwide` block, figure, table, sidebar, or sticky/fixed widget (on load, scroll, or DOM updates) | Move the wide block away from anchored paragraphs or switch to the opposite margin |
 | `css-not-applied` | Stylesheet was blocked, cached, or overridden so notes stayed non-positioned | Purge theme/CDN CSS caches and check CSP style rules |
 
 ## Editor preview looks full-width

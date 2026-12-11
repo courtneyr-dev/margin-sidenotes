@@ -6,11 +6,11 @@ Margin Sidenotes works across block themes, classic themes, and hybrid themes wi
 
 Block themes (`is-layout-constrained`) render `.wp-block-post-content` at 100% viewport width while centering inner paragraphs at `contentSize` (for example, `645px` in Twenty Twenty-Five). Classic themes typically set `.entry-content` to a fixed column width beside a `<aside>` sidebar.
 
-On each layout pass, `src/frontend/layout.js` performs four checks before activating sidenotes (`data-msid-active="true"`):
+On each layout pass (initial load, resizes, dynamic obstruction mutations, and coalesced scroll updates when sticky elements are present), `src/frontend/layout.js` performs four checks before activating sidenotes (`data-msid-active="true"`):
 
 1. **Text column bounds:** Measures standard prose paragraphs containing footnote references (ignoring `.alignwide`, `.alignfull`, and `.wp-block-footnotes`), rather than measuring the outer `.wp-block-post-content` wrapper.
 2. **Overflow and containment clipping:** Intersects `[0, document.documentElement.clientWidth]` with every ancestor whose computed `overflow-x` is `hidden`, `clip`, `auto`, or `scroll`, or whose `contain` includes `paint`, `strict`, or `content`.
-3. **Sibling, sidebar, fixed, and sticky obstructions:** Scans visible sibling elements (such as classic sidebars), `position: fixed` side-margin corner widgets (even when nested in a header or footer), `position: sticky` widgets, and internal wide blocks (`.alignwide`, `.alignfull`, `figure`, `table`, `pre`). Any obstruction occupying a side margin shrinks the available space on that side.
+3. **Sibling, sidebar, fixed, and sticky obstructions:** Scans visible sibling elements (such as classic sidebars), `position: fixed` side-margin corner widgets (even when nested in a header or footer), and external `position: sticky` widgets. External obstructions occupying a side margin shrink the available margin width, while internal wide blocks (`.alignwide`, `.alignfull`, `figure`, `table`, `pre`), sticky blocks, and rendered text or media inside `.msid-scope` trigger `element-overlap` fallback when they intersect a placed sidenote.
 4. **Minimum margin threshold:** Activates only when unobstructed margin width is at least `minNoteWidth + marginGap + outerPadding` (`184px + 28px + 16px = 228px` by default).
 
 ## `theme.json` and visual inheritance
@@ -34,4 +34,4 @@ Themes can tune sidenote geometry and typography by overriding these properties 
 
 ## When themes safely fall back to footnotes
 
-If a theme sets `overflow: hidden` on the article container, places a persistent sidebar in the selected margin, uses a narrow centered wrapper where `< 228px` remains beside prose, or places an `.alignwide` element that intersects a sidenote bounding box, the plugin switches automatically to end-of-article footnotes.
+If a theme sets `overflow: hidden` on the article container, places a persistent sidebar in the selected margin, uses a narrow centered wrapper where `< 228px` remains beside prose, or renders wide blocks, columns, or media intersecting a sidenote bounding box, the plugin switches automatically to end-of-article footnotes.

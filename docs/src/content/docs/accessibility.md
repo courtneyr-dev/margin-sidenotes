@@ -18,7 +18,7 @@ The plugin never clones `<ol>` or `<li>` footnote items into separate `<aside>` 
 Because CSS Anchor Positioning shifts visual placement without reordering the DOM, assistive technology experiences footnotes predictably:
 
 - **Linear reading:** Screen readers speak each paragraph straight through without interrupting mid-sentence, announce the footnote superscript number inline, and read every note once at the bottom in `<ol class="wp-block-footnotes">` (zero duplicate Rotor or Elements List items).
-- **Direct reference jumps:** Activating a superscript citation (`Enter` or click) moves focus straight to `#fn-...`, reads that note, and activating the `↩︎` return link brings focus back to `#fn-...-link` in the paragraph.
+- **Direct reference jumps:** Activating a superscript citation (`Enter` or click) scrolls to `#fn-...` and sets the browser's sequential focus starting point so the next `Tab` moves to the `↩︎` return link (screen readers read the target note, and activating `↩︎` navigates back to `#fn-...-link`).
 - **Sequential keyboard navigation:** Pressing `Tab` follows DOM reading order through paragraph links down to the footnote return links.
 
 ## Keyboard focus, forced colors, and reduced motion

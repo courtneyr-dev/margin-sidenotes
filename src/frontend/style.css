@@ -30,7 +30,7 @@
 
 		.msid-scope[data-msid-active="true"] {
 			position: relative;
-			anchor-scope: all;
+			anchor-scope: --msid-sidenote;
 			/* stylelint-disable-next-line @stylistic/max-line-length */
 			padding-block-end: calc(var(--msid-base-padding-block-end, 0px) + var(--msid-extra-block-end, 0px));
 		}
@@ -58,7 +58,7 @@
 			anchor-name: --msid-sidenote;
 			position-anchor: var(--msid-anchor);
 			/* stylelint-disable-next-line @stylistic/max-line-length */
-			top: max(anchor(top), anchor(--msid-sidenote bottom, calc(-1 * var(--msid-note-gap, 1rem))) + var(--msid-note-gap, 1rem));
+			top: max(anchor(top), anchor(--msid-sidenote bottom, calc(-1 * var(--msid-note-gap, var(--msid-config-note-gap, 1rem)))) + var(--msid-note-gap, var(--msid-config-note-gap, 1rem)));
 			width: var(--msid-note-computed-width, 16rem);
 			margin: 0;
 			padding-block: var(--msid-note-padding-block, 0.25rem);

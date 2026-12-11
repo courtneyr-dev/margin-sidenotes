@@ -26,7 +26,7 @@ For bug reports and feature requests:
 2. Search existing [GitHub issues](https://github.com/courtneyr-dev/margin-sidenotes/issues)
 3. Check the Footnotes block's **Note placement** panel in the block editor (`Footnotes`, `Sidenotes - right margin`, or `Sidenotes - left margin`)
 4. Test with a default WordPress block theme (such as Twenty Twenty-Five) and no other plugins active
-5. Verify you're running WordPress 6.5+ and PHP 8.2+
+5. Verify you're running WordPress 6.6+ and PHP 8.2+
 
 ## What to Include
 
