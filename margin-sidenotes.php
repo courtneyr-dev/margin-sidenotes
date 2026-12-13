@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/courtneyr-dev/margin-sidenotes
  * Description:       Extends the native WordPress Footnotes block with responsive CSS anchor-positioned sidenotes and author-controlled placement.
  * Version:           1.0.0
- * Requires at least: 6.5
+ * Requires at least: 6.6
  * Requires PHP:      8.2
  * Author:            Courtney Robertson
  * Author URI:        https://courtneyr.dev

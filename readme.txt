@@ -1,7 +1,7 @@
 === Margin Sidenotes ===
 Contributors: courtneyr-dev
 Tags: sidenotes, footnotes, marginalia, block-editor, typography
-Requires at least: 6.5
+Requires at least: 6.6
 Tested up to: 7.2
 Stable tag: 1.0.0
 Requires PHP: 8.2
@@ -56,7 +56,7 @@ No global settings page is needed. Edit any post that uses footnotes, select the
 
 = What happens if I deactivate Margin Sidenotes? =
 
-Your footnotes remain intact in WordPress post metadata and render as standard end-of-article WordPress footnotes immediately. No shortcodes or broken blocks remain in your content.
+Your footnotes remain intact in WordPress post metadata and render as standard end-of-article WordPress footnotes immediately. No shortcodes or broken blocks remain in your content. Note that re-saving a post while the plugin is deactivated drops the custom `sidenotesPlacement` block attribute, so reactivating restores default footnotes placement until you re-select a margin in the editor.
 
 = Does this replace or duplicate the Footnotes block? =
 

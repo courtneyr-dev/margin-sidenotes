@@ -50,11 +50,11 @@ npx wp-playground-cli server \
   --blueprint=./tests/e2e/fixtures/e2e-blueprint.json
 ```
 
-Use [blueprint.json](blueprint.json) when opening the plugin directly from GitHub via WordPress Playground (such as PR previews via [.github/workflows/playground-preview.yml](.github/workflows/playground-preview.yml)).
+Use [blueprint.json](blueprint.json) to open the plugin directly from GitHub via WordPress Playground (PR previews run automatically via [.github/workflows/playground-preview.yml](.github/workflows/playground-preview.yml)).
 
 ## Development and testing
 
-Requirements: PHP `8.2+`, Composer, Node.js `20.18+`, npm.
+Requirements: PHP `8.2+`, Composer, Node.js `22.22.2+`, npm.
 
 ```bash
 npm install

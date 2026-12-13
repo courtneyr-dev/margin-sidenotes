@@ -2,6 +2,7 @@ import {
 	computeExtraBlockEnd,
 	computeMarginAvailability,
 	computeNoteOffset,
+	hasAnchorAlignmentDrift,
 	hasVerticalOverlap,
 	rectsIntersect,
 } from './layout';
@@ -23,6 +24,7 @@ const DEFAULT_CONFIG = {
 
 const controllers = new WeakMap();
 const activeControllers = new Set();
+const knownObstructionElements = new Set();
 
 /**
  * Checks browser support for CSS Anchor Positioning features used by this plugin.
@@ -150,6 +152,37 @@ function findScopeRoot( list ) {
 	}
 
 	return candidate;
+}
+
+/**
+ * Collects primary paired footnote references corresponding to the list's notes.
+ *
+ * @param {HTMLElement}      scope Scope root element.
+ * @param {HTMLOListElement} list  Footnotes `<ol>` element.
+ * @return {Array<Element>} Paired primary reference elements.
+ */
+function findPairedRefs( scope, list ) {
+	const refs = [];
+	const notes = Array.from( list.children ).filter(
+		( el ) => el.tagName === 'LI' && el.hasAttribute( 'data-msid-anchor' )
+	);
+
+	notes.forEach( ( li ) => {
+		const anchorName = li.getAttribute( 'data-msid-anchor' );
+		if ( ! anchorName ) {
+			return;
+		}
+		const ref = scope.querySelector(
+			`[data-msid-ref][data-msid-anchor="${ escapeSelectorValue(
+				anchorName
+			) }"]`
+		);
+		if ( ref ) {
+			refs.push( ref );
+		}
+	} );
+
+	return refs;
 }
 
 /**
@@ -311,12 +344,19 @@ function computeClippingBounds( list ) {
  * @param {HTMLElement}      scope      Scope root element.
  * @param {Object|null}      columnRect Measured prose column bounds.
  * @param {HTMLOListElement} list       Footnotes list element.
- * @return {Array<Object>} Obstruction bounding rectangles.
+ * @return {{ obstructions: Array<Object>, hasSticky: boolean }} Obstruction rects and sticky indicator.
  */
 function collectObstructions( scope, columnRect, list ) {
+	for ( const trackedEl of knownObstructionElements ) {
+		if ( ! trackedEl.isConnected ) {
+			knownObstructionElements.delete( trackedEl );
+		}
+	}
+
 	const scopeRect = scope.getBoundingClientRect();
 	const obstructions = [];
 	const seenElements = new Set();
+	let hasSticky = false;
 
 	let child = scope;
 	let parent = scope.parentElement;
@@ -337,6 +377,7 @@ function collectObstructions( scope, columnRect, list ) {
 			seenElements.add( sibling );
 			// Check vertical overlap with the article scope.
 			if ( rect.bottom > scopeRect.top && rect.top < scopeRect.bottom ) {
+				knownObstructionElements.add( sibling );
 				obstructions.push( { left: rect.left, right: rect.right } );
 			}
 		} );
@@ -352,6 +393,7 @@ function collectObstructions( scope, columnRect, list ) {
 			seenElements.add( wideEl );
 			const rect = wideEl.getBoundingClientRect();
 			if ( rect.width > 0 && rect.height > 0 ) {
+				knownObstructionElements.add( wideEl );
 				obstructions.push( {
 					left: rect.left,
 					right: rect.right,
@@ -366,7 +408,9 @@ function collectObstructions( scope, columnRect, list ) {
 	if ( columnRect && document.body ) {
 		const viewportWidth = document.documentElement.clientWidth;
 		document.body
-			.querySelectorAll( 'aside, nav, div, section, button, a' )
+			.querySelectorAll(
+				'aside, nav, div, section, header, figure, button, a'
+			)
 			.forEach( ( el ) => {
 				if (
 					seenElements.has( el ) ||
@@ -400,6 +444,10 @@ function collectObstructions( scope, columnRect, list ) {
 					return;
 				}
 
+				if ( style.position === 'sticky' ) {
+					hasSticky = true;
+				}
+
 				const isInSideMargin =
 					rect.left >= columnRect.right - 2 ||
 					rect.right <= columnRect.left + 2;
@@ -410,6 +458,7 @@ function collectObstructions( scope, columnRect, list ) {
 					rect.width < viewportWidth * 0.45
 				) {
 					seenElements.add( el );
+					knownObstructionElements.add( el );
 					obstructions.push( { left: rect.left, right: rect.right } );
 					return;
 				}
@@ -421,6 +470,7 @@ function collectObstructions( scope, columnRect, list ) {
 				) {
 					seenElements.add( el );
 					if ( scope.contains( el ) ) {
+						knownObstructionElements.add( el );
 						obstructions.push( {
 							left: rect.left,
 							right: rect.right,
@@ -429,6 +479,7 @@ function collectObstructions( scope, columnRect, list ) {
 							isInternalWide: true,
 						} );
 					} else if ( isInSideMargin ) {
+						knownObstructionElements.add( el );
 						obstructions.push( {
 							left: rect.left,
 							right: rect.right,
@@ -438,7 +489,7 @@ function collectObstructions( scope, columnRect, list ) {
 			} );
 	}
 
-	return obstructions;
+	return { obstructions, hasSticky };
 }
 
 /**
@@ -470,6 +521,212 @@ function findContainingBlock( list, scope ) {
 }
 
 /**
+ * Checks whether an element resides inside a closed `<details>` panel (excluding its `<summary>`).
+ *
+ * @param {Element} el Candidate element.
+ * @return {boolean} True when hidden inside closed disclosure content.
+ */
+function isInsideClosedDetails( el ) {
+	let current = el;
+	while ( current && current !== document.documentElement ) {
+		const closedDetails = current.closest( 'details:not([open])' );
+		if ( ! closedDetails ) {
+			return false;
+		}
+		const summary = Array.from( closedDetails.children ).find(
+			( child ) => child.tagName === 'SUMMARY'
+		);
+		if (
+			summary &&
+			( current === summary || summary.contains( current ) )
+		) {
+			current = closedDetails.parentElement;
+			continue;
+		}
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Checks whether a DOM element is currently visible in layout.
+ *
+ * @param {Element|null} el Candidate element.
+ * @return {boolean} True when visible.
+ */
+function isElementVisible( el ) {
+	if ( ! el || ! el.isConnected || isInsideClosedDetails( el ) ) {
+		return false;
+	}
+	const style = window.getComputedStyle( el );
+	if ( style.display === 'none' || style.visibility === 'hidden' ) {
+		return false;
+	}
+	if ( style.display === 'contents' ) {
+		return true;
+	}
+	if ( typeof el.checkVisibility === 'function' ) {
+		if (
+			! el.checkVisibility( {
+				checkOpacity: false,
+				checkVisibilityCSS: true,
+			} )
+		) {
+			return false;
+		}
+	}
+	const rect = el.getBoundingClientRect();
+	return rect.width > 0 || rect.height > 0;
+}
+
+/**
+ * Resolves the effective CSS `--msid-note-gap` value in pixels for trailing article clearance.
+ *
+ * @param {HTMLElement} scope      Scope root element.
+ * @param {number}      fallbackPx Configured pixel fallback.
+ * @return {number} Effective note gap in pixels.
+ */
+function resolveEffectiveNoteGap( scope, fallbackPx ) {
+	const rawGap = window
+		.getComputedStyle( scope )
+		.getPropertyValue( '--msid-note-gap' )
+		.trim();
+	if ( ! rawGap ) {
+		return fallbackPx;
+	}
+	const pxMatch = /^(-?\d+(?:\.\d+)?)px$/i.exec( rawGap );
+	if ( pxMatch ) {
+		return Math.max( 0, parseFloat( pxMatch[ 1 ] ) );
+	}
+	const remMatch = /^(-?\d+(?:\.\d+)?)rem$/i.exec( rawGap );
+	if ( remMatch ) {
+		const rootFontSize =
+			parseFloat(
+				window.getComputedStyle( document.documentElement ).fontSize
+			) || 16;
+		return Math.max( 0, parseFloat( remMatch[ 1 ] ) * rootFontSize );
+	}
+	return fallbackPx;
+}
+
+/**
+ * Checks whether any active sidenote overlaps rendered text or media inside the scope outside the list.
+ *
+ * @param {HTMLElement}      scope     Scope root element.
+ * @param {HTMLOListElement} list      Footnotes `<ol>` element.
+ * @param {Array<Object>}    noteRects Placed sidenote bounding rects.
+ * @return {boolean} True when any placed sidenote overlaps rendered content.
+ */
+function hasRenderedContentOverlap( scope, list, noteRects ) {
+	if ( noteRects.length === 0 ) {
+		return false;
+	}
+
+	const mediaAndBlockElements = scope.querySelectorAll(
+		'img, svg, video, canvas, iframe, table, pre, hr, input, select, textarea, button'
+	);
+	for ( const el of mediaAndBlockElements ) {
+		if (
+			el === list ||
+			list.contains( el ) ||
+			el.closest( '#wpadminbar' ) ||
+			! isElementVisible( el )
+		) {
+			continue;
+		}
+		const rect = el.getBoundingClientRect();
+		if ( rect.width <= 0 || rect.height <= 0 ) {
+			continue;
+		}
+		if (
+			noteRects.some( ( noteRect ) =>
+				rectsIntersect( noteRect, rect, 2 )
+			)
+		) {
+			return true;
+		}
+	}
+
+	const envelope = noteRects.reduce(
+		( acc, rect ) => ( {
+			left: Math.min( acc.left, rect.left ),
+			right: Math.max( acc.right, rect.right ),
+			top: Math.min( acc.top, rect.top ),
+			bottom: Math.max( acc.bottom, rect.bottom ),
+		} ),
+		{
+			left: Infinity,
+			right: -Infinity,
+			top: Infinity,
+			bottom: -Infinity,
+		}
+	);
+
+	const walker = document.createTreeWalker(
+		scope,
+		window.NodeFilter.SHOW_TEXT
+	);
+	const range = document.createRange();
+	let textNode = walker.nextNode();
+	while ( textNode ) {
+		const parent = textNode.parentElement;
+		if (
+			! parent ||
+			! textNode.nodeValue ||
+			! textNode.nodeValue.trim() ||
+			parent === list ||
+			list.contains( parent ) ||
+			parent.closest( '#wpadminbar' ) ||
+			parent.tagName === 'SCRIPT' ||
+			parent.tagName === 'STYLE' ||
+			parent.tagName === 'NOSCRIPT' ||
+			parent.tagName === 'TEMPLATE' ||
+			! isElementVisible( parent )
+		) {
+			textNode = walker.nextNode();
+			continue;
+		}
+
+		const parentStyle = window.getComputedStyle( parent );
+		if ( parentStyle.display !== 'contents' ) {
+			const parentRect = parent.getBoundingClientRect();
+			const isVisuallyClipped =
+				parentStyle.overflow === 'hidden' &&
+				( parentRect.width <= 2 || parentRect.height <= 2 );
+			if (
+				isVisuallyClipped ||
+				parentRect.width <= 0 ||
+				parentRect.height <= 0 ||
+				! rectsIntersect( envelope, parentRect, 2 )
+			) {
+				textNode = walker.nextNode();
+				continue;
+			}
+		}
+
+		range.selectNodeContents( textNode );
+		const clientRects = range.getClientRects();
+		for ( let i = 0; i < clientRects.length; i++ ) {
+			const rect = clientRects[ i ];
+			if ( rect.width <= 0 || rect.height <= 0 ) {
+				continue;
+			}
+			if (
+				noteRects.some( ( noteRect ) =>
+					rectsIntersect( noteRect, rect, 2 )
+				)
+			) {
+				return true;
+			}
+		}
+
+		textNode = walker.nextNode();
+	}
+
+	return false;
+}
+
+/**
  * Builds and manages a single footnotes instance's responsive sidenote state.
  */
 class SidenotesController {
@@ -488,6 +745,8 @@ class SidenotesController {
 		this.anchorFailureReason = null;
 		this.postLayoutFrame = 0;
 		this.evalScheduled = false;
+		this.scrollScheduled = false;
+		this.hasStickyCandidates = false;
 		this.destroyed = false;
 		this.appliedExtraBlockEnd = 0;
 		this.ignoreNextInternalResize = false;
@@ -520,6 +779,22 @@ class SidenotesController {
 		window.addEventListener( 'orientationchange', this.onResize, {
 			passive: true,
 		} );
+		this.onScroll = () => {
+			if (
+				! this.hasStickyCandidates ||
+				this.destroyed ||
+				this.scrollScheduled ||
+				this.list.getAttribute( 'data-msid-active' ) !== 'true'
+			) {
+				return;
+			}
+			this.scrollScheduled = true;
+			window.requestAnimationFrame( () => {
+				this.scrollScheduled = false;
+				this.checkScrollObstructions();
+			} );
+		};
+		window.addEventListener( 'scroll', this.onScroll, { passive: true } );
 
 		if ( typeof ResizeObserver === 'function' ) {
 			this.resizeObserver = new ResizeObserver( ( entries ) => {
@@ -530,7 +805,8 @@ class SidenotesController {
 						( entry ) =>
 							entry.target === this.scope ||
 							entry.target === this.list ||
-							entry.target === document.documentElement
+							entry.target === document.documentElement ||
+							entry.target.parentElement === this.list
 					)
 				) {
 					this.ignoreNextInternalResize = false;
@@ -542,6 +818,14 @@ class SidenotesController {
 			this.resizeObserver.observe( this.scope );
 			this.resizeObserver.observe( document.documentElement );
 			this.resizeObserver.observe( this.list );
+			Array.from( this.list.children ).forEach( ( child ) => {
+				if (
+					child.tagName === 'LI' &&
+					child.hasAttribute( 'data-msid-anchor' )
+				) {
+					this.resizeObserver.observe( child );
+				}
+			} );
 		}
 
 		if ( document.fonts && document.fonts.ready ) {
@@ -593,6 +877,12 @@ class SidenotesController {
 		};
 		this.list.addEventListener( 'load', this.onMediaLoad, true );
 
+		this.onToggle = () => {
+			this.ignoreNextInternalResize = false;
+			this.scheduleEvaluate();
+		};
+		this.scope.addEventListener( 'toggle', this.onToggle, true );
+
 		this.scope.addEventListener(
 			'pointerenter',
 			this.onHighlightStart,
@@ -619,6 +909,19 @@ class SidenotesController {
 		);
 		matches.forEach( ( el ) => {
 			el.classList.toggle( 'msid-is-highlighted', active );
+		} );
+	}
+
+	/**
+	 * Ignores the resize our own layout write causes, then stops ignoring
+	 * two frames later so later content growth still re-evaluates.
+	 */
+	markInternalResize() {
+		this.ignoreNextInternalResize = true;
+		window.requestAnimationFrame( () => {
+			window.requestAnimationFrame( () => {
+				this.ignoreNextInternalResize = false;
+			} );
 		} );
 	}
 
@@ -651,6 +954,12 @@ class SidenotesController {
 			this.postLayoutFrame = 0;
 		}
 
+		if ( this.authorPlacement === 'footnotes' ) {
+			this.hasStickyCandidates = false;
+			this.deactivate( 'author-default-footnotes' );
+			return;
+		}
+
 		const viewportWidth = document.documentElement.clientWidth;
 		if ( this.list.getAttribute( 'data-msid-active' ) !== 'true' ) {
 			this.baselineScrollWidth = Math.max(
@@ -660,11 +969,9 @@ class SidenotesController {
 		}
 		const columnRect = measureProseColumnBounds( this.scope, this.list );
 		const clipRect = computeClippingBounds( this.list );
-		const rawObstructions = collectObstructions(
-			this.scope,
-			columnRect,
-			this.list
-		);
+		const { obstructions: rawObstructions, hasSticky } =
+			collectObstructions( this.scope, columnRect, this.list );
+		this.hasStickyCandidates = hasSticky;
 		const externalObstructions = rawObstructions.filter(
 			( o ) => ! o.isInternalWide
 		);
@@ -700,7 +1007,21 @@ class SidenotesController {
 			return;
 		}
 
+		const pairedRefs = findPairedRefs( this.scope, this.list );
+		if ( pairedRefs.some( ( ref ) => ! isElementVisible( ref ) ) ) {
+			this.deactivate( 'hidden-reference' );
+			return;
+		}
+
 		const containingEl = findContainingBlock( this.list, this.scope );
+		if ( containingEl !== this.scope ) {
+			if (
+				pairedRefs.some( ( ref ) => ! containingEl.contains( ref ) )
+			) {
+				this.deactivate( 'incompatible-containing-block' );
+				return;
+			}
+		}
 		const containingRect = containingEl.getBoundingClientRect();
 		const targetMetrics = availability.logical[ resolved.side ];
 		const offset = computeNoteOffset( {
@@ -720,14 +1041,14 @@ class SidenotesController {
 			`${ offset.offsetPx }px`
 		);
 		this.scope.style.setProperty(
-			'--msid-note-gap',
+			'--msid-config-note-gap',
 			`${ this.config.layout.noteGap }px`
 		);
 
 		const wasActive =
 			this.list.getAttribute( 'data-msid-active' ) === 'true';
 		if ( ! wasActive ) {
-			this.ignoreNextInternalResize = true;
+			this.markInternalResize();
 		}
 		this.scope.setAttribute( 'data-msid-active', 'true' );
 		this.scope.setAttribute( 'data-msid-side', resolved.side );
@@ -776,10 +1097,39 @@ class SidenotesController {
 
 		// 2. Detect vertical collisions (e.g., WebKit bug #315704 prior to Safari 26.5).
 		if ( hasVerticalOverlap( noteRects, 2 ) ) {
+			const allRefsVisible = findPairedRefs(
+				this.scope,
+				this.list
+			).every( isElementVisible );
+			if ( ! allRefsVisible ) {
+				this.deactivate( 'hidden-reference' );
+				return;
+			}
 			this.supportsAnchors = false;
 			this.anchorFailureReason = 'vertical-collision';
 			this.deactivate( 'vertical-collision' );
 			return;
+		}
+
+		// 3. Confirm CSS Anchor Positioning resolved the first note near its citation anchor.
+		const firstAnchor = notes[ 0 ].getAttribute( 'data-msid-anchor' );
+		if ( firstAnchor ) {
+			const firstRef = this.scope.querySelector(
+				`[data-msid-ref][data-msid-anchor="${ escapeSelectorValue(
+					firstAnchor
+				) }"]`
+			);
+			if (
+				firstRef &&
+				hasAnchorAlignmentDrift(
+					noteRects[ 0 ],
+					firstRef.getBoundingClientRect(),
+					24
+				)
+			) {
+				this.deactivate( 'anchor-not-resolved' );
+				return;
+			}
 		}
 
 		// 3. Ensure no sidenote pushes beyond viewport or expands document scrollWidth past pre-sidenote baseline.
@@ -821,6 +1171,11 @@ class SidenotesController {
 			return;
 		}
 
+		if ( hasRenderedContentOverlap( this.scope, this.list, noteRects ) ) {
+			this.deactivate( 'element-overlap' );
+			return;
+		}
+
 		// 5. Add bottom clearance if end-of-article sidenotes extend past article height.
 		const baseScopeBottom =
 			this.scope.getBoundingClientRect().bottom -
@@ -829,16 +1184,79 @@ class SidenotesController {
 		const extraBlockEnd = computeExtraBlockEnd(
 			maxNoteBottom,
 			baseScopeBottom,
-			this.config.layout.noteGap
+			resolveEffectiveNoteGap( this.scope, this.config.layout.noteGap )
 		);
 
 		if ( extraBlockEnd !== this.appliedExtraBlockEnd ) {
 			this.appliedExtraBlockEnd = extraBlockEnd;
-			this.ignoreNextInternalResize = true;
+			this.markInternalResize();
 			this.scope.style.setProperty(
 				'--msid-extra-block-end',
 				`${ extraBlockEnd }px`
 			);
+		}
+	}
+
+	/**
+	 * Re-checks sticky and fixed obstructions on scroll without resizing.
+	 */
+	checkScrollObstructions() {
+		if (
+			this.destroyed ||
+			this.list.getAttribute( 'data-msid-active' ) !== 'true'
+		) {
+			return;
+		}
+
+		const columnRect = measureProseColumnBounds( this.scope, this.list );
+		if ( ! columnRect ) {
+			return;
+		}
+
+		const clipRect = computeClippingBounds( this.list );
+		const { obstructions: rawObstructions, hasSticky } =
+			collectObstructions( this.scope, columnRect, this.list );
+		this.hasStickyCandidates = hasSticky;
+
+		const externalObstructions = rawObstructions.filter(
+			( o ) => ! o.isInternalWide
+		);
+		const direction =
+			window.getComputedStyle( this.scope ).direction || 'ltr';
+		const activeSide =
+			this.list.getAttribute( 'data-msid-side' ) || this.authorPlacement;
+		if ( activeSide === 'inline-end' || activeSide === 'inline-start' ) {
+			const availability = computeMarginAvailability( {
+				columnRect,
+				clipRect,
+				obstructions: externalObstructions,
+				direction,
+				layoutConfig: this.config.layout,
+			} );
+			if ( ! availability.logical[ activeSide ].fits ) {
+				this.deactivate( 'insufficient-margin' );
+				return;
+			}
+		}
+
+		const notes = Array.from( this.list.children ).filter(
+			( el ) =>
+				el.tagName === 'LI' && el.hasAttribute( 'data-msid-anchor' )
+		);
+		const noteRects = notes.map( ( n ) => n.getBoundingClientRect() );
+		const intersectsObstruction = noteRects.some( ( noteRect ) =>
+			rawObstructions.some(
+				( box ) =>
+					typeof box.top === 'number' &&
+					typeof box.bottom === 'number' &&
+					rectsIntersect( noteRect, box, 2 )
+			)
+		);
+		if (
+			intersectsObstruction ||
+			hasRenderedContentOverlap( this.scope, this.list, noteRects )
+		) {
+			this.deactivate( 'element-overlap' );
 		}
 	}
 
@@ -851,7 +1269,7 @@ class SidenotesController {
 		const wasActive =
 			this.list.getAttribute( 'data-msid-active' ) === 'true';
 		if ( wasActive || this.appliedExtraBlockEnd !== 0 ) {
-			this.ignoreNextInternalResize = true;
+			this.markInternalResize();
 		}
 		this.scope.setAttribute( 'data-msid-active', 'false' );
 		this.scope.removeAttribute( 'data-msid-side' );
@@ -879,7 +1297,9 @@ class SidenotesController {
 		}
 		window.removeEventListener( 'resize', this.onResize );
 		window.removeEventListener( 'orientationchange', this.onResize );
+		window.removeEventListener( 'scroll', this.onScroll );
 		this.list.removeEventListener( 'load', this.onMediaLoad, true );
+		this.scope.removeEventListener( 'toggle', this.onToggle, true );
 		this.scope.removeEventListener(
 			'pointerenter',
 			this.onHighlightStart,
@@ -925,6 +1345,120 @@ export function initSidenotes() {
 	} );
 }
 
+const OBSTRUCTION_SELECTOR =
+	'aside, [role="complementary"], .sidebar, .widget-area, .alignwide, .alignfull';
+
+/**
+ * Checks whether a node resides inside an observed footnotes list.
+ *
+ * @param {Node} node DOM node to inspect.
+ * @return {boolean} True when inside an annotated footnotes list.
+ */
+function isInsideFootnotesList( node ) {
+	return Boolean(
+		node instanceof Element &&
+		node.closest( 'ol.wp-block-footnotes[data-msid-footnotes]' )
+	);
+}
+
+/**
+ * Skips attributes touched by SidenotesController itself to avoid observer loops.
+ *
+ * @param {Node} node Mutation target node.
+ * @return {boolean} True when the element belongs to internal sidenote state or WP admin bar.
+ */
+function isMsidInternalMutationTarget( node ) {
+	return Boolean(
+		node instanceof Element &&
+		( node.classList.contains( 'msid-scope' ) ||
+			node.hasAttribute( 'data-msid-footnotes' ) ||
+			node.hasAttribute( 'data-msid-anchor' ) ||
+			node.hasAttribute( 'data-msid-ref' ) ||
+			isInsideFootnotesList( node ) ||
+			node.closest( '#wpadminbar' ) )
+	);
+}
+
+/**
+ * Detects a child-list change in article content of a connected controller.
+ *
+ * @param {Node} node Mutation target.
+ * @return {boolean} True when the node is scope content outside the footnotes list.
+ */
+function isInsideActiveScopeContent( node ) {
+	if ( ! ( node instanceof Element ) || isInsideFootnotesList( node ) ) {
+		return false;
+	}
+	return Array.from( activeControllers ).some(
+		( controller ) =>
+			! controller.destroyed &&
+			controller.list.isConnected &&
+			controller.scope.contains( node ) &&
+			! controller.list.contains( node )
+	);
+}
+
+/**
+ * Detects whether a DOM element represents a potential margin/prose obstruction.
+ *
+ * @param {Node} node Candidate element.
+ * @return {boolean} True when the element could obstruct a margin or prose area.
+ */
+function isPotentialObstructionElement( node ) {
+	if (
+		! ( node instanceof Element ) ||
+		isMsidInternalMutationTarget( node )
+	) {
+		return false;
+	}
+	if ( node.matches( OBSTRUCTION_SELECTOR ) ) {
+		return true;
+	}
+	const pos = window.getComputedStyle( node ).position;
+	return pos === 'fixed' || pos === 'sticky';
+}
+
+/**
+ * Detects whether an inserted subtree adds or wraps a potential obstruction.
+ *
+ * @param {Node} node Added DOM node.
+ * @return {boolean} True when the subtree contains a likely obstruction.
+ */
+function containsPotentialObstruction( node ) {
+	if ( isPotentialObstructionElement( node ) ) {
+		return true;
+	}
+	if ( ! ( node instanceof Element ) || isInsideFootnotesList( node ) ) {
+		return false;
+	}
+	if ( node.querySelector( OBSTRUCTION_SELECTOR ) ) {
+		return true;
+	}
+	const candidates = node.querySelectorAll(
+		'aside, nav, div, section, header, figure, button, a'
+	);
+	const limit = Math.min( candidates.length, 40 );
+	for ( let i = 0; i < limit; i++ ) {
+		const pos = window.getComputedStyle( candidates[ i ] ).position;
+		if ( pos === 'fixed' || pos === 'sticky' ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Schedules re-evaluation on all active, connected sidenote controllers.
+ */
+function scheduleConnectedEvaluations() {
+	activeControllers.forEach( ( controller ) => {
+		if ( ! controller.destroyed && controller.list.isConnected ) {
+			controller.ignoreNextInternalResize = false;
+			controller.scheduleEvaluate();
+		}
+	} );
+}
+
 if ( typeof document !== 'undefined' ) {
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', initSidenotes );
@@ -932,29 +1466,114 @@ if ( typeof document !== 'undefined' ) {
 		initSidenotes();
 	}
 
-	// Re-initialize after Interactivity API / client-side navigation DOM swaps.
+	// Re-initialize on client-side DOM swaps and re-evaluate when obstructions change.
 	if ( typeof MutationObserver === 'function' && document.body ) {
 		const navObserver = new MutationObserver( ( mutations ) => {
+			let shouldInit = false;
+			let shouldReevaluate = false;
+			const hasObstructionFallback = Array.from( activeControllers ).some(
+				( controller ) => {
+					const reason = controller.list.getAttribute(
+						'data-msid-fallback-reason'
+					);
+					return (
+						controller.list.isConnected &&
+						( reason === 'insufficient-margin' ||
+							reason === 'element-overlap' )
+					);
+				}
+			);
+
 			for ( const mutation of mutations ) {
-				for ( const node of mutation.addedNodes ) {
-					if (
-						node.nodeType === 1 &&
-						( node.matches?.(
-							'ol.wp-block-footnotes[data-msid-footnotes]'
-						) ||
+				if ( mutation.type === 'childList' ) {
+					for ( const node of mutation.addedNodes ) {
+						if ( node.nodeType !== 1 ) {
+							continue;
+						}
+						if (
+							node.matches?.(
+								'ol.wp-block-footnotes[data-msid-footnotes]'
+							) ||
 							node.querySelector?.(
 								'ol.wp-block-footnotes[data-msid-footnotes]'
-							) )
+							)
+						) {
+							if (
+								node.matches?.(
+									'ol.wp-block-footnotes[data-msid-footnotes]'
+								) &&
+								controllers.has( node )
+							) {
+								shouldReevaluate = true;
+							} else {
+								shouldInit = true;
+							}
+						} else if ( containsPotentialObstruction( node ) ) {
+							shouldReevaluate = true;
+						}
+					}
+
+					if (
+						! shouldReevaluate &&
+						isInsideActiveScopeContent( mutation.target )
 					) {
-						initSidenotes();
-						return;
+						shouldReevaluate = true;
+					}
+
+					if ( ! shouldReevaluate && hasObstructionFallback ) {
+						for ( const trackedEl of knownObstructionElements ) {
+							if ( ! trackedEl.isConnected ) {
+								knownObstructionElements.delete( trackedEl );
+								shouldReevaluate = true;
+							}
+						}
+						if ( ! shouldReevaluate ) {
+							for ( const removed of mutation.removedNodes ) {
+								if (
+									removed.nodeType === 1 &&
+									! isMsidInternalMutationTarget( removed ) &&
+									( removed.matches?.(
+										OBSTRUCTION_SELECTOR
+									) ||
+										removed.querySelector?.(
+											OBSTRUCTION_SELECTOR
+										) )
+								) {
+									shouldReevaluate = true;
+									break;
+								}
+							}
+						}
+					}
+				} else if (
+					mutation.type === 'attributes' &&
+					! isMsidInternalMutationTarget( mutation.target )
+				) {
+					if (
+						isPotentialObstructionElement( mutation.target ) ||
+						knownObstructionElements.has( mutation.target )
+					) {
+						shouldReevaluate = true;
 					}
 				}
+
+				if ( shouldInit && shouldReevaluate ) {
+					break;
+				}
+			}
+
+			if ( shouldInit ) {
+				initSidenotes();
+			}
+			if ( shouldReevaluate ) {
+				scheduleConnectedEvaluations();
 			}
 		} );
 		navObserver.observe( document.body, {
 			childList: true,
 			subtree: true,
+			attributes: true,
+			attributeFilter: [ 'style', 'class', 'hidden' ],
 		} );
 	}
 }

@@ -200,6 +200,32 @@ export function hasVerticalOverlap( rects, tolerance = 1 ) {
 }
 
 /**
+ * Checks whether an anchored sidenote diverged vertically from its citation anchor,
+ * indicating an unresolved CSS anchor (for example across containing blocks).
+ *
+ * @param {Object|null} noteRect  First sidenote bounding rect (`top`, `height`).
+ * @param {Object|null} refRect   Paired citation reference bounding rect (`top`, `height`).
+ * @param {number}      tolerance Allowed vertical delta in px (accounts for sub-line height).
+ * @return {boolean} True when the note failed to align near its citation anchor.
+ */
+export function hasAnchorAlignmentDrift( noteRect, refRect, tolerance = 24 ) {
+	if (
+		! noteRect ||
+		! refRect ||
+		typeof noteRect.top !== 'number' ||
+		typeof refRect.top !== 'number' ||
+		typeof noteRect.height !== 'number' ||
+		typeof refRect.height !== 'number' ||
+		noteRect.height <= 0 ||
+		refRect.height <= 0
+	) {
+		return false;
+	}
+
+	return Math.abs( noteRect.top - refRect.top ) > tolerance;
+}
+
+/**
  * Checks whether two 2D rectangles intersect past a small tolerance.
  *
  * @param {Object} a         First rectangle (`left`, `right`, `top`, `bottom`).

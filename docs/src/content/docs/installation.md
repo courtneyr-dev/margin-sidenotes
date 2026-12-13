@@ -1,13 +1,13 @@
 ---
 title: Installation
-description: "Install Margin Sidenotes in WordPress 6.5 or later from GitHub or a release ZIP, verify PHP 8.2 requirements, and confirm activation."
+description: "Install Margin Sidenotes in WordPress 6.6 or later from GitHub or a release ZIP, verify PHP 8.2 requirements, and confirm activation."
 ---
 
-Install and activate Margin Sidenotes on WordPress 6.5 or newer, and verify the Footnotes inspector controls appear in the block editor.
+Install and activate Margin Sidenotes on WordPress 6.6 or newer, and verify the Footnotes inspector controls appear in the block editor.
 
 ## Requirements
 
-- WordPress 6.5 or newer (tested up to WordPress 7.2)
+- WordPress 6.6 or newer (tested up to WordPress 7.2)
 - PHP 8.2 or newer
 - Any classic, block, or hybrid WordPress theme supporting `core/footnotes`
 

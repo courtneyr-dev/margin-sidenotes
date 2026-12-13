@@ -158,4 +158,15 @@ final class RendererTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'data-msid-footnotes', $out );
 	}
+
+	public function test_filter_callbacks_return_null_unchanged_without_type_error(): void {
+		$this->assertNull(
+			$this->renderer->filter_footnotes_block(
+				null,
+				[ 'blockName' => 'core/footnotes' ],
+				new WP_Block( [], [ 'postId' => 1 ] )
+			)
+		);
+		$this->assertNull( $this->renderer->filter_post_content( null ) );
+	}
 }

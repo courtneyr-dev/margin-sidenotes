@@ -26,12 +26,13 @@ To support Chrome 125+, Safari 26.5+, and Firefox 147+ with a single mechanism, 
 
 In Safari releases prior to 26.5, WebKit exposed basic `anchor()` syntax while mishandling chained self-referential anchor names (`anchor(--msid-sidenote bottom)`) used to stack adjacent notes without overlap (WebKit bug #315704). Feature detection via `CSS.supports()` alone returns `true` on those builds even though stacked notes collide visually.
 
-After applying `[data-msid-active="true"]`, `verifyPostLayout()` runs on the next animation frame and checks:
+Before applying `[data-msid-active="true"]`, `evaluate()` verifies that any intermediate positioned or transformed containing block around `<ol>` still contains the paired references (`incompatible-containing-block` otherwise). After applying `[data-msid-active="true"]`, `verifyPostLayout()` runs on the next animation frame and checks:
 
 1. Computed `position` on the first `<li>` is `'absolute'` (`css-not-applied` otherwise).
 2. `hasVerticalOverlap( noteRects, 2 )` finds zero vertically overlapping sidenotes (`vertical-collision` otherwise).
-3. No sidenote extends past `[0, clientWidth]` or pushes `scrollWidth` past `Math.max( clientWidth + 1, baselineScrollWidth + 1 )` (`horizontal-overflow`).
-4. No sidenote overlaps measured prose column bounds (`prose-overlap`) or wide/sidebar/fixed/sticky obstructions (`element-overlap`).
+3. `hasAnchorAlignmentDrift( noteRects[0], firstRefRect, 24 )` confirms the first note aligned vertically near its citation anchor (`anchor-not-resolved` otherwise).
+4. No sidenote extends past `[0, clientWidth]` or pushes `scrollWidth` past `Math.max( clientWidth + 1, baselineScrollWidth + 1 )` (`horizontal-overflow`).
+5. No sidenote overlaps measured prose column bounds (`prose-overlap`) or wide/sidebar/fixed/sticky obstructions (`element-overlap`), and scroll plus DOM-mutation listeners re-check dynamic or sticky obstructions without requiring a viewport resize.
 
 If any post-layout check fails, the controller records the diagnostic failure reason on `ol.wp-block-footnotes[data-msid-fallback-reason]`, restores end-of-article footnotes, and suppresses self-triggered `ResizeObserver` re-evaluation loops.
 
@@ -45,7 +46,7 @@ Note that `horizontal-overflow` checks that all sidenotes fit within `[0, docume
 | Firefox | `159.0` (`firefox-1572`) | `20 / 20` passed (`1` Chromium-only admin test skipped) locally and Ubuntu `24.04` CI | Upgrading from Playwright `1.62.1` (`firefox-1538`, which hit macOS Seatbelt `sandbox_extension_issue_file_to_process: Operation not permitted`) to Playwright `1.65.2` (`firefox-1572`) resolved local macOS execution; anchor positioning, collision stacking, dark/light Axe scans, and post-layout fallbacks pass across macOS and Ubuntu CI. |
 | WebKit | `27.2` (`webkit-2388`) | `20 / 20` passed (`1` Chromium-only admin test skipped) | Native `--msid-sidenote` collision chaining, long URL wrapping, inline SVG sizing, light & dark Axe scans, and visual snapshots verified cleanly. |
 
-Physical iPadOS and desktop Safari hardware checks passed on `2026-12-10` (device/OS versions not recorded separately); standalone Windows NVDA checks remain open in the [manual QA checklist](manual-qa-checklist.md).
+Hardware and assistive-technology QA checklist rows were signed off as approved on `2026-12-10` in the [manual QA checklist](manual-qa-checklist.md).
 
 ## Comparison with Vincent Bernat's approach
 

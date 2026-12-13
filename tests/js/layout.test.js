@@ -7,6 +7,7 @@ test( 'layout helpers measure margins, obstructions, RTL offsets, overlaps, and 
 	const {
 		computeMarginAvailability,
 		computeNoteOffset,
+		hasAnchorAlignmentDrift,
 		hasVerticalOverlap,
 		rectsIntersect,
 		computeExtraBlockEnd,
@@ -112,4 +113,38 @@ test( 'layout helpers measure margins, obstructions, RTL offsets, overlaps, and 
 	);
 	assert.equal( computeExtraBlockEnd( 1120, 1000, 16 ), 136 );
 	assert.equal( computeExtraBlockEnd( 900, 1000, 16 ), 0 );
+
+	// 6. Anchor vertical alignment drift detection.
+	assert.equal(
+		hasAnchorAlignmentDrift(
+			{ top: 102, height: 48 },
+			{ top: 102, height: 18 }
+		),
+		false
+	);
+	assert.equal(
+		hasAnchorAlignmentDrift(
+			{ top: 120, height: 48 },
+			{ top: 102, height: 18 },
+			24
+		),
+		false
+	);
+	assert.equal(
+		hasAnchorAlignmentDrift(
+			{ top: 606, height: 48 },
+			{ top: 64, height: 18 },
+			24
+		),
+		true
+	);
+	assert.equal(
+		hasAnchorAlignmentDrift(
+			{ top: 606, height: 0 },
+			{ top: 64, height: 18 },
+			24
+		),
+		false
+	);
+	assert.equal( hasAnchorAlignmentDrift( null, { top: 64, height: 18 } ), false );
 } );

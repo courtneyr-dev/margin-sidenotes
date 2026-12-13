@@ -9,7 +9,7 @@ Deactivating the plugin restores standard end-of-article footnotes immediately w
 
 ## Get started
 
-1. [Installation](/margin-sidenotes/installation/): install and activate the plugin in WordPress 6.5 or later.
+1. [Installation](/margin-sidenotes/installation/): install and activate the plugin in WordPress 6.6 or later.
 2. [Getting started](/margin-sidenotes/getting-started/): add footnotes to a post and choose margin placement in the Footnotes block sidebar.
 3. [Theme integration](/margin-sidenotes/theme-integration/): see how Margin Sidenotes measures prose width, sidebars, and CSS variables.
 

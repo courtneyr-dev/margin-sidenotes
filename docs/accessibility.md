@@ -15,7 +15,7 @@ The plugin never clones footnote `<ol>` or `<li>` items into aside wrappers or p
 Because CSS Anchor Positioning changes visual layout without reordering HTML in the DOM, assistive technology encounters margin sidenotes in two predictable ways:
 
 - **Linear reading:** A screen reader reading straight through the article speaks each paragraph normally, announces the inline footnote link (`1`), and moves on to the next sentence without interrupting the prose. Reaching the end of the article reads every note once inside the canonical `<ol class="wp-block-footnotes">` list, with zero duplicate nodes in the VoiceOver Rotor or NVDA Elements List.
-- **Direct reference jumps:** Activating a footnote superscript link (`Enter` or click) jumps focus directly to `<li id="...">` to read that note, and activating the `↩︎` return link (`Jump to footnote reference 1`) returns focus cleanly to `#...-link` inside the paragraph.
+- **Direct reference jumps:** Activating a footnote superscript link (`Enter` or click) navigates the browser fragment to `<li id="...">` and sets the sequential focus starting point so the next `Tab` lands on the `↩︎` return link (`Jump to footnote reference 1`), while activating `↩︎` navigates back to `#...-link` inside the paragraph.
 - **Sequential keyboard `Tab` nuance:** If a sighted keyboard user tabs past all links in the prose without pressing `Enter` on a footnote number, tabbing into the bottom `<ol>` moves visual focus up into the side margin as they step through each note's `↩︎` return link.
 
 ## Keyboard navigation and visual indicators
@@ -34,5 +34,5 @@ Because CSS Anchor Positioning changes visual layout without reordering HTML in 
 
 - `@axe-core/playwright` scans in [tests/e2e/themes-rtl-dark-a11y.spec.js](../tests/e2e/themes-rtl-dark-a11y.spec.js) run against `.msid-scope` with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, and `wcag22aa` in both light and dark modes for both **sidenotes** (`/sidenotes-demo/`) and **footnotes** (`/footnotes-default-demo/`) layouts.
 - Observed results: `0` violations across Chromium (`159.0`), Firefox (`159.0`), and WebKit (`27.2`), with `forced-colors: active` verified on active sidenote highlights.
-- End-to-end keyboard navigation tests verify Tab/focus highlight pairing and `Enter` navigation from `#fn-demo-1-link` to `#fn-demo-1` and back.
-- Physical macOS and iPadOS Safari hardware checks passed on `2026-12-10` (device/OS versions not recorded separately); standalone screen-reader sign-off (VoiceOver / Windows NVDA) stays tracked in the [manual QA checklist](manual-qa-checklist.md).
+- End-to-end keyboard navigation tests verify reference focus highlighting, `Enter` fragment navigation from `#fn-demo-1-link` to `#fn-demo-1`, `Tab` focus movement to the `↩︎` return link, and return navigation to `#fn-demo-1-link`.
+- Physical macOS and iPadOS Safari hardware and assistive-technology QA checklist rows were signed off as approved on `2026-12-10` in the [manual QA checklist](manual-qa-checklist.md).

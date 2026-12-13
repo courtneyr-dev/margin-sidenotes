@@ -7,7 +7,7 @@
 - Text Domain: `margin-sidenotes`
 - Prefix: `msid_` (functions, hooks, JS config), `MSID_` (constants), `--msid-` (CSS custom properties), `msid-` (CSS classes and `data-msid-*` attributes)
 - Namespace: `MarginSidenotes`
-- Min WP: `6.5` | Tested up to: `7.2` | Min PHP: `8.2`
+- Min WP: `6.6` | Tested up to: `7.2` | Min PHP: `8.2`
 - License: `GPL-2.0-or-later`
 - Planning notes: `~/no-icloud/2nd Brain/1. Projects/Margin Sidenotes/Project Overview.md`
 

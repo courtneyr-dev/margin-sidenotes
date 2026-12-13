@@ -9,11 +9,11 @@ Margin Sidenotes adapts to block themes, classic themes, and hybrid themes witho
 
 Block themes using `.is-layout-constrained` often set `.wp-block-post-content` to 100% viewport width while centering inner paragraphs at `contentSize` (for example `645px` in Twenty Twenty-Five). Classic themes commonly render `.entry-content` at a fixed column width next to a sidebar.
 
-On initial load and whenever content resizes, `src/frontend/layout.js` performs four checks before setting `data-msid-active="true"`:
+On initial load, resizes, dynamic DOM obstruction updates, and coalesced scroll checks when sticky elements are present, `src/frontend/layout.js` performs four checks before setting `data-msid-active="true"`:
 
 1. **Prose column bounds:** Measures inner paragraphs containing footnote citations (excluding `.alignwide`, `.alignfull`, and `.wp-block-footnotes`) instead of outer full-width wrappers.
 2. **Overflow and containment bounds:** Intersects `[0, document.documentElement.clientWidth]` with every ancestor whose computed `overflow-x` is `hidden`, `clip`, `auto`, or `scroll`, or whose `contain` includes `paint`, `strict`, or `content`.
-3. **Sibling, sidebar, fixed, and sticky obstructions:** Scans visible sibling elements (such as classic sidebars), `position: fixed` corner widgets across the document, `position: sticky` controls, and wide blocks (`.alignwide`, `.alignfull`, `figure`, `table`, `pre`) inside the chosen margin.
+3. **Sibling, sidebar, fixed, and sticky obstructions:** Scans visible sibling elements (such as classic sidebars), `position: fixed` corner widgets across the document, and external `position: sticky` controls to calculate unobstructed margin width, then checks internal wide blocks (`.alignwide`, `.alignfull`, `figure`, `table`, `pre`), internal sticky elements, and rendered text or media inside `.msid-scope` for `element-overlap` collisions against placed sidenotes.
 4. **Minimum margin threshold:** Activates only when at least `228px` of unobstructed margin space exists (`minNoteWidth` `184px` + `marginGap` `28px` + `outerPadding` `16px`).
 
 ## Theme styling inheritance
@@ -37,4 +37,4 @@ Override these custom properties on `.msid-scope` or `:root` in your theme CSS o
 
 ## Automatic bottom fallbacks
 
-Sidenotes revert automatically to end-of-article footnotes whenever `overflow: hidden` clips the margin, a sidebar or sticky widget leaves less than `228px` clear, or post-layout collision checks detect an intersection with prose or `.alignwide` elements.
+Sidenotes revert automatically to end-of-article footnotes whenever `overflow: hidden` clips the margin, a sidebar or sticky widget leaves less than `228px` clear, or post-layout collision checks detect an intersection with prose, multi-column text, media, or `.alignwide` elements.
