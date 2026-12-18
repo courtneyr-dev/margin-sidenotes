@@ -1,6 +1,6 @@
 ---
 title: Screenshots
-description: "Visual gallery of Margin Sidenotes in the block editor, desktop right and left margins, dark mode, RTL layouts, tablet fallback, and mobile."
+description: "Visual gallery of Trail Margin Notes in the block editor, desktop right and left margins, dark mode, RTL layouts, tablet fallback, and mobile."
 ---
 
 Screenshots captured from live WordPress runs of version `1.0.0`.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Core block extension and developer configuration for Margin Sidenotes.
+ * Core block extension and developer configuration for Trail Margin Notes.
  *
  * @package MarginSidenotes
  */
@@ -111,7 +111,7 @@ class Block_Extension {
 		];
 
 		/**
-		 * Filters Margin Sidenotes responsive breakpoints and margin geometry thresholds.
+		 * Filters Trail Margin Notes responsive breakpoints and margin geometry thresholds.
 		 *
 		 * @since 1.0.0
 		 *

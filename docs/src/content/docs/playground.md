@@ -1,17 +1,17 @@
 ---
 title: WordPress Playground demo
-description: "Run Margin Sidenotes live in your browser via WordPress Playground with sample stacked notes, RTL prose, long URLs, and theme fallbacks."
+description: "Run Trail Margin Notes live in your browser via WordPress Playground with sample stacked notes, RTL prose, long URLs, and theme fallbacks."
 ---
 
-Test Margin Sidenotes directly in your browser with zero WordPress setup required.
+Test Trail Margin Notes directly in your browser with zero WordPress setup required.
 
 ## Open from GitHub
 
 Launch the preconfigured demo site in WordPress Playground:
 
-[Launch Margin Sidenotes in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/courtneyr-dev/margin-sidenotes/main/blueprint.json)
+[Launch Trail Margin Notes in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/courtneyr-dev/margin-sidenotes/main/blueprint.json)
 
-The blueprint installs Margin Sidenotes from `main`, activates it, seeds the demo posts from `examples/seed-demo.php`, and lands on `/sidenotes-demo/`.
+The blueprint installs Trail Margin Notes from `main`, activates it, seeds the demo posts from `examples/seed-demo.php`, and lands on `/sidenotes-demo/`.
 
 ## Sample scenarios seeded in the demo
 
@@ -28,6 +28,6 @@ From a cloned plugin checkout:
 
 ```bash
 npx wp-playground-cli server \
-  --mount-before-install="$PWD:/wordpress/wp-content/plugins/margin-sidenotes" \
+  --mount-before-install="$PWD:/wordpress/wp-content/plugins/trail-margin-notes" \
   --blueprint=./tests/e2e/fixtures/e2e-blueprint.json
 ```

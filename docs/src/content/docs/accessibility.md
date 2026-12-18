@@ -1,9 +1,9 @@
 ---
 title: Accessibility
-description: "How Margin Sidenotes keeps canonical DOM order for screen readers, supports keyboard navigation, meets WCAG 2.2 AA, and respects forced-colors and reduced motion."
+description: "How Trail Margin Notes keeps canonical DOM order for screen readers, supports keyboard navigation, meets WCAG 2.2 AA, and respects forced-colors and reduced motion."
 ---
 
-Margin Sidenotes meets WCAG 2.2 Level AA across both traditional bottom footnotes and margin sidenotes.
+Trail Margin Notes meets WCAG 2.2 Level AA across both traditional bottom footnotes and margin sidenotes.
 
 ## Single canonical DOM and reading order
 

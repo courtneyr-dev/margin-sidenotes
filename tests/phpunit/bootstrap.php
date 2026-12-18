@@ -16,7 +16,7 @@ if ( ! defined( 'MSID_VERSION' ) ) {
 }
 
 if ( ! defined( 'MSID_PLUGIN_FILE' ) ) {
-	define( 'MSID_PLUGIN_FILE', dirname( __DIR__, 2 ) . '/margin-sidenotes.php' );
+	define( 'MSID_PLUGIN_FILE', dirname( __DIR__, 2 ) . '/trail-margin-notes.php' );
 }
 
 if ( ! defined( 'MSID_PLUGIN_DIR' ) ) {
@@ -24,7 +24,7 @@ if ( ! defined( 'MSID_PLUGIN_DIR' ) ) {
 }
 
 if ( ! defined( 'MSID_PLUGIN_URL' ) ) {
-	define( 'MSID_PLUGIN_URL', 'https://example.org/wp-content/plugins/margin-sidenotes/' );
+	define( 'MSID_PLUGIN_URL', 'https://example.org/wp-content/plugins/trail-margin-notes/' );
 }
 
 require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';

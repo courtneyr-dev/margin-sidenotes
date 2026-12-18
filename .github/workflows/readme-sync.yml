@@ -18,7 +18,7 @@ permissions:
 
 # Shared with deploy-wporg.yml and asset-update.yml so SVN writes never overlap.
 concurrency:
-  group: wordpress-org-margin-sidenotes
+  group: wordpress-org-trail-margin-notes
   cancel-in-progress: false
 
 jobs:

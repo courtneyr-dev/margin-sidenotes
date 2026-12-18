@@ -1,6 +1,6 @@
 ---
 name: Feature Request
-about: Suggest a feature for Margin Sidenotes
+about: Suggest a feature for Trail Margin Notes
 title: "[Feature] "
 labels: enhancement
 assignees: courtneyr-dev

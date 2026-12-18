@@ -1,6 +1,6 @@
 <?php
 /**
- * Main plugin coordinator for Margin Sidenotes.
+ * Main plugin coordinator for Trail Margin Notes.
  *
  * @package MarginSidenotes
  */

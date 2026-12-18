@@ -272,7 +272,7 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 	} ) => {
 		const pluginAssets = [];
 		page.on( 'request', ( req ) => {
-			if ( req.url().includes( 'margin-sidenotes/build/' ) ) {
+			if ( req.url().includes( 'trail-margin-notes/build/' ) ) {
 				pluginAssets.push( req.url() );
 			}
 		} );

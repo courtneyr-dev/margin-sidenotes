@@ -3,7 +3,7 @@ title: Troubleshooting
 description: "Diagnose why sidenotes render at the bottom of a post by checking data-msid-fallback-reason, theme overflow rules, wide blocks, and browser support."
 ---
 
-When Margin Sidenotes leaves footnotes at the bottom of an article instead of moving them into the margin, it records the exact reason in HTML so you can diagnose it in browser developer tools.
+When Trail Margin Notes leaves footnotes at the bottom of an article instead of moving them into the margin, it records the exact reason in HTML so you can diagnose it in browser developer tools.
 
 ## Check `data-msid-fallback-reason`
 

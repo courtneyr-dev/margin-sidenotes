@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Margin Sidenotes">
-  <title>Margin Sidenotes — plugin icon (prose column with margin sidenote blocks)</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Trail Margin Notes">
+  <title>Trail Margin Notes — plugin icon (prose column with margin sidenote blocks)</title>
   <rect width="256" height="256" fill="#1f3a44"></rect>
   <rect x="14" y="14" width="228" height="228" rx="10" fill="none" stroke="#faf6ec" stroke-width="5" opacity="0.26"></rect>
   <rect x="148" y="48" width="4" height="160" fill="#faf6ec" opacity="0.34"></rect>

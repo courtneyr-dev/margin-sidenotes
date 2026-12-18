@@ -8,7 +8,7 @@
 # is not part of the plugin package.
 set -euo pipefail
 
-slug='margin-sidenotes'
+slug='trail-margin-notes'
 
 read_stable_tag() {
   sed -nE 's/^[Ss][Tt][Aa][Bb][Ll][Ee] [Tt][Aa][Gg]:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' "$1"
