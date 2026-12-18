@@ -1,4 +1,4 @@
-# Margin Sidenotes
+# Trail Margin Notes
 
 Responsive margin sidenotes for WordPress Core's native Footnotes block (`core/footnotes`) using progressive CSS Anchor Positioning, theme-aware margin measurement, and author-controlled placement.
 
@@ -46,7 +46,7 @@ Load the included [WordPress Playground blueprint](blueprint.json) and [complex 
 
 ```bash
 npx wp-playground-cli server \
-  --mount-before-install="$PWD:/wordpress/wp-content/plugins/margin-sidenotes" \
+  --mount-before-install="$PWD:/wordpress/wp-content/plugins/trail-margin-notes" \
   --blueprint=./tests/e2e/fixtures/e2e-blueprint.json
 ```
 

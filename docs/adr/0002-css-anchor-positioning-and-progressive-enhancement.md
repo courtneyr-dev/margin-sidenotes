@@ -21,7 +21,7 @@ Rendering native WordPress footnotes as aligned margin sidenotes without cloning
 
 ## Comparison with architectural references
 
-| Aspect | Vincent Bernat (`2026-css-sidenotes`) | Eric Meyer (`nuclear-anchored-sidenotes`) | Gwern (`gwern.net/sidenote`) / Tufte CSS | Margin Sidenotes |
+| Aspect | Vincent Bernat (`2026-css-sidenotes`) | Eric Meyer (`nuclear-anchored-sidenotes`) | Gwern (`gwern.net/sidenote`) / Tufte CSS | Trail Margin Notes |
 | --- | --- | --- | --- | --- |
 | DOM placement | `<aside role="note">` inserted after each paragraph | Endnotes in single bottom container | Tufte inline spans; Gwern JS-positioned `sidenotes.js` | Native WordPress `<ol class="wp-block-footnotes">` at article end |
 | Anchor binding | Typed `attr(data-anchor type(<custom-ident>))` | Custom `--anchor-*` identifiers per note | Inline floats (Tufte) or JS `top` coordinates (Gwern) | Scoped `--msid-anchor` custom property (`--msid-r-*`) |

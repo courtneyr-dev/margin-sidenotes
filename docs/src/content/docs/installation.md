@@ -1,9 +1,9 @@
 ---
 title: Installation
-description: "Install Margin Sidenotes in WordPress 6.6 or later from GitHub or a release ZIP, verify PHP 8.2 requirements, and confirm activation."
+description: "Install Trail Margin Notes in WordPress 6.6 or later from GitHub or a release ZIP, verify PHP 8.2 requirements, and confirm activation."
 ---
 
-Install and activate Margin Sidenotes on WordPress 6.6 or newer, and verify the Footnotes inspector controls appear in the block editor.
+Install and activate Trail Margin Notes on WordPress 6.6 or newer, and verify the Footnotes inspector controls appear in the block editor.
 
 ## Requirements
 
@@ -15,11 +15,15 @@ No companion plugin is required.
 
 ## Directory availability
 
-Margin Sidenotes is built for the standard WordPress.org Plugin Directory rather than the Block Directory because it extends Core's existing `core/footnotes` block instead of registering a standalone block type. WordPress.org Plugin Directory approval is pending for version `1.0.0`. Until the directory listing goes live, install from a release ZIP or GitHub checkout.
+Trail Margin Notes is built for the standard WordPress.org Plugin Directory rather than the Block Directory because it extends Core's existing `core/footnotes` block instead of registering a standalone block type. WordPress.org Plugin Directory approval is pending for version `1.0.0`. Until the directory listing goes live, install from a release ZIP or GitHub checkout.
+
+## Switching from Margin Sidenotes
+
+If you use Margin Sidenotes, deactivate it before activating Trail Margin Notes. WordPress treats them as separate plugins. Your footnotes and placement choices stay in the post. To switch back, deactivate Trail Margin Notes first.
 
 ## Install from a ZIP file
 
-1. Download the plugin ZIP archive from the [Margin Sidenotes repository](https://github.com/courtneyr-dev/margin-sidenotes/releases) or build one locally with `npm run plugin-zip`.
+1. Download the plugin ZIP archive from the [Trail Margin Notes repository](https://github.com/courtneyr-dev/margin-sidenotes/releases) or build one locally with `npm run plugin-zip`.
 2. In your WordPress dashboard, go to **Plugins** > **Add New Plugin** > **Upload Plugin**.
 3. Choose the ZIP file and select **Install Now**.
 4. Select **Activate Plugin**.
@@ -28,14 +32,14 @@ Compiled editor and frontend scripts inside `build/` ship ready to run with no b
 
 ## Install from GitHub
 
-1. Clone the repository into `wp-content/plugins/margin-sidenotes`:
+1. Clone the repository into `wp-content/plugins/trail-margin-notes`:
 
    ```bash
    cd wp-content/plugins
-   git clone https://github.com/courtneyr-dev/margin-sidenotes.git
+   git clone https://github.com/courtneyr-dev/margin-sidenotes.git trail-margin-notes
    ```
 
-2. Open **Plugins** in your WordPress dashboard and activate **Margin Sidenotes**.
+2. Open **Plugins** in your WordPress dashboard and activate **Trail Margin Notes**.
 
 Because `build/` is committed to `main`, a fresh clone runs immediately without running `npm install` or `npm run build`.
 

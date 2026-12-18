@@ -1,9 +1,9 @@
 ---
-title: Margin Sidenotes
-description: "User and developer documentation for Margin Sidenotes: display responsive CSS Anchor Positioning sidenotes alongside WordPress native footnotes."
+title: Trail Margin Notes
+description: "User and developer documentation for Trail Margin Notes: display responsive CSS Anchor Positioning sidenotes alongside WordPress native footnotes."
 ---
 
-Margin Sidenotes turns WordPress Core's native Footnotes block (`core/footnotes`) into responsive margin sidenotes on wide screens while keeping your underlying WordPress footnote content untouched.
+Trail Margin Notes turns WordPress Core's native Footnotes block (`core/footnotes`) into responsive margin sidenotes on wide screens while keeping your underlying WordPress footnote content untouched.
 
 Deactivating the plugin restores standard end-of-article footnotes immediately with zero shortcodes or cleanup.
 
@@ -11,7 +11,7 @@ Deactivating the plugin restores standard end-of-article footnotes immediately w
 
 1. [Installation](/margin-sidenotes/installation/): install and activate the plugin in WordPress 6.6 or later.
 2. [Getting started](/margin-sidenotes/getting-started/): add footnotes to a post and choose margin placement in the Footnotes block sidebar.
-3. [Theme integration](/margin-sidenotes/theme-integration/): see how Margin Sidenotes measures prose width, sidebars, and CSS variables.
+3. [Theme integration](/margin-sidenotes/theme-integration/): see how Trail Margin Notes measures prose width, sidebars, and CSS variables.
 
 ## Compatibility highlights
 

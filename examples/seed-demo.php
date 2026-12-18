@@ -1,6 +1,6 @@
 <?php
 /**
- * Seeds representative demo posts and fixtures for Margin Sidenotes.
+ * Seeds representative demo posts and fixtures for Trail Margin Notes.
  *
  * Designed to run inside WordPress Playground blueprints or WP-CLI `eval-file`.
  *
@@ -18,7 +18,7 @@ if ( ! function_exists( 'msid_seed_demo_posts' ) ) {
 	 * @return array<string, int> Map of post slug to created/updated post ID.
 	 */
 	function msid_seed_demo_posts(): array {
-		$diagram_url = plugins_url( 'examples/sidenote-diagram.svg', dirname( __DIR__ ) . '/margin-sidenotes.php' );
+		$diagram_url = plugins_url( 'examples/sidenote-diagram.svg', dirname( __DIR__ ) . '/trail-margin-notes.php' );
 
 		$complex_footnotes = [
 			[

@@ -1,6 +1,6 @@
 # Theme integration guide
 
-Margin Sidenotes works across block themes, classic themes, and hybrid themes without requiring custom templates or markup overrides.
+Trail Margin Notes works across block themes, classic themes, and hybrid themes without requiring custom templates or markup overrides.
 
 ## How layout measurement adapts to themes
 

@@ -20,11 +20,11 @@ permissions: {}
 
 # Shared with asset-update.yml and readme-sync.yml so SVN writes never overlap.
 concurrency:
-  group: wordpress-org-margin-sidenotes
+  group: wordpress-org-trail-margin-notes
   cancel-in-progress: false
 
 env:
-  SLUG: margin-sidenotes
+  SLUG: trail-margin-notes
 
 jobs:
   deploy:
@@ -59,9 +59,9 @@ jobs:
           if [ "$version" != "$stable" ]; then
             echo "::error::Release $version doesn't match readme.txt Stable tag $stable."; exit 1
           fi
-          plugin_version=$(read_plugin_version margin-sidenotes.php)
+          plugin_version=$(read_plugin_version trail-margin-notes.php)
           if [ "$version" != "$plugin_version" ]; then
-            echo "::error::Release $version doesn't match margin-sidenotes.php Version $plugin_version."; exit 1
+            echo "::error::Release $version doesn't match trail-margin-notes.php Version $plugin_version."; exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
@@ -108,11 +108,11 @@ jobs:
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SLUG: margin-sidenotes
+          SLUG: trail-margin-notes
           VERSION: ${{ steps.version.outputs.version }}
       # No release-asset upload: a release-triggered run can't attach files to
       # an immutable release. The canonical zip is the one WordPress.org builds:
-      # https://downloads.wordpress.org/plugin/margin-sidenotes.{version}.zip
+      # https://downloads.wordpress.org/plugin/trail-margin-notes.{version}.zip
 
       - name: Prove the deploy landed
         # A green deploy step has shipped nothing before. Done means

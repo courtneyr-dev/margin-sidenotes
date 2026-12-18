@@ -1,9 +1,9 @@
 ---
 title: Theme integration
-description: "How Margin Sidenotes measures prose columns, avoids classic sidebars and clipping containers, inherits theme styles, and exposes CSS custom properties."
+description: "How Trail Margin Notes measures prose columns, avoids classic sidebars and clipping containers, inherits theme styles, and exposes CSS custom properties."
 ---
 
-Margin Sidenotes adapts to block themes, classic themes, and hybrid themes without custom templates or markup overrides.
+Trail Margin Notes adapts to block themes, classic themes, and hybrid themes without custom templates or markup overrides.
 
 ## How layout measurement works
 

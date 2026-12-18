@@ -1,6 +1,6 @@
 <?php
 /**
- * Context eligibility checks for Margin Sidenotes.
+ * Context eligibility checks for Trail Margin Notes.
  *
  * @package MarginSidenotes
  */
@@ -46,7 +46,7 @@ class Context {
 		}
 
 		/**
-		 * Filters whether Margin Sidenotes should enhance the current rendering context.
+		 * Filters whether Trail Margin Notes should enhance the current rendering context.
 		 *
 		 * @since 1.0.0
 		 *
