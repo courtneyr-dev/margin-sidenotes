@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Margin Sidenotes
+ * Plugin Name:       Trail Margin Notes
  * Plugin URI:        https://github.com/courtneyr-dev/margin-sidenotes
  * Description:       Extends the native WordPress Footnotes block with responsive CSS anchor-positioned sidenotes and author-controlled placement.
  * Version:           1.0.0
@@ -10,13 +10,18 @@
  * Author URI:        https://courtneyr.dev
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       margin-sidenotes
+ * Text Domain:       trail-margin-notes
  *
  * @package MarginSidenotes
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+
+// The original plugin owns the same hooks and classes during a transition.
+if ( defined( 'MSID_PLUGIN_FILE' ) ) {
+	return;
 }
 
 define( 'MSID_VERSION', '1.0.0' );

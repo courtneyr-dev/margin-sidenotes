@@ -1,12 +1,12 @@
 // Single source of per-plugin parameters for the docs site.
 // Everything else (astro.config.mjs, Head.astro, structured data) reads from here.
 export default {
-	name: 'Margin Sidenotes',
-	slug: 'margin-sidenotes',
+	name: 'Trail Margin Notes',
+	slug: 'trail-margin-notes',
 	site: 'https://courtneyr-dev.github.io',
 	base: '/margin-sidenotes',
 	description:
-		'User and developer documentation for Margin Sidenotes: display responsive CSS Anchor Positioning sidenotes alongside WordPress native footnotes.',
+		'User and developer documentation for Trail Margin Notes: display responsive CSS Anchor Positioning sidenotes alongside WordPress native footnotes.',
 	github: 'https://github.com/courtneyr-dev/margin-sidenotes',
 	wporg: null,
 	version: '1.0.0',

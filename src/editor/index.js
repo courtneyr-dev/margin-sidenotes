@@ -47,7 +47,7 @@ function addSidenotesAttribute( settings, name ) {
 
 addFilter(
 	'blocks.registerBlockType',
-	'margin-sidenotes/register-attribute',
+	'trail-margin-notes/register-attribute',
 	addSidenotesAttribute
 );
 
@@ -66,31 +66,31 @@ const withSidenotesInspector = createHigherOrderComponent( ( BlockEdit ) => {
 
 		const options = [
 			{
-				label: __( 'Footnotes', 'margin-sidenotes' ),
+				label: __( 'Footnotes', 'trail-margin-notes' ),
 				value: 'footnotes',
 				description: __(
 					'Display notes together at the end of the article.',
-					'margin-sidenotes'
+					'trail-margin-notes'
 				),
 			},
 			{
 				label: rtl
-					? __( 'Sidenotes — left margin', 'margin-sidenotes' )
-					: __( 'Sidenotes — right margin', 'margin-sidenotes' ),
+					? __( 'Sidenotes — left margin', 'trail-margin-notes' )
+					: __( 'Sidenotes — right margin', 'trail-margin-notes' ),
 				value: 'inline-end',
 				description: __(
 					'Display notes adjacent to their references.',
-					'margin-sidenotes'
+					'trail-margin-notes'
 				),
 			},
 			{
 				label: rtl
-					? __( 'Sidenotes — right margin', 'margin-sidenotes' )
-					: __( 'Sidenotes — left margin', 'margin-sidenotes' ),
+					? __( 'Sidenotes — right margin', 'trail-margin-notes' )
+					: __( 'Sidenotes — left margin', 'trail-margin-notes' ),
 				value: 'inline-start',
 				description: __(
 					'Display notes in the opposite margin.',
-					'margin-sidenotes'
+					'trail-margin-notes'
 				),
 			},
 		];
@@ -101,20 +101,23 @@ const withSidenotesInspector = createHigherOrderComponent( ( BlockEdit ) => {
 				{ isSelected && (
 					<InspectorControls>
 						<PanelBody
-							title={ __( 'Note placement', 'margin-sidenotes' ) }
+							title={ __(
+								'Note placement',
+								'trail-margin-notes'
+							) }
 							initialOpen={ true }
 						>
 							<RadioControl
 								label={ __(
 									'Note placement',
-									'margin-sidenotes'
+									'trail-margin-notes'
 								) }
 								hideLabelFromVision
 								selected={ placement }
 								options={ options }
 								help={ __(
 									'Smaller screens and narrow themes display traditional footnotes automatically.',
-									'margin-sidenotes'
+									'trail-margin-notes'
 								) }
 								onChange={ ( nextPlacement ) =>
 									setAttributes( {
@@ -133,7 +136,7 @@ const withSidenotesInspector = createHigherOrderComponent( ( BlockEdit ) => {
 
 addFilter(
 	'editor.BlockEdit',
-	'margin-sidenotes/inspector-controls',
+	'trail-margin-notes/inspector-controls',
 	withSidenotesInspector
 );
 
@@ -156,21 +159,21 @@ const withSidenotesPreview = createHigherOrderComponent( ( BlockListBlock ) => {
 			desktopLabel = rtl
 				? __(
 						'Left-margin sidenotes when published (edit notes here)',
-						'margin-sidenotes'
+						'trail-margin-notes'
 					)
 				: __(
 						'Right-margin sidenotes when published (edit notes here)',
-						'margin-sidenotes'
+						'trail-margin-notes'
 					);
 		} else if ( placement === 'inline-start' ) {
 			desktopLabel = rtl
 				? __(
 						'Right-margin sidenotes when published (edit notes here)',
-						'margin-sidenotes'
+						'trail-margin-notes'
 					)
 				: __(
 						'Left-margin sidenotes when published (edit notes here)',
-						'margin-sidenotes'
+						'trail-margin-notes'
 					);
 		}
 
@@ -179,7 +182,7 @@ const withSidenotesPreview = createHigherOrderComponent( ( BlockListBlock ) => {
 				? ''
 				: __(
 						'Mobile preview: displays as traditional footnotes',
-						'margin-sidenotes'
+						'trail-margin-notes'
 					);
 
 		const wrapperProps = {
@@ -195,6 +198,6 @@ const withSidenotesPreview = createHigherOrderComponent( ( BlockListBlock ) => {
 
 addFilter(
 	'editor.BlockListBlock',
-	'margin-sidenotes/editor-preview',
+	'trail-margin-notes/editor-preview',
 	withSidenotesPreview
 );

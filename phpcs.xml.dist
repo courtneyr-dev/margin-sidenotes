@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Margin Sidenotes Coding Standards">
-	<description>WordPress Coding Standards for Margin Sidenotes.</description>
+<ruleset name="Trail Margin Notes Coding Standards">
+	<description>WordPress Coding Standards for Trail Margin Notes.</description>
 
 	<!-- What to scan -->
 	<file>.</file>
@@ -56,7 +56,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="margin-sidenotes"/>
+				<element value="trail-margin-notes"/>
 			</property>
 		</properties>
 	</rule>

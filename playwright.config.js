@@ -42,7 +42,7 @@ module.exports = defineConfig( {
 		command: [
 			'npx wp-playground-cli server',
 			`--port=${ PORT }`,
-			`--mount-before-install="${ ROOT_DIR }:/wordpress/wp-content/plugins/margin-sidenotes"`,
+			`--mount-before-install="${ ROOT_DIR }:/wordpress/wp-content/plugins/trail-margin-notes"`,
 			`--mount-before-install="${ path.join( ROOT_DIR, 'tests/e2e/fixtures/classic-sidebar-theme' ) }:/wordpress/wp-content/themes/classic-sidebar-theme"`,
 			`--mount-before-install="${ path.join( ROOT_DIR, 'tests/e2e/fixtures/mu-plugins' ) }:/wordpress/wp-content/mu-plugins"`,
 			'--blueprint=./tests/e2e/fixtures/e2e-blueprint.json',

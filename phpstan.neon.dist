@@ -5,7 +5,7 @@ parameters:
 	level: 6
 	paths:
 		- includes/
-		- margin-sidenotes.php
+		- trail-margin-notes.php
 	excludePaths:
 		- vendor/
 		- node_modules/ (?)
@@ -14,7 +14,7 @@ parameters:
 	bootstrapFiles:
 		- vendor/autoload.php
 	scanFiles:
-		- margin-sidenotes.php
+		- trail-margin-notes.php
 	parallel:
 		maximumNumberOfProcesses: 1
 		processTimeout: 600.0

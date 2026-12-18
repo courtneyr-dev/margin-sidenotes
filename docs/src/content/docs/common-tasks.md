@@ -3,7 +3,7 @@ title: Common tasks
 description: "Handle left-margin notes, stacked citations, dark-mode palettes, RTL layouts, and safe plugin deactivation."
 ---
 
-Everyday patterns when writing and styling articles with Margin Sidenotes.
+Everyday patterns when writing and styling articles with Trail Margin Notes.
 
 ## Keep one post as traditional footnotes
 
@@ -15,7 +15,7 @@ Insert two or three footnotes side by side inside the same paragraph. CSS Anchor
 
 ## Match dark mode and Global Styles palettes
 
-Margin Sidenotes uses `inherit` text color and `currentColor` accents mixed via `color-mix()`. When your theme activates a dark color scheme or custom Global Styles palette, sidenote borders and focus highlights inherit those colors without extra CSS rules.
+Trail Margin Notes uses `inherit` text color and `currentColor` accents mixed via `color-mix()`. When your theme activates a dark color scheme or custom Global Styles palette, sidenote borders and focus highlights inherit those colors without extra CSS rules.
 
 ![Dark mode article showing light text right-margin sidenotes aligned beside prose](../../assets/screenshots/dark-mode.png)
 
@@ -27,4 +27,4 @@ Because block attributes store logical `inline-end` and `inline-start` values an
 
 ## Turn off the plugin safely
 
-If you deactivate or delete Margin Sidenotes, your post content and WordPress `footnotes` post meta keep working untouched as standard WordPress bottom footnotes. Nothing needs migration or shortcode cleanup.
+If you deactivate or delete Trail Margin Notes, your post content and WordPress `footnotes` post meta keep working untouched as standard WordPress bottom footnotes. Nothing needs migration or shortcode cleanup.

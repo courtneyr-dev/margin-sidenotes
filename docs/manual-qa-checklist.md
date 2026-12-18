@@ -1,6 +1,6 @@
 # Manual QA checklist (physical Safari & assistive technology)
 
-Complete these human-only hardware and screen-reader checks before tagging a release or submitting Margin Sidenotes to WordPress.org. Automated Playwright and Axe WCAG 2.2 AA checks establish baseline layout and DOM behavior, not real device input or live speech output.
+Complete these human-only hardware and screen-reader checks before tagging a release or submitting Trail Margin Notes to WordPress.org. Automated Playwright and Axe WCAG 2.2 AA checks establish baseline layout and DOM behavior, not real device input or live speech output.
 
 ## Launch a local preview environment
 
@@ -8,7 +8,7 @@ Start a local WordPress instance with all seeded edge-case posts from the reposi
 
 ```bash
 npx wp-playground-cli server \
-  --mount-before-install="$PWD:/wordpress/wp-content/plugins/margin-sidenotes" \
+  --mount-before-install="$PWD:/wordpress/wp-content/plugins/trail-margin-notes" \
   --mount-before-install="$PWD/tests/e2e/fixtures/classic-sidebar-theme:/wordpress/wp-content/themes/classic-sidebar-theme" \
   --mount-before-install="$PWD/tests/e2e/fixtures/mu-plugins:/wordpress/wp-content/mu-plugins" \
   --blueprint=./tests/e2e/fixtures/e2e-blueprint.json

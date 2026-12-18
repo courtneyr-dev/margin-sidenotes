@@ -1,9 +1,9 @@
 ---
 title: Settings
-description: "Configure Margin Sidenotes per post in the Footnotes block inspector or globally via the msid_config PHP filter."
+description: "Configure Trail Margin Notes per post in the Footnotes block inspector or globally via the msid_config PHP filter."
 ---
 
-Margin Sidenotes keeps configuration directly on each Footnotes block (`core/footnotes`) with no dedicated wp-admin settings screen.
+Trail Margin Notes keeps configuration directly on each Footnotes block (`core/footnotes`) with no dedicated wp-admin settings screen.
 
 ## Block inspector options (`sidenotesPlacement`)
 

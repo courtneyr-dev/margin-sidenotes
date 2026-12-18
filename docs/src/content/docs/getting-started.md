@@ -1,13 +1,13 @@
 ---
 title: Getting started
-description: "Add native WordPress footnotes, choose Margin Sidenotes placement in the Footnotes inspector, and preview desktop, tablet, and mobile behavior."
+description: "Add native WordPress footnotes, choose Trail Margin Notes placement in the Footnotes inspector, and preview desktop, tablet, and mobile behavior."
 ---
 
 Add your first margin sidenote using Core's existing Footnotes workflow.
 
 ## Step 1: Insert native WordPress footnotes
 
-Margin Sidenotes uses WordPress Core's Footnotes formatting rather than adding a new block or shortcode.
+Trail Margin Notes uses WordPress Core's Footnotes formatting rather than adding a new block or shortcode.
 
 1. Edit any post in the WordPress block editor.
 2. Place your cursor after a sentence in a Paragraph block and open the toolbar's More options dropdown, then choose **Footnote**.
@@ -31,4 +31,4 @@ View the post on a browser window `768px` or wider with at least `228px` of unob
 
 ![Desktop article showing right-margin sidenotes stacked cleanly beside text with inline diagram and comment clearance](../../assets/screenshots/desktop-right-margin.png)
 
-Below `768px` or when a sidebar or wide block leaves less than `228px` clear, Margin Sidenotes displays standard bottom footnotes automatically.
+Below `768px` or when a sidebar or wide block leaves less than `228px` clear, Trail Margin Notes displays standard bottom footnotes automatically.
