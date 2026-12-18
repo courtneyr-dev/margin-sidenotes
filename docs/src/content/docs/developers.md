@@ -3,7 +3,7 @@ title: Developers
 description: "PHP filter hooks (`msid_config`, `msid_is_eligible_context`), DOM state attributes, CSS anchor naming, and verified browser support."
 ---
 
-Margin Sidenotes exposes two PHP filter hooks and deterministic DOM state attributes for developers extending themes or inspecting behavior.
+Trail Margin Notes exposes two PHP filter hooks and deterministic DOM state attributes for developers extending themes or inspecting behavior.
 
 ## `msid_config`
 
@@ -56,7 +56,7 @@ add_filter(
 
 ## CSS anchor binding and DOM state attributes
 
-Rather than relying on typed CSS `attr()`, `MarginSidenotes\Renderer` stamps deterministic inline CSS custom properties via `WP_HTML_Tag_Processor`:
+`MarginSidenotes\Renderer` uses `WP_HTML_Tag_Processor` to set an inline CSS custom property for each reference. The browser can read the anchor name without typed CSS `attr()`.
 
 ```text
 --msid-anchor: --msid-r-{post_id}-{instance}-{md5_10};

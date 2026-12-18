@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug with Margin Sidenotes
+about: Report a bug with Trail Margin Notes
 title: "[Bug] "
 labels: bug
 assignees: courtneyr-dev

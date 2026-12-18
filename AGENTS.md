@@ -1,10 +1,10 @@
-# AGENTS.md — Margin Sidenotes
+# AGENTS.md — Trail Margin Notes
 
 ## Project
 
-- Name: Margin Sidenotes
-- Slug: `margin-sidenotes`
-- Text Domain: `margin-sidenotes`
+- Name: Trail Margin Notes
+- Slug: `trail-margin-notes`
+- Text Domain: `trail-margin-notes`
 - Prefix: `msid_` (functions, hooks, JS config), `MSID_` (constants), `--msid-` (CSS custom properties), `msid-` (CSS classes and `data-msid-*` attributes)
 - Namespace: `MarginSidenotes`
 - Min WP: `6.6` | Tested up to: `7.2` | Min PHP: `8.2`

@@ -18,7 +18,7 @@ final class WporgReviewGuardsTest extends TestCase {
 	 */
 	private function get_shipped_php_files(): array {
 		$root  = dirname( __DIR__, 3 );
-		$files = [ $root . '/margin-sidenotes.php' ];
+		$files = [ $root . '/trail-margin-notes.php' ];
 		foreach ( glob( $root . '/includes/*.php' ) ?: [] as $file ) {
 			$files[] = $file;
 		}
@@ -117,6 +117,6 @@ final class WporgReviewGuardsTest extends TestCase {
 		$install_step  = $steps[0] ?? [];
 		$target_folder = $install_step['options']['targetFolderName'] ?? null;
 
-		$this->assertSame( 'margin-sidenotes', $target_folder );
+		$this->assertSame( 'trail-margin-notes', $target_folder );
 	}
 }

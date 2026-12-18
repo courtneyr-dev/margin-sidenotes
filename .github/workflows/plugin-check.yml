@@ -25,14 +25,14 @@ jobs:
 
       - name: Copy the files a release ships
         run: |
-          mkdir -p dist/margin-sidenotes
-          rsync -rc --exclude-from=.distignore ./ dist/margin-sidenotes/
-          test -f dist/margin-sidenotes/margin-sidenotes.php
-          test -f dist/margin-sidenotes/readme.txt
-          find dist/margin-sidenotes -type f | sort
+          mkdir -p dist/trail-margin-notes
+          rsync -rc --exclude-from=.distignore ./ dist/trail-margin-notes/
+          test -f dist/trail-margin-notes/trail-margin-notes.php
+          test -f dist/trail-margin-notes/readme.txt
+          find dist/trail-margin-notes -type f | sort
 
       - name: Run Plugin Check
         uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
-          build-dir: dist/margin-sidenotes
-          slug: margin-sidenotes
+          build-dir: dist/trail-margin-notes
+          slug: trail-margin-notes

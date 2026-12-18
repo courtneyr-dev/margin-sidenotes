@@ -8,7 +8,7 @@
 
 We inspected `wp-includes/blocks/footnotes.php` in `WordPress/WordPress` (latest tag `7.2`) and `packages/block-library/src/footnotes/*` in `WordPress/gutenberg`:
 
-| Release / Milestone | Relevant behavior & change | Impact on Margin Sidenotes |
+| Release / Milestone | Relevant behavior & change | Impact on Trail Margin Notes |
 | --- | --- | --- |
 | WordPress 6.3 | Introduced `core/footnotes` (`apiVersion: 2/3`), `footnotes` post meta, and `<ol class="wp-block-footnotes">` server render. | Establishes canonical markup (`<li id="...">...<a href="#...-link">↩︎</a></li>`). |
 | WordPress 6.5 (`6.5.0`) | `register_block_core_footnotes_post_meta()` registers `footnotes` meta automatically across REST-enabled post types supporting `editor`, `custom-fields`, and `revisions`. Also stabilizes `WP_HTML_Tag_Processor` attribute APIs used here. | Provides the `footnotes` post meta and `WP_HTML_Tag_Processor` APIs required at runtime. |
@@ -33,6 +33,6 @@ No existing WordPress.org plugin extends `core/footnotes` with CSS Anchor Positi
 
 - `sidenotes` (`plugins.svn.wordpress.org/sidenotes/` -> HTTP 200) is closed permanently as of May 24, 2019 for a Guideline Violation and unavailable for registration.
 - The original working name **Sidenotes for WordPress** (`sidenotes-for-wordpress`) returned HTTP 404 on SVN, while WordPress Plugin Check (`2.2.0`) raised a `trademarked_term` warning (`severity 5`) because `"wordpress"` is a restricted trademark term under WordPress.org Guideline 17.
-- The final plugin name **Margin Sidenotes** and slug `margin-sidenotes` returned HTTP 404 on SVN (unregistered) and pass Plugin Check cleanly without trademark warnings.
+- The final plugin name **Trail Margin Notes** and slug `trail-margin-notes` returned HTTP 404 on SVN (unregistered) and pass Plugin Check cleanly without trademark warnings.
 
 No third-party plugin code was copied or adapted.

@@ -43,7 +43,7 @@ function parseOutputPath( argv, defaultOut ) {
  * Build a clean WordPress.org-compatible distribution ZIP using .distignore.
  */
 function main() {
-	const slug = 'margin-sidenotes';
+	const slug = 'trail-margin-notes';
 	const scriptDir = path.dirname( fileURLToPath( import.meta.url ) );
 	const repoRoot = path.resolve( scriptDir, '..' );
 	const distignorePath = path.join( repoRoot, '.distignore' );
@@ -74,7 +74,7 @@ function main() {
 		] );
 
 		const requiredFiles = [
-			'margin-sidenotes.php',
+			'trail-margin-notes.php',
 			'readme.txt',
 			'LICENSE',
 			'build/editor/index.js',

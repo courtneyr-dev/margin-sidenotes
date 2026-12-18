@@ -19,8 +19,10 @@ async function loginToAdmin( page ) {
 
 test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 	test.skip(
-		( { browserName } ) => browserName !== 'chromium',
-		'Admin post creation and plugin deactivation mutate shared DB state; executed on Chromium.'
+		( { browserName } ) =>
+			browserName !== 'chromium' &&
+			process.env.ISOLATED_PLAYGROUND_BROWSER !== browserName,
+		'Admin post creation and plugin deactivation mutate shared DB state; run each browser with its own Playground.'
 	);
 
 	test( 'supports native footnote editing, Note placement setting, editor preview, and deactivation survival', async ( {
@@ -201,10 +203,10 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			// Deactivate plugin via WordPress Plugins screen and verify intact ordinary footnotes!
 			await page.goto( '/wp-admin/plugins.php' );
 			await page
-				.locator( 'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] span.deactivate a' )
+				.locator( 'tr[data-plugin="trail-margin-notes/trail-margin-notes.php"] span.deactivate a' )
 				.click();
 			await expect(
-				page.locator( 'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] span.activate a' )
+				page.locator( 'tr[data-plugin="trail-margin-notes/trail-margin-notes.php"] span.activate a' )
 			).toBeVisible();
 
 			await page.goto( publishedUrl );
@@ -216,11 +218,11 @@ test.describe( 'Block Editor Experience & Safe Plugin Deactivation', () => {
 			expect( await deactivatedList.getAttribute( 'data-msid-active' ) ).toBeNull();
 			await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
 		} finally {
-			// Always re-activate Margin Sidenotes so subsequent specs stay valid.
+			// Always re-activate Trail Margin Notes so subsequent specs stay valid.
 			if ( ! page.isClosed() ) {
 				await page.goto( '/wp-admin/plugins.php' );
 				const activateLink = page.locator(
-					'tr[data-plugin="margin-sidenotes/margin-sidenotes.php"] span.activate a'
+					'tr[data-plugin="trail-margin-notes/trail-margin-notes.php"] span.activate a'
 				);
 				if ( ( await activateLink.count() ) > 0 ) {
 					await activateLink.click();

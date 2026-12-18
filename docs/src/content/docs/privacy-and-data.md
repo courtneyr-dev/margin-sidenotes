@@ -1,18 +1,18 @@
 ---
 title: Privacy and data
-description: "What Margin Sidenotes stores, what frontend HTML it modifies, and why it uses zero cookies, localStorage, REST endpoints, or network calls."
+description: "What Trail Margin Notes stores, what frontend HTML it modifies, and why it uses zero cookies, localStorage, REST endpoints, or network calls."
 ---
 
-What Margin Sidenotes stores and outputs, verified directly against version `1.0.0`.
+What Trail Margin Notes stores and outputs, verified directly against version `1.0.0`.
 
 ## Stored data
 
 - **Block attribute (`sidenotesPlacement`):** Stored inside the post's `core/footnotes` block markup (`footnotes`, `inline-end`, or `inline-start`). Removing the plugin leaves clean WordPress footnotes without stray shortcodes or broken blocks.
-- **Post metadata (`footnotes`):** Handled completely by WordPress Core. Margin Sidenotes adds no custom post meta keys, no WordPress options, no transients, no user meta, and no custom database tables.
+- **Post metadata (`footnotes`):** Handled completely by WordPress Core. Trail Margin Notes adds no custom post meta keys, no WordPress options, no transients, no user meta, and no custom database tables.
 
 ## Browser storage and network activity
 
-Margin Sidenotes writes nothing to `localStorage`, sets no cookies, registers no custom REST API routes, and makes zero outbound HTTP requests.
+Trail Margin Notes writes nothing to `localStorage`, sets no cookies, registers no custom REST API routes, and makes zero outbound HTTP requests.
 
 ## Public HTML output
 

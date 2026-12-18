@@ -1,6 +1,6 @@
 # Developer hooks and configuration
 
-Margin Sidenotes exposes two PHP filters for customizing the responsive tablet breakpoint, margin geometry thresholds, and context eligibility.
+Trail Margin Notes exposes two PHP filters for customizing the responsive tablet breakpoint, margin geometry thresholds, and context eligibility.
 
 ## `msid_config`
 
