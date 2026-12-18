@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions to Margin Sidenotes are welcome.
+Contributions to Trail Margin Notes are welcome.
 
 ## Development environment
 

@@ -1,4 +1,4 @@
-=== Margin Sidenotes ===
+=== Trail Margin Notes ===
 Contributors: courtneyr-dev
 Tags: sidenotes, footnotes, marginalia, block-editor, typography
 Requires at least: 6.6
@@ -8,38 +8,42 @@ Requires PHP: 8.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display responsive margin sidenotes alongside your native WordPress footnotes while automatically keeping mobile layouts as footnotes
+Show WordPress footnotes as sidenotes in the left or right margin on wide screens. On narrow screens, notes stay at the end of the post.
 
 == Description ==
 
-Long-form readers lose their place every time they jump to the bottom of an article to read a footnote. **Margin Sidenotes** turns WordPress's native Footnotes block into responsive margin sidenotes on wide screens while keeping your underlying WordPress footnote content untouched.
+**Trail Margin Notes** lets readers see a note beside the sentence it explains. In the WordPress block editor, select the Footnotes block and open **Note placement**. Choose the left or right margin for that post, or keep the default footnotes at the end.
 
-Authors continue adding and editing footnotes directly inside the block editor. Nothing changes about your post metadata, reference numbering, return links, or rich-text formatting—and if you deactivate the plugin, ordinary WordPress footnotes keep working without content cleanup.
+The plugin uses your existing footnote text, numbering, formatting, and return links. If a sidebar leaves too little room for sidenotes, readers see the same notes at the end of the post.
 
-== Features ==
+[Read the Trail Margin Notes guide](https://courtneyr-dev.github.io/margin-sidenotes/) or [see the editor, desktop, and mobile screenshots](https://courtneyr-dev.github.io/margin-sidenotes/screenshots/).
+
+= Features =
 
 * **Native `core/footnotes` integration** — Adds a **Note placement** panel directly to the Footnotes block settings (`Footnotes`, `Sidenotes — right margin`, or `Sidenotes — left margin`) with desktop, tablet, and mobile preview support.
 * **Author-controlled placement** — Respects the author's chosen presentation on wide screens with zero extra toggles, banners, or browser storage cluttering the reading view.
 * **CSS Anchor Positioning with collision protection** — Positions existing `<ol class="wp-block-footnotes">` items directly beside their references without cloning DOM nodes, and pushes consecutive notes downward so stacked notes never overlap.
 * **Theme-aware responsive fallbacks** — Measures actual prose column widths, CSS `overflow-x` / `contain` bounds, classic theme sidebars, `.alignwide` blocks, and sticky corner buttons. When margin room drops below threshold, sidenotes automatically return to end-of-article footnotes with zero horizontal scrolling.
-* **WCAG 2.2 AA and RTL support** — Uses logical CSS properties, RTL-localized editor labels, inherited `theme.json` typography and colors, keyboard highlight pairing, `forced-colors` support, and `prefers-reduced-motion` rules.
-* **Zero lock-in and conditional loading** — Stores only a single `sidenotesPlacement` attribute on `core/footnotes` and loads frontend assets strictly on eligible singular articles that render footnotes.
+* **Keyboard and right-to-left language support** — Uses logical CSS properties, RTL-localized editor labels, inherited `theme.json` typography and colors, keyboard highlight pairing, `forced-colors` support, and `prefers-reduced-motion` rules.
+* **Conditional loading** — Stores only a single `sidenotesPlacement` attribute on `core/footnotes` and loads frontend assets strictly on eligible singular articles that render footnotes.
 
-== Responsive behavior ==
+= Responsive behavior by default =
 
 * **Below 768px:** Traditional end-of-article footnotes only.
 * **768px and above:** Applies the author's placement setting whenever unobstructed margin space (`>= 228px`) fits cleanly without collisions.
 
-== Privacy ==
+= Privacy =
 
-Margin Sidenotes makes no external network requests, sets no analytics or tracking cookies, writes nothing to browser `localStorage`, and creates no custom REST endpoints.
+Trail Margin Notes makes no external network requests, sets no analytics or tracking cookies, writes nothing to browser `localStorage`, and creates no custom REST endpoints.
 
 == Installation ==
 
-= Automatic installation =
+If you use Margin Sidenotes, deactivate it before activating Trail Margin Notes. WordPress treats them as separate plugins. Your footnotes and placement choices stay in the post. To switch back, deactivate Trail Margin Notes first.
+
+= Installation from WordPress.org after directory approval =
 
 1. Log in to your WordPress dashboard and navigate to **Plugins > Add New**.
-2. Search for **Margin Sidenotes**.
+2. Search for **Trail Margin Notes**.
 3. Click **Install Now**, then **Activate**.
 
 = Manual installation =
@@ -54,7 +58,7 @@ No global settings page is needed. Edit any post that uses footnotes, select the
 
 == Frequently Asked Questions ==
 
-= What happens if I deactivate Margin Sidenotes? =
+= What happens if I deactivate Trail Margin Notes? =
 
 Your footnotes remain intact in WordPress post metadata and render as standard end-of-article WordPress footnotes immediately. No shortcodes or broken blocks remain in your content. Note that re-saving a post while the plugin is deactivated drops the custom `sidenotesPlacement` block attribute, so reactivating restores default footnotes placement until you re-select a margin in the editor.
 

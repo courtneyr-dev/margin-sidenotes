@@ -1,6 +1,6 @@
 # Browser support and CSS anchor positioning
 
-Margin Sidenotes treats traditional end-of-article footnotes (`<ol class="wp-block-footnotes">`) as the baseline experience and upgrades eligible layouts to margin sidenotes with CSS Anchor Positioning.
+Trail Margin Notes treats traditional end-of-article footnotes (`<ol class="wp-block-footnotes">`) as the baseline experience and upgrades eligible layouts to margin sidenotes with CSS Anchor Positioning.
 
 ## CSS features and compatibility gates
 
@@ -50,7 +50,7 @@ Hardware and assistive-technology QA checklist rows were signed off as approved 
 
 ## Comparison with Vincent Bernat's approach
 
-| Dimension | Vincent Bernat (`2026-css-sidenotes`) | Margin Sidenotes |
+| Dimension | Vincent Bernat (`2026-css-sidenotes`) | Trail Margin Notes |
 | --- | --- | --- |
 | Content model | Static HTML generator inserting note wrappers inline or per section | WordPress `core/footnotes` single canonical `<ol class="wp-block-footnotes">` backed by post meta |
 | Narrow-screen fallback | Places notes immediately after the paragraph containing the reference | Restores traditional WordPress footnotes at the end of the article (`footnotes` baseline) |

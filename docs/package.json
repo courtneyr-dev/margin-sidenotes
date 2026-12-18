@@ -1,5 +1,5 @@
 {
-  "name": "margin-sidenotes-docs",
+  "name": "trail-margin-notes-docs",
   "private": true,
   "type": "module",
   "scripts": {
@@ -26,6 +26,8 @@
     "micromark-extension-math": {
       "katex": "0.18.9"
     },
-    "minimatch@>=7.0.0 <11.0.8": "11.0.12"
+    "minimatch@>=7.0.0 <11.0.8": "11.0.12",
+    "css-what": "8.1.0",
+    "glob": "14.0.6"
   }
 }

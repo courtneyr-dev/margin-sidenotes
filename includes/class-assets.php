@@ -1,6 +1,6 @@
 <?php
 /**
- * Conditional frontend and editor asset loading for Margin Sidenotes.
+ * Conditional frontend and editor asset loading for Trail Margin Notes.
  *
  * @package MarginSidenotes
  */
@@ -184,7 +184,7 @@ class Assets {
 		wp_enqueue_script( self::EDITOR_HANDLE );
 		wp_set_script_translations(
 			self::EDITOR_HANDLE,
-			'margin-sidenotes'
+			'trail-margin-notes'
 		);
 	}
 

@@ -12,7 +12,7 @@ Read the guides first:
 
 ### WordPress.org Support Forum
 
-A public WordPress.org support forum opens once the Margin Sidenotes plugin directory listing is approved. Until then, please report issues on GitHub.
+A public WordPress.org support forum opens once the Trail Margin Notes plugin directory listing is approved. Until then, please report issues on GitHub.
 
 ### GitHub Issues
 

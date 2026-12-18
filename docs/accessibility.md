@@ -1,6 +1,6 @@
 # Accessibility (WCAG 2.2 AA)
 
-Margin Sidenotes is built to meet WCAG 2.2 Level AA across both traditional footnotes and margin sidenotes.
+Trail Margin Notes is built to meet WCAG 2.2 Level AA across both traditional footnotes and margin sidenotes.
 
 ## Single canonical DOM and reading order
 
