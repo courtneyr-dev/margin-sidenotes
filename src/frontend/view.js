@@ -344,7 +344,7 @@ function computeClippingBounds( list ) {
  * @param {HTMLElement}      scope      Scope root element.
  * @param {Object|null}      columnRect Measured prose column bounds.
  * @param {HTMLOListElement} list       Footnotes list element.
- * @return {{ obstructions: Array<Object>, hasSticky: boolean }} Obstruction rects and sticky indicator.
+ * @return {{ obstructions: Array<Object>, fixed: Set<Element>, hasSticky: boolean }} Obstruction rects and sticky indicator.
  */
 function collectObstructions( scope, columnRect, list ) {
 	for ( const trackedEl of knownObstructionElements ) {
@@ -355,6 +355,7 @@ function collectObstructions( scope, columnRect, list ) {
 
 	const scopeRect = scope.getBoundingClientRect();
 	const obstructions = [];
+	const fixed = new Set();
 	const seenElements = new Set();
 	let hasSticky = false;
 
@@ -375,6 +376,11 @@ function collectObstructions( scope, columnRect, list ) {
 				return;
 			}
 			seenElements.add( sibling );
+			if ( style.position === 'fixed' ) {
+				fixed.add( sibling );
+				knownObstructionElements.add( sibling );
+				return;
+			}
 			// Check vertical overlap with the article scope.
 			if ( rect.bottom > scopeRect.top && rect.top < scopeRect.bottom ) {
 				knownObstructionElements.add( sibling );
@@ -390,6 +396,9 @@ function collectObstructions( scope, columnRect, list ) {
 	scope
 		.querySelectorAll( '.alignwide, .alignfull, figure, table, pre' )
 		.forEach( ( wideEl ) => {
+			if ( window.getComputedStyle( wideEl ).position === 'fixed' ) {
+				return;
+			}
 			seenElements.add( wideEl );
 			const rect = wideEl.getBoundingClientRect();
 			if ( rect.width > 0 && rect.height > 0 ) {
@@ -406,10 +415,9 @@ function collectObstructions( scope, columnRect, list ) {
 
 	// Detect fixed corner widgets (even nested under footer/header) and sticky side/content blocks.
 	if ( columnRect && document.body ) {
-		const viewportWidth = document.documentElement.clientWidth;
 		document.body
 			.querySelectorAll(
-				'aside, nav, div, section, header, figure, button, a'
+				'aside, nav, div, section, header, figure, button, a, iframe, table, pre, .alignwide, .alignfull'
 			)
 			.forEach( ( el ) => {
 				if (
@@ -436,7 +444,12 @@ function collectObstructions( scope, columnRect, list ) {
 					return;
 				}
 
-				// Exclude full-width sticky/fixed headers spanning across the prose column.
+				if ( style.position === 'fixed' ) {
+					fixed.add( el );
+					knownObstructionElements.add( el );
+					return;
+				}
+
 				if (
 					rect.left < columnRect.left - 2 &&
 					rect.right > columnRect.right + 2
@@ -444,27 +457,8 @@ function collectObstructions( scope, columnRect, list ) {
 					return;
 				}
 
-				if ( style.position === 'sticky' ) {
-					hasSticky = true;
-				}
-
-				const isInSideMargin =
-					rect.left >= columnRect.right - 2 ||
-					rect.right <= columnRect.left + 2;
-
+				hasSticky = true;
 				if (
-					style.position === 'fixed' &&
-					isInSideMargin &&
-					rect.width < viewportWidth * 0.45
-				) {
-					seenElements.add( el );
-					knownObstructionElements.add( el );
-					obstructions.push( { left: rect.left, right: rect.right } );
-					return;
-				}
-
-				if (
-					style.position === 'sticky' &&
 					rect.bottom > scopeRect.top &&
 					rect.top < scopeRect.bottom
 				) {
@@ -478,7 +472,10 @@ function collectObstructions( scope, columnRect, list ) {
 							bottom: rect.bottom,
 							isInternalWide: true,
 						} );
-					} else if ( isInSideMargin ) {
+					} else if (
+						rect.left >= columnRect.right - 2 ||
+						rect.right <= columnRect.left + 2
+					) {
 						knownObstructionElements.add( el );
 						obstructions.push( {
 							left: rect.left,
@@ -489,7 +486,7 @@ function collectObstructions( scope, columnRect, list ) {
 			} );
 	}
 
-	return { obstructions, hasSticky };
+	return { obstructions, fixed, hasSticky };
 }
 
 /**
@@ -745,6 +742,8 @@ class SidenotesController {
 		this.anchorFailureReason = null;
 		this.postLayoutFrame = 0;
 		this.evalScheduled = false;
+		this.fixedWidgets = new Set();
+		this.blockedNotes = null;
 		this.scrollScheduled = false;
 		this.hasStickyCandidates = false;
 		this.destroyed = false;
@@ -781,10 +780,9 @@ class SidenotesController {
 		} );
 		this.onScroll = () => {
 			if (
-				! this.hasStickyCandidates ||
+				( ! this.hasStickyCandidates && ! this.fixedWidgets.size ) ||
 				this.destroyed ||
-				this.scrollScheduled ||
-				this.list.getAttribute( 'data-msid-active' ) !== 'true'
+				this.scrollScheduled
 			) {
 				return;
 			}
@@ -949,6 +947,7 @@ class SidenotesController {
 			return;
 		}
 
+		this.blockedNotes = null;
 		if ( this.postLayoutFrame ) {
 			window.cancelAnimationFrame( this.postLayoutFrame );
 			this.postLayoutFrame = 0;
@@ -969,8 +968,12 @@ class SidenotesController {
 		}
 		const columnRect = measureProseColumnBounds( this.scope, this.list );
 		const clipRect = computeClippingBounds( this.list );
-		const { obstructions: rawObstructions, hasSticky } =
-			collectObstructions( this.scope, columnRect, this.list );
+		const {
+			obstructions: rawObstructions,
+			fixed,
+			hasSticky,
+		} = collectObstructions( this.scope, columnRect, this.list );
+		this.fixedWidgets = fixed;
 		this.hasStickyCandidates = hasSticky;
 		const externalObstructions = rawObstructions.filter(
 			( o ) => ! o.isInternalWide
@@ -1148,6 +1151,11 @@ class SidenotesController {
 			return;
 		}
 
+		if ( this.hasFixedOverlap( noteRects ) ) {
+			this.blockForWidget( noteRects );
+			return;
+		}
+
 		// 4. Ensure no sidenote overlaps the prose column or wide/obstruction blocks.
 		const intersectsProse = noteRects.some(
 			( r ) =>
@@ -1198,24 +1206,84 @@ class SidenotesController {
 	}
 
 	/**
+	 * Check fixed widgets against active or scroll-adjusted note rectangles.
+	 *
+	 * @param {DOMRect[]} rects Note rectangles at measurement time.
+	 * @param {number}    delta Vertical displacement since measurement.
+	 * @return {boolean} Whether a fixed widget covers a note.
+	 */
+	hasFixedOverlap( rects, delta = 0 ) {
+		for ( const widget of this.fixedWidgets ) {
+			const box = widget.getBoundingClientRect();
+			if ( ! box.width || ! box.height ) {
+				continue;
+			}
+			box.y -= delta;
+			if ( rects.some( ( rect ) => rectsIntersect( rect, box, 2 ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Preserve the projected note positions while the list is back in flow.
+	 *
+	 * @param {DOMRect[]} rects Active note rectangles.
+	 */
+	blockForWidget( rects ) {
+		this.blockedNotes = rects;
+		this.blockedAt = window.scrollY;
+		this.deactivate( 'element-overlap' );
+	}
+
+	/**
 	 * Re-checks sticky and fixed obstructions on scroll without resizing.
 	 */
 	checkScrollObstructions() {
-		if (
-			this.destroyed ||
-			this.list.getAttribute( 'data-msid-active' ) !== 'true'
-		) {
+		if ( this.destroyed ) {
+			return;
+		}
+		if ( this.blockedNotes ) {
+			if (
+				this.hasFixedOverlap(
+					this.blockedNotes,
+					this.blockedAt - window.scrollY
+				)
+			) {
+				return;
+			}
+			this.scheduleEvaluate();
+			return;
+		}
+		if ( this.list.getAttribute( 'data-msid-active' ) !== 'true' ) {
 			return;
 		}
 
+		const notes = Array.from( this.list.children ).filter(
+			( el ) =>
+				el.tagName === 'LI' && el.hasAttribute( 'data-msid-anchor' )
+		);
+		const noteRects = notes.map( ( n ) => n.getBoundingClientRect() );
+		if ( this.hasFixedOverlap( noteRects ) ) {
+			this.blockForWidget( noteRects );
+			return;
+		}
+		if ( ! this.hasStickyCandidates ) {
+			return;
+		}
 		const columnRect = measureProseColumnBounds( this.scope, this.list );
 		if ( ! columnRect ) {
 			return;
 		}
 
 		const clipRect = computeClippingBounds( this.list );
-		const { obstructions: rawObstructions, hasSticky } =
-			collectObstructions( this.scope, columnRect, this.list );
+		const {
+			obstructions: rawObstructions,
+			fixed,
+			hasSticky,
+		} = collectObstructions( this.scope, columnRect, this.list );
+		this.fixedWidgets = fixed;
 		this.hasStickyCandidates = hasSticky;
 
 		const externalObstructions = rawObstructions.filter(
@@ -1239,11 +1307,6 @@ class SidenotesController {
 			}
 		}
 
-		const notes = Array.from( this.list.children ).filter(
-			( el ) =>
-				el.tagName === 'LI' && el.hasAttribute( 'data-msid-anchor' )
-		);
-		const noteRects = notes.map( ( n ) => n.getBoundingClientRect() );
 		const intersectsObstruction = noteRects.some( ( noteRect ) =>
 			rawObstructions.some(
 				( box ) =>
@@ -1435,7 +1498,7 @@ function containsPotentialObstruction( node ) {
 		return true;
 	}
 	const candidates = node.querySelectorAll(
-		'aside, nav, div, section, header, figure, button, a'
+		'aside, nav, div, section, header, figure, button, a, iframe, table, pre, .alignwide, .alignfull'
 	);
 	const limit = Math.min( candidates.length, 40 );
 	for ( let i = 0; i < limit; i++ ) {

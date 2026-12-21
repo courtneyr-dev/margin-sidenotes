@@ -6,11 +6,11 @@ Trail Margin Notes works across block themes, classic themes, and hybrid themes 
 
 Block themes (`is-layout-constrained`) render `.wp-block-post-content` at 100% viewport width while centering inner paragraphs at `contentSize` (for example, `645px` in Twenty Twenty-Five). Classic themes typically set `.entry-content` to a fixed column width beside a `<aside>` sidebar.
 
-On each layout pass (initial load, resizes, dynamic obstruction mutations, and coalesced scroll updates when sticky elements are present), `src/frontend/layout.js` performs four checks before activating sidenotes (`data-msid-active="true"`):
+On each layout pass (initial load, resizes, dynamic obstruction mutations, and coalesced scroll updates when fixed or sticky elements are present), `src/frontend/layout.js` performs four checks before activating sidenotes (`data-msid-active="true"`):
 
 1. **Text column bounds:** Measures standard prose paragraphs containing footnote references (ignoring `.alignwide`, `.alignfull`, and `.wp-block-footnotes`), rather than measuring the outer `.wp-block-post-content` wrapper.
 2. **Overflow and containment clipping:** Intersects `[0, document.documentElement.clientWidth]` with every ancestor whose computed `overflow-x` is `hidden`, `clip`, `auto`, or `scroll`, or whose `contain` includes `paint`, `strict`, or `content`.
-3. **Sibling, sidebar, fixed, and sticky obstructions:** Scans visible sibling elements (such as classic sidebars), `position: fixed` side-margin corner widgets (even when nested in a header or footer), and external `position: sticky` widgets. External obstructions occupying a side margin shrink the available margin width, while internal wide blocks (`.alignwide`, `.alignfull`, `figure`, `table`, `pre`), sticky blocks, and rendered text or media inside `.msid-scope` trigger `element-overlap` fallback when they intersect a placed sidenote.
+3. **Obstructions.** Sidebars and external sticky widgets can reduce the available margin width. A fixed widget, such as a consent button, triggers the `element-overlap` fallback only when its rectangle intersects a sidenote. As you scroll, the plugin checks where the notes would appear and retries margin placement when they clear the widget. Wide blocks, sticky blocks, text and media inside the article also trigger fallback if they overlap a note.
 4. **Minimum margin threshold:** Activates only when unobstructed margin width is at least `minNoteWidth + marginGap + outerPadding` (`184px + 28px + 16px = 228px` by default).
 
 ## `theme.json` and visual inheritance
