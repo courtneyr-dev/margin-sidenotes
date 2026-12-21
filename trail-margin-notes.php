@@ -3,7 +3,7 @@
  * Plugin Name:       Trail Margin Notes
  * Plugin URI:        https://github.com/courtneyr-dev/margin-sidenotes
  * Description:       Extends the native WordPress Footnotes block with responsive CSS anchor-positioned sidenotes and author-controlled placement.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.6
  * Requires PHP:      8.2
  * Author:            Courtney Robertson
@@ -24,7 +24,7 @@ if ( defined( 'MSID_PLUGIN_FILE' ) ) {
 	return;
 }
 
-define( 'MSID_VERSION', '1.0.0' );
+define( 'MSID_VERSION', '1.0.1' );
 define( 'MSID_PLUGIN_FILE', __FILE__ );
 define( 'MSID_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MSID_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

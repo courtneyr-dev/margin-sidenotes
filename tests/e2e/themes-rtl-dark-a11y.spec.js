@@ -164,34 +164,33 @@ test.describe( 'Themes, RTL, Dark Mode & WCAG 2.2 AA Accessibility', () => {
 		await page.emulateMedia( { forcedColors: 'none' } );
 	} );
 
-	test( 'detects fixed corner widgets nested inside footer and prevents sidenote overlap', async ( {
-		page,
-	} ) => {
-		await page.setViewportSize( { width: 1280, height: 900 } );
-		await page.goto( '/sidenotes-demo/' );
-		await waitForLayoutSettle( page );
-
-		// Inject a footer-nested fixed floating widget extending into the right margin.
-		await page.evaluate( () => {
-			let footer = document.querySelector( 'footer' );
-			if ( ! footer ) {
-				footer = document.createElement( 'footer' );
-				document.body.appendChild( footer );
-			}
-			const widget = document.createElement( 'div' );
-			widget.id = 'msid-test-fixed-corner';
-			widget.textContent = 'Help';
-			widget.style.cssText =
-				'position: fixed; right: 12px; bottom: 24px; width: 220px; height: 48px; background: #111; color: #fff;';
-			footer.appendChild( widget );
+	for ( const width of [ 156, 400 ] ) {
+		test( `checks a fixed ${ width }px widget only where it crosses the note`, async ( { page } ) => {
+			await page.setViewportSize( { width: 1440, height: 900 } );
+			await page.goto( '/legacy-uuid-demo/' );
+			await page.addStyleTag( { content: 'body { min-height: 2200px } html { scroll-behavior: auto !important }' } );
+			await waitForLayoutSettle( page );
+			const list = page.locator( 'ol.wp-block-footnotes' );
+			await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+			const note = await list.locator( 'li' ).boundingBox();
+			const top = Math.round( note.y ) - 120;
+			expect( top ).toBeGreaterThan( 0 );
+			await page.evaluate( ( args ) => {
+				const widget = document.createElement( 'button' );
+				widget.textContent = 'Manage consent';
+				widget.style.cssText = `position: fixed; right: 40px; top: ${ args.top }px; width: ${ args.width }px; height: 50px; z-index: 20;`;
+				( document.querySelector( 'footer' ) || document.body ).appendChild( widget );
+			}, { top, width } );
+			await waitForLayoutSettle( page );
+			await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+			await page.evaluate( () => window.scrollTo( 0, 120 ) );
+			await expect( list ).toHaveAttribute( 'data-msid-fallback-reason', 'element-overlap' );
+			await page.evaluate( () => window.scrollTo( 0, 0 ) );
+			await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+			await waitForLayoutSettle( page );
+			await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
 		} );
-		await waitForLayoutSettle( page );
-
-		await expect( page.locator( 'ol.wp-block-footnotes' ) ).toHaveAttribute(
-			'data-msid-active',
-			'false'
-		);
-	} );
+	}
 
 	test( 'supports full keyboard navigation between reference links and sidenote return links', async ( {
 		page,
