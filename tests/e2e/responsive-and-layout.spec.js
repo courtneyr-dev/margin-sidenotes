@@ -18,6 +18,38 @@ async function waitForLayoutSettle( page ) {
 	);
 }
 
+/**
+ * Reads the styles an author can set on the Footnotes block.
+ *
+ * @param {import('@playwright/test').Page} page Playwright page.
+ */
+async function readListBox( page ) {
+	return page.locator( 'ol.wp-block-footnotes' ).evaluate( ( list ) => {
+		const style = window.getComputedStyle( list );
+		return {
+			backgroundColor: style.backgroundColor,
+			hasGradient: style.backgroundImage.includes( 'gradient' ),
+			hasShadow: style.boxShadow !== 'none',
+			borderTopWidth: style.borderTopWidth,
+			marginTop: style.marginTop,
+			paddingTop: style.paddingTop,
+			minHeight: style.minHeight,
+			minWidth: style.minWidth,
+		};
+	} );
+}
+
+const AUTHOR_BOX = {
+	backgroundColor: 'rgb(238, 238, 238)',
+	hasGradient: true,
+	hasShadow: true,
+	borderTopWidth: '3px',
+	marginTop: '30px',
+	paddingTop: '40px',
+	minHeight: '300px',
+	minWidth: '200px',
+};
+
 test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 	test( 'enforces all 11 matrix viewports with zero horizontal overflow', async ( {
 		page,
@@ -223,6 +255,49 @@ test.describe( 'Responsive Breakpoints & Anchor Layout', () => {
 		expect( data.side ).toBe( 'inline-start' );
 		expect( data.noteLeft ).toBeGreaterThanOrEqual( 0 );
 		expect( data.noteRight ).toBeLessThanOrEqual( data.proseLeft - 20 );
+	} );
+
+	test( 'hides the styled footnotes box only while its notes sit in the margin', async ( {
+		page,
+	} ) => {
+		const list = page.locator( 'ol.wp-block-footnotes' );
+
+		await page.setViewportSize( { width: 390, height: 900 } );
+		await page.goto( '/sidenotes-left-demo/?msid_test_styled=1' );
+		await waitForLayoutSettle( page );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		expect( await readListBox( page ) ).toEqual( AUTHOR_BOX );
+
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+		expect( await readListBox( page ) ).toEqual( {
+			backgroundColor: 'rgba(0, 0, 0, 0)',
+			hasGradient: false,
+			hasShadow: false,
+			borderTopWidth: '0px',
+			marginTop: '0px',
+			paddingTop: '0px',
+			minHeight: '0px',
+			minWidth: '0px',
+		} );
+		expect( await list.evaluate( ( el ) => el.getBoundingClientRect().height ) ).toBe( 0 );
+
+		await page.emulateMedia( { media: 'print' } );
+		expect( await readListBox( page ) ).toEqual( AUTHOR_BOX );
+	} );
+
+	test( 'keeps the styled footnotes box with JavaScript disabled', async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const context = await browser.newContext( {
+			javaScriptEnabled: false,
+			viewport: { width: 1440, height: 900 },
+		} );
+		const page = await context.newPage();
+		await page.goto( `${ baseURL }/sidenotes-left-demo/?msid_test_styled=1` );
+		expect( await readListBox( page ) ).toEqual( AUTHOR_BOX );
+		await context.close();
 	} );
 
 	test( 'handles browser zoom/resize fallback cleanly without writing localStorage', async ( {
