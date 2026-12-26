@@ -55,6 +55,7 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 		// Simulate pre-26.5 Safari dependency-chain collision bug by stacking sidenotes on top of each other.
 		await page.addInitScript( () => {
 			const style = document.createElement( 'style' );
+			style.id = 'stacked-notes';
 			style.textContent =
 				'ol.wp-block-footnotes[data-msid-active="true"] > li[data-msid-anchor] { top: 0px !important; }';
 			document.addEventListener( 'DOMContentLoaded', () =>
@@ -73,6 +74,30 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 			'vertical-collision'
 		);
 		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
+
+		// The plugin remembers a collision the browser caused. The notes stay in
+		// the list on the next layout check, even with the stacking gone.
+		const recheck = () =>
+			page.evaluate( () =>
+				window.dispatchEvent( new Event( 'resize' ) )
+			);
+		await recheck();
+		await waitForLayoutSettle( page );
+		await page.evaluate( () =>
+			document.querySelector( '#stacked-notes' ).remove()
+		);
+		await recheck();
+		await waitForLayoutSettle( page );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'vertical-collision'
+		);
+		await expect( list.locator( 'li' ) ).toHaveCount( 8 );
+		await expect( list.locator( 'li' ).first() ).not.toHaveCSS(
+			'position',
+			'absolute'
+		);
 	} );
 
 	test( 'triggers element-overlap fallback when a wide block intersects a placed sidenote', async ( {

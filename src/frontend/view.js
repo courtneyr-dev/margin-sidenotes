@@ -1108,8 +1108,12 @@ class SidenotesController {
 				this.deactivate( 'hidden-reference' );
 				return;
 			}
-			this.supportsAnchors = false;
-			this.anchorFailureReason = 'vertical-collision';
+			// A waiting evaluation means the page changed after the notes were
+			// placed, so this overlap may not be the browser's fault.
+			if ( ! this.evalScheduled ) {
+				this.supportsAnchors = false;
+				this.anchorFailureReason = 'vertical-collision';
+			}
 			this.deactivate( 'vertical-collision' );
 			return;
 		}
