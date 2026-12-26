@@ -167,6 +167,51 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 		);
 	} );
 
+	test( 'recovers when a positioned wrapper arrives before the placed notes are checked', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		// The resize places the notes in the next frame and checks them in the
+		// frame after. Wrapping the list in between hits that gap every time.
+		await page.evaluate(
+			() =>
+				new Promise( ( resolve ) => {
+					window.dispatchEvent( new Event( 'resize' ) );
+					window.requestAnimationFrame( () => {
+						const listEl = document.querySelector(
+							'ol.wp-block-footnotes'
+						);
+						const wrapper = document.createElement( 'section' );
+						wrapper.id = 'late-wrapper';
+						wrapper.style.position = 'relative';
+						listEl.parentElement.insertBefore( wrapper, listEl );
+						wrapper.appendChild( listEl );
+						resolve();
+					} );
+				} )
+		);
+		await waitForLayoutSettle( page );
+
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'incompatible-containing-block'
+		);
+
+		// Taking the wrapper away brings the sidenotes back without a reload.
+		await page.evaluate( () => {
+			const wrapper = document.querySelector( '#late-wrapper' );
+			wrapper.replaceWith( ...wrapper.childNodes );
+		} );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+	} );
+
 	test( 'falls back without resizing when scrolling brings a sticky box over a sidenote', async ( {
 		page,
 	} ) => {
