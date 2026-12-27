@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [1.0.2] - 2026-12-28
+## [1.0.2] - 2026-12-27
 
 ### Fixed
 - Footnotes blocks with a background, border, shadow, spacing, or minimum height no longer leave an empty box under the article while the notes sit in the margin.
