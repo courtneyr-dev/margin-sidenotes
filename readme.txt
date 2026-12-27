@@ -103,8 +103,7 @@ Build compiled distribution bundles locally with `@wordpress/scripts`:
 
 = 1.0.2 =
 * Fix: A Footnotes block with a background, border, shadow, spacing, or minimum height no longer leaves an empty box under the post while its notes sit in the margin.
-* Fix: Sidenotes come back after the page layout changes while they're being placed. Before, they stayed off until the next page load.
-* Fix: Sidenotes no longer keep switching on and off on a page that changes constantly. After 10 tries, the notes stay at the end of the post until the next page load.
+* Fix: Sidenotes come back after the page layout changes while they're being placed. Before, they stayed off until the next page load. If the notes keep overlapping, the plugin stops after 10 tries at most and leaves them at the end of the post.
 * Fix: When a note has no matching reference on the page, all the notes stay at the end of the post. This includes posts split into pages, when a reference is on another page. Before, that note could push later sidenotes away from their sentences.
 
 = 1.0.1 =
