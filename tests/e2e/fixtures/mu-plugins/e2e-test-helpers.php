@@ -80,3 +80,26 @@ if ( isset( $_GET['msid_test_styled'] ) && '1' === $_GET['msid_test_styled'] ) {
 		}
 	);
 }
+
+if ( isset( $_GET['msid_test_damage'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	// Damages the second stored footnote: an empty ID, or an ID the text never refers to.
+	$damaged_id = 'orphan' === $_GET['msid_test_damage'] ? 'fn-test-orphan' : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	add_filter(
+		'get_post_metadata',
+		static function ( mixed $value, int $post_id, string $key ) use ( $damaged_id ): mixed {
+			static $reading = false;
+			if ( 'footnotes' !== $key || $reading ) {
+				return $value;
+			}
+			$reading = true;
+			$notes   = json_decode( (string) get_post_meta( $post_id, 'footnotes', true ), true );
+			$reading = false;
+			if ( isset( $notes[1]['id'] ) ) {
+				$notes[1]['id'] = $damaged_id;
+			}
+			return [ wp_json_encode( $notes ) ];
+		},
+		10,
+		3
+	);
+}

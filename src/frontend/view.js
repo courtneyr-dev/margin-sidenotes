@@ -22,6 +22,9 @@ const DEFAULT_CONFIG = {
 	},
 };
 
+// How often a list may try again after an overlap, for as long as the page is open.
+const MAX_COLLISION_RETRIES = 10;
+
 const controllers = new WeakMap();
 const activeControllers = new Set();
 const knownObstructionElements = new Set();
@@ -741,6 +744,7 @@ class SidenotesController {
 		this.supportsAnchors = supportsAnchorPositioning();
 		this.anchorFailureReason = null;
 		this.collisionCount = 0;
+		this.collisionRetries = 0;
 		this.postLayoutFrame = 0;
 		this.evalScheduled = false;
 		this.fixedWidgets = new Set();
@@ -1012,6 +1016,15 @@ class SidenotesController {
 		}
 
 		const pairedRefs = findPairedRefs( this.scope, this.list );
+		const noteCount = Array.from( this.list.children ).filter(
+			( el ) => el.tagName === 'LI'
+		).length;
+		// A note with no reference has nothing to sit beside. It would stay in the
+		// emptied list, or push every later note down, so keep them all together.
+		if ( pairedRefs.length < noteCount ) {
+			this.deactivate( 'unpaired-note' );
+			return;
+		}
 		if ( pairedRefs.some( ( ref ) => ! isElementVisible( ref ) ) ) {
 			this.deactivate( 'hidden-reference' );
 			return;
@@ -1112,9 +1125,16 @@ class SidenotesController {
 			// A waiting evaluation means the page changed after the notes were
 			// placed, so this overlap may not be the browser's fault. Try again,
 			// but settle on the third in a row if the page never stops changing.
+			// The total has a limit too, or overlaps that come and go would switch
+			// the notes on and off for as long as the page is open.
 			this.collisionCount++;
-			const canRetry = this.evalScheduled && this.collisionCount < 3;
-			if ( ! canRetry ) {
+			const canRetry =
+				this.evalScheduled &&
+				this.collisionCount < 3 &&
+				this.collisionRetries < MAX_COLLISION_RETRIES;
+			if ( canRetry ) {
+				this.collisionRetries++;
+			} else {
 				this.supportsAnchors = false;
 				this.anchorFailureReason = 'vertical-collision';
 			}
