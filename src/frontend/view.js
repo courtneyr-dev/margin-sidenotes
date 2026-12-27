@@ -740,6 +740,7 @@ class SidenotesController {
 		);
 		this.supportsAnchors = supportsAnchorPositioning();
 		this.anchorFailureReason = null;
+		this.collisionCount = 0;
 		this.postLayoutFrame = 0;
 		this.evalScheduled = false;
 		this.fixedWidgets = new Set();
@@ -1108,11 +1109,19 @@ class SidenotesController {
 				this.deactivate( 'hidden-reference' );
 				return;
 			}
-			this.supportsAnchors = false;
-			this.anchorFailureReason = 'vertical-collision';
+			// A waiting evaluation means the page changed after the notes were
+			// placed, so this overlap may not be the browser's fault. Try again,
+			// but settle on the third in a row if the page never stops changing.
+			this.collisionCount++;
+			const canRetry = this.evalScheduled && this.collisionCount < 3;
+			if ( ! canRetry ) {
+				this.supportsAnchors = false;
+				this.anchorFailureReason = 'vertical-collision';
+			}
 			this.deactivate( 'vertical-collision' );
 			return;
 		}
+		this.collisionCount = 0;
 
 		// 3. Confirm CSS Anchor Positioning resolved the first note near its citation anchor.
 		const firstAnchor = notes[ 0 ].getAttribute( 'data-msid-anchor' );
