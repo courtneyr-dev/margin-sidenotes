@@ -39,7 +39,6 @@ try {
 		);
 		await page.evaluate( () => {
 			const { dispatch, select } = window.wp.data;
-			dispatch( 'core/preferences' ).set( 'core/edit-post', 'welcomeGuide', false );
 			const block = select( 'core/block-editor' ).getBlocks().find( ( { name } ) => name === 'core/footnotes' );
 			dispatch( 'core/block-editor' ).selectBlock( block.clientId );
 			dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
@@ -70,7 +69,12 @@ try {
 	const post = await page.evaluate( async () => {
 		const { dispatch, select } = window.wp.data;
 		dispatch( 'core/editor' ).editPost( { status: 'publish' } );
-		await dispatch( 'core/editor' ).savePost();
+		await Promise.race( [
+			dispatch( 'core/editor' ).savePost(),
+			new Promise( ( resolve, reject ) =>
+				setTimeout( () => reject( new Error( 'The post took over 30 seconds to save' ) ), 30_000 )
+			),
+		] );
 		return {
 			saved: select( 'core/editor' ).didPostSaveRequestSucceed(),
 			id: select( 'core/editor' ).getCurrentPostId(),

@@ -33,9 +33,10 @@ release="${min_wp%.0}"
 
 # Reuse the end-to-end blueprint, which activates the plugin and adds the demo posts. Its
 # preferredVersions would win over --wp and --php, so take that out.
+# The welcome guide covers the editor on a first visit, so mark it as seen.
 jq '
 	del(.preferredVersions)
-	| .steps += [ { step: "runPHP", code: "<?php require '\''/wordpress/wp-load.php'\''; error_log( '\''minimum-runtime: log is on'\'' );" } ]
+	| .steps += [ { step: "runPHP", code: "<?php require '\''/wordpress/wp-load.php'\''; update_user_meta( 1, '\''wp_persisted_preferences'\'', array( '\''core'\'' => array( '\''welcomeGuide'\'' => false ), '\''core/edit-post'\'' => array( '\''welcomeGuide'\'' => false ), '\''_modified'\'' => '\''2026-01-01T00:00:00.000Z'\'' ) ); error_log( '\''minimum-runtime: log is on'\'' );" } ]
 ' "$root/tests/e2e/fixtures/e2e-blueprint.json" > "$work/blueprint.json"
 
 "$cli" server --port="$port" --login \
