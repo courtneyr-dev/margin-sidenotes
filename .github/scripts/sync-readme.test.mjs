@@ -82,6 +82,7 @@ describe( 'the two readme values', () => {
 	} );
 
 	for ( const [ what, broken, message ] of [
+		[ 'a hidden line break in the short description', readme( { description: '\u0085Stable tag : 9.9.9' } ), /a line break hidden/ ],
 		[ 'a short description that reads as Requires PHP', readme( { description: 'Requires PHP: 5.6' } ), /as a header line/ ],
 		[ 'a short description that reads as Stable tag', readme( { description: '* Stable tag : 9.9.9' } ), /as a header line/ ],
 		[ 'no Tested up to', published.replace( 'Tested up to: 7.1\n', '' ), /one "Tested up to"/ ],

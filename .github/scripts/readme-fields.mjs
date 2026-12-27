@@ -55,6 +55,10 @@ function locate( text, name ) {
 	if ( description.length !== 1 ) {
 		throw new Error( `${ name } needs a short description on one line. Found ${ description.length } lines.` );
 	}
+	// The directory also breaks lines on these, so a header could hide behind one.
+	if ( /[\v\f\r\u0085\u2028\u2029]/.test( lines[ description[ 0 ] ].trim() ) ) {
+		throw new Error( `${ name } has a line break hidden in its short description.` );
+	}
 	if ( HEADER.test( lines[ description[ 0 ] ] ) ) {
 		throw new Error( `${ name } has a short description that WordPress.org would read as a header line.` );
 	}
