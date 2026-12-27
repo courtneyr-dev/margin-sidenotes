@@ -1,6 +1,6 @@
 <?php
 /**
- * E2E test-only MU helper allowing per-request theme, RTL, and dark-mode switches.
+ * E2E test-only MU helper allowing per-request theme, RTL, dark-mode, and footnotes style switches.
  * Never shipped in the distributable plugin.
  */
 
@@ -42,5 +42,41 @@ if ( isset( $_GET['msid_test_dark'] ) && '1' === $_GET['msid_test_dark'] ) { // 
 			echo '<style id="msid-test-dark-mode">html { color-scheme: dark; } html, body, .wp-site-blocks { background: #141619 !important; color: #f0f3f6 !important; } a { color: #8ab4f8 !important; }</style>';
 		},
 		99
+	);
+}
+
+if ( isset( $_GET['msid_test_styled'] ) && '1' === $_GET['msid_test_styled'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	// Styles an author can set on the Footnotes block, so core prints them inline on the list.
+	add_filter(
+		'render_block_data',
+		static function ( array $block ): array {
+			if ( 'core/footnotes' === $block['blockName'] ) {
+				$block['attrs']['style'] = [
+					'color'      => [ 'background' => '#eeeeee' ],
+					'background' => [ 'gradient' => 'linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)' ],
+					'border'     => [
+						'width' => '3px',
+						'style' => 'solid',
+						'color' => '#cc0000',
+					],
+					'dimensions' => [
+						'minHeight' => '300px',
+						'minWidth'  => '200px',
+					],
+					'shadow'     => '6px 6px 9px #333333',
+					'spacing'    => [
+						'margin'  => [
+							'top'    => '30px',
+							'bottom' => '30px',
+						],
+						'padding' => [
+							'top'    => '40px',
+							'bottom' => '40px',
+						],
+					],
+				];
+			}
+			return $block;
+		}
 	);
 }

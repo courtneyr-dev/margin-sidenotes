@@ -4,6 +4,11 @@ All notable changes to Trail Margin Notes are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Footnotes blocks with a background, border, shadow, spacing, or minimum height no longer leave an empty box under the article while the notes sit in the margin.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
