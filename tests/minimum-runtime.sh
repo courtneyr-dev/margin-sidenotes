@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #
 # Boots the oldest WordPress and PHP this plugin says it supports, then checks that the
-# plugin activates, adds its sidenotes to a real post, loads in the block editor, and logs
-# no PHP errors.
+# plugin activates, adds its sidenotes to a real post, and logs no PHP errors. In a browser,
+# it sets a placement in the block editor, saves, reloads, and checks that it held.
 #
 # Usage: tests/minimum-runtime.sh <wordpress version> <php version>
 # Set PLAYGROUND_CLI to use another copy of the Playground CLI.
+# Needs Chromium: npx playwright install chromium
 
 set -euo pipefail
 
@@ -40,6 +41,7 @@ jq '
 "$cli" server --port="$port" --login \
 	--wp="https://wordpress.org/wordpress-$release.zip" \
 	--php="$min_php" \
+	--define-bool AUTOMATIC_UPDATER_DISABLED true \
 	--define-bool WP_DEBUG true \
 	--define-bool WP_DEBUG_DISPLAY false \
 	--define WP_DEBUG_LOG /wordpress/minimum-log/debug.log \
@@ -91,6 +93,8 @@ check "The post loads $front_script" grep -qE "<script[^>]*/plugins/$slug/$front
 check "The block editor answers 200 (got $editor_status)" [ "$editor_status" = 200 ]
 # WordPress leaves a script out, without an error, when it doesn't know one of the script's dependencies.
 check "The block editor loads $editor_script" grep -qE "<script[^>]*/plugins/$slug/$editor_script" "$work/editor.html"
+
+check "A placement set in the block editor survives a save and a reload" node "$root/tests/minimum-editor.mjs" "$url"
 
 # The blueprint writes one line, so an empty log means logging is broken, not that all is well.
 check "The PHP error log is on" grep -qs 'minimum-runtime: log is on' "$log"

@@ -54,6 +54,7 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 		page,
 		browserName,
 	}, testInfo ) => {
+		// Image checks are soft, so one mismatch doesn't hide the next.
 		// 1. Desktop right-margin + collision stacking (1440px)
 		await page.setViewportSize( { width: 1440, height: 900 } );
 		await page.goto( '/sidenotes-demo/' );
@@ -76,7 +77,7 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 				testInfo
 			)
 		) {
-			await expect( page.locator( '.msid-scope' ) ).toHaveScreenshot(
+			await expect.soft( page.locator( '.msid-scope' ) ).toHaveScreenshot(
 				'desktop-right-margin.png',
 				{ maxDiffPixelRatio: 0.02 }
 			);
@@ -142,7 +143,7 @@ test.describe( 'Visual Regression & Documentation Screenshots', () => {
 			} );
 		}
 		if ( shouldCompareScreenshot( 'mobile-390.png', browserName, testInfo ) ) {
-			await expect( page.locator( '.msid-scope' ) ).toHaveScreenshot(
+			await expect.soft( page.locator( '.msid-scope' ) ).toHaveScreenshot(
 				'mobile-390.png',
 				{ maxDiffPixelRatio: 0.02 }
 			);
