@@ -1,5 +1,5 @@
 === Trail Margin Notes ===
-Contributors: courtneyr-dev
+Contributors: courane01
 Tags: sidenotes, footnotes, marginalia, block-editor, typography
 Requires at least: 6.6
 Tested up to: 7.2
@@ -40,7 +40,7 @@ Trail Margin Notes makes no external network requests, sets no analytics or trac
 
 If you use Margin Sidenotes, deactivate it before activating Trail Margin Notes. WordPress treats them as separate plugins. Your footnotes and placement choices stay in the post. To switch back, deactivate Trail Margin Notes first.
 
-= Installation from WordPress.org after directory approval =
+= Installation from WordPress.org =
 
 1. Log in to your WordPress dashboard and navigate to **Plugins > Add New**.
 2. Search for **Trail Margin Notes**.
