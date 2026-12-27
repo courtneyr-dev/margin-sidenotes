@@ -55,6 +55,7 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 		// Simulate pre-26.5 Safari dependency-chain collision bug by stacking sidenotes on top of each other.
 		await page.addInitScript( () => {
 			const style = document.createElement( 'style' );
+			style.id = 'stacked-notes';
 			style.textContent =
 				'ol.wp-block-footnotes[data-msid-active="true"] > li[data-msid-anchor] { top: 0px !important; }';
 			document.addEventListener( 'DOMContentLoaded', () =>
@@ -73,6 +74,30 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 			'vertical-collision'
 		);
 		await expect( page.locator( '.msid-reader-control' ) ).toHaveCount( 0 );
+
+		// The plugin remembers a collision the browser caused. The notes stay in
+		// the list on the next layout check, even with the stacking gone.
+		const recheck = () =>
+			page.evaluate( () =>
+				window.dispatchEvent( new Event( 'resize' ) )
+			);
+		await recheck();
+		await waitForLayoutSettle( page );
+		await page.evaluate( () =>
+			document.querySelector( '#stacked-notes' ).remove()
+		);
+		await recheck();
+		await waitForLayoutSettle( page );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'vertical-collision'
+		);
+		await expect( list.locator( 'li' ) ).toHaveCount( 8 );
+		await expect( list.locator( 'li' ).first() ).not.toHaveCSS(
+			'position',
+			'absolute'
+		);
 	} );
 
 	test( 'triggers element-overlap fallback when a wide block intersects a placed sidenote', async ( {
@@ -165,6 +190,114 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 			'data-msid-fallback-reason',
 			'incompatible-containing-block'
 		);
+	} );
+
+	test( 'recovers each time a positioned wrapper arrives before the placed notes are checked', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		// Three rounds, because three collisions in a row switch sidenotes off.
+		// A clean check between rounds has to start that count again.
+		for ( let round = 0; round < 3; round++ ) {
+			// The resize places the notes in the next frame and checks them in
+			// the frame after. Wrapping the list in between hits that gap.
+			await page.evaluate(
+				() =>
+					new Promise( ( resolve ) => {
+						window.dispatchEvent( new Event( 'resize' ) );
+						window.requestAnimationFrame( () => {
+							const listEl = document.querySelector(
+								'ol.wp-block-footnotes'
+							);
+							const wrapper = document.createElement( 'section' );
+							wrapper.id = 'late-wrapper';
+							wrapper.style.position = 'relative';
+							listEl.parentElement.insertBefore(
+								wrapper,
+								listEl
+							);
+							wrapper.appendChild( listEl );
+							resolve();
+						} );
+					} )
+			);
+			await waitForLayoutSettle( page );
+
+			await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+			await expect( list ).toHaveAttribute(
+				'data-msid-fallback-reason',
+				'incompatible-containing-block'
+			);
+
+			// Taking the wrapper away brings the sidenotes back, no reload.
+			await page.evaluate( () => {
+				const wrapper = document.querySelector( '#late-wrapper' );
+				wrapper.replaceWith( ...wrapper.childNodes );
+			} );
+			await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+			await waitForLayoutSettle( page );
+		}
+	} );
+
+	test( 'settles on footnotes when notes collide while the page changes on every frame', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		// Stack the notes for real, then ask for a new layout on every frame.
+		const result = await page.evaluate( async () => {
+			const listEl = document.querySelector( 'ol.wp-block-footnotes' );
+			const style = document.createElement( 'style' );
+			style.textContent =
+				'ol.wp-block-footnotes[data-msid-active="true"] > li[data-msid-anchor] { top: 0px !important; }';
+			document.head.appendChild( style );
+
+			let switches = 0;
+			let last = listEl.getAttribute( 'data-msid-active' );
+			const observer = new MutationObserver( () => {
+				const now = listEl.getAttribute( 'data-msid-active' );
+				if ( now !== last ) {
+					switches++;
+					last = now;
+				}
+			} );
+			observer.observe( listEl, {
+				attributes: true,
+				attributeFilter: [ 'data-msid-active' ],
+			} );
+
+			for ( let frame = 0; frame < 120; frame++ ) {
+				window.dispatchEvent( new Event( 'resize' ) );
+				await new Promise( ( resolve ) =>
+					window.requestAnimationFrame( resolve )
+				);
+			}
+			observer.disconnect();
+
+			return {
+				switches,
+				active: listEl.getAttribute( 'data-msid-active' ),
+				reason: listEl.getAttribute( 'data-msid-fallback-reason' ),
+				position: window.getComputedStyle( listEl.children[ 0 ] )
+					.position,
+			};
+		} );
+
+		expect( result.switches ).toBeLessThanOrEqual( 6 );
+		expect( result.active ).toBe( 'false' );
+		expect( result.reason ).toBe( 'vertical-collision' );
+		expect( result.position ).not.toBe( 'absolute' );
 	} );
 
 	test( 'falls back without resizing when scrolling brings a sticky box over a sidenote', async ( {
