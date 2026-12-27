@@ -3,7 +3,7 @@ Contributors: courtneyr-dev
 Tags: sidenotes, footnotes, marginalia, block-editor, typography
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 Requires PHP: 8.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -101,6 +101,12 @@ Build compiled distribution bundles locally with `@wordpress/scripts`:
 
 == Changelog ==
 
+= 1.0.2 =
+* Fix: A Footnotes block with a background, border, shadow, spacing, or minimum height no longer leaves an empty box under the post while its notes sit in the margin.
+* Fix: Sidenotes come back after the page layout changes while they're being placed. Before, they stayed off until the next page load.
+* Fix: Sidenotes no longer keep switching on and off on a page that changes constantly. After 10 tries, the notes stay at the end of the post until the next page load.
+* Fix: When a note has no matching reference on the page, all the notes stay at the end of the post. This includes posts split into pages, when a reference is on another page. Before, that note could push later sidenotes away from their sentences.
+
 = 1.0.1 =
 * Fix: Fixed-position widgets now trigger footnotes only when they overlap a note. Sidenotes return when you scroll clear of the widget.
 
@@ -108,3 +114,8 @@ Build compiled distribution bundles locally with `@wordpress/scripts`:
 * Feature: Added **Note placement** setting (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin`) with RTL labels and responsive editor previews on `core/footnotes`.
 * Feature: Added CSS Anchor Positioning sidenote layout (`--msid-anchor`, collision stacking, trailing block-end clearance, and post-layout overlap detection).
 * Feature: Added classic/block theme compatibility checks, conditional asset loading, paired keyboard/hover highlights, and WCAG 2.2 AA dark-mode, RTL, forced-colors, and reduced-motion styles.
+
+== Upgrade Notice ==
+
+= 1.0.2 =
+Fixes an empty box under some posts, sidenotes that stayed off after a layout change, and sidenotes out of place when a note has no reference on the page. Your notes and placement choices stay as they are.
