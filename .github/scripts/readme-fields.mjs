@@ -11,6 +11,11 @@ import { fileURLToPath } from 'node:url';
 
 const TESTED = /^(Tested up to:[ \t]*)(\S.*?)\s*$/i;
 
+// WordPress.org keeps reading header lines after the blank line, so a short description that
+// opens like one of these would change that header instead.
+const HEADER =
+	/^[\s*-]*(tested( up to)?|requires( at least| php| plugins)?|tags|contributors|donate link|stable tag|license( uri)?)[\s*-]*:/i;
+
 /**
  * Finds the two lines in the part of a readme above its first section.
  *
@@ -50,7 +55,27 @@ function locate( text, name ) {
 	if ( description.length !== 1 ) {
 		throw new Error( `${ name } needs a short description on one line. Found ${ description.length } lines.` );
 	}
+	if ( HEADER.test( lines[ description[ 0 ] ] ) ) {
+		throw new Error( `${ name } has a short description that WordPress.org would read as a header line.` );
+	}
 	return { lines, tested: tested[ 0 ], description: description[ 0 ] };
+}
+
+/**
+ * Whether one version is lower than another.
+ *
+ * @param {string} a Version such as 7.2.
+ * @param {string} b Version such as 7.2.1.
+ * @return {boolean} True when a is lower.
+ */
+function isLower( a, b ) {
+	const [ x, y ] = [ a, b ].map( ( version ) => version.split( '.' ).map( Number ) );
+	for ( let i = 0; i < 3; i++ ) {
+		if ( ( x[ i ] ?? 0 ) !== ( y[ i ] ?? 0 ) ) {
+			return ( x[ i ] ?? 0 ) < ( y[ i ] ?? 0 );
+		}
+	}
+	return false;
 }
 
 /**
@@ -64,9 +89,13 @@ export function applyFields( source, published ) {
 	const from = locate( source, 'The repository readme' );
 	const to = locate( published, 'The published readme' );
 	const version = from.lines[ from.tested ].match( TESTED )[ 2 ];
-	const label = to.lines[ to.tested ].match( TESTED )[ 1 ];
-	to.lines[ to.tested ] = label + version;
-	to.lines[ to.description ] = from.lines[ from.description ].trim();
+	const [ , label, current ] = to.lines[ to.tested ].match( TESTED );
+	if ( isLower( version, current ) ) {
+		throw new Error( `Refused: "Tested up to" would go down from ${ current } to ${ version }.` );
+	}
+	const ending = ( line ) => ( line.endsWith( '\r' ) ? '\r' : '' );
+	to.lines[ to.tested ] = label + version + ending( to.lines[ to.tested ] );
+	to.lines[ to.description ] = from.lines[ from.description ].trim() + ending( to.lines[ to.description ] );
 	return to.lines.join( '\n' );
 }
 
@@ -96,6 +125,21 @@ export function assertOnlyFieldsDiffer( published, proposed ) {
 }
 
 /**
+ * Reads a readme, and stops on bytes that aren't UTF-8. They would all turn into the same
+ * replacement character, which hides a change from the check.
+ *
+ * @param {string} file Path.
+ * @return {string} Text.
+ */
+function read( file ) {
+	try {
+		return new TextDecoder( 'utf-8', { fatal: true, ignoreBOM: true } ).decode( readFileSync( file ) );
+	} catch ( error ) {
+		throw error instanceof TypeError ? new Error( `Refused: ${ file } isn't valid UTF-8.` ) : error;
+	}
+}
+
+/**
  * Runs one command.
  *
  * @param {string[]} args Command and its two files.
@@ -104,8 +148,8 @@ function main( [ command, first, second ] ) {
 	if ( ! [ 'apply', 'check' ].includes( command ) || ! first || ! second ) {
 		throw new Error( 'Usage: readme-fields.mjs apply|check <file> <file>' );
 	}
-	const a = readFileSync( first, 'utf8' );
-	const b = readFileSync( second, 'utf8' );
+	const a = read( first );
+	const b = read( second );
 	if ( command === 'check' ) {
 		assertOnlyFieldsDiffer( a, b );
 		return;

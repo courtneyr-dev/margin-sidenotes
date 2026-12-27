@@ -46,7 +46,9 @@ for target in "$svn_dir/trunk/readme.txt" "$svn_dir/tags/$stable_tag/readme.txt"
   node "$fields" check <(svn cat --revision BASE "$target") "$target"
 done
 
-if [[ -z "$(svn status "$svn_dir")" ]]; then
+# On its own line, so a failed "svn status" stops the script instead of looking like no change.
+changes=$(svn status "$svn_dir")
+if [[ -z "$changes" ]]; then
   echo 'Both published readmes are already up to date.'
   exit 0
 fi

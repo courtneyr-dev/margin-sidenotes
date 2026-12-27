@@ -69,7 +69,21 @@ describe( 'the two readme values', () => {
 		} );
 	}
 
+	test( 'keep Windows line endings', () => {
+		const windows = ( text ) => text.replaceAll( '\n', '\r\n' );
+		assert.equal( applyFields( unreleased, windows( published ) ), windows( wanted ) );
+	} );
+
+	test( 'never lower Tested up to', () => {
+		for ( const [ from, to ] of [ [ '7.2', '7.1' ], [ '7.10', '7.9' ], [ '7.2.1', '7.2' ] ] ) {
+			assert.throws( () => applyFields( readme( { tested: to } ), readme( { tested: from } ) ), /would go down/ );
+			assert.doesNotThrow( () => applyFields( readme( { tested: from } ), readme( { tested: to } ) ) );
+		}
+	} );
+
 	for ( const [ what, broken, message ] of [
+		[ 'a short description that reads as Requires PHP', readme( { description: 'Requires PHP: 5.6' } ), /as a header line/ ],
+		[ 'a short description that reads as Stable tag', readme( { description: '* Stable tag : 9.9.9' } ), /as a header line/ ],
 		[ 'no Tested up to', published.replace( 'Tested up to: 7.1\n', '' ), /one "Tested up to"/ ],
 		[ 'a Tested up to that is not a version', readme( { tested: 'trunk' } ), /one "Tested up to"/ ],
 		[ 'no short description', readme( { description: '' } ), /Found 0 lines/ ],
@@ -87,21 +101,23 @@ const hasSvn = spawnSync( 'svnadmin', [ '--version' ] ).status === 0;
 /**
  * Publishes the sample readme in a new local repository, so the tests can run side by side.
  *
- * @param {Object} t Test context.
+ * @param {Object}        t       Test context.
+ * @param {string|Buffer} content Readme to publish.
  * @return {Object} Functions to run the sync and read the repository.
  */
-function publish( t ) {
+function publish( t, content = published ) {
 	const work = mkdtempSync( join( tmpdir(), 'sync-readme-' ) );
 	t.after( () => rmSync( work, { recursive: true, force: true } ) );
 	const url = `file://${ work }/svn`;
 	const svn = ( ...args ) => execFileSync( 'svn', args, { encoding: 'utf8' } );
 	mkdirSync( join( work, 'start/trunk' ), { recursive: true } );
-	writeFileSync( join( work, 'start/trunk/readme.txt' ), published );
+	writeFileSync( join( work, 'start/trunk/readme.txt' ), content );
 	cpSync( join( work, 'start/trunk' ), join( work, 'start/tags/1.0.0' ), { recursive: true } );
 	execFileSync( 'svnadmin', [ 'create', join( work, 'svn' ) ] );
 	svn( 'import', '-q', '-m', 'Start', join( work, 'start' ), url );
 
 	return {
+		work,
 		live: ( path ) => svn( 'cat', `${ url }/${ path }/readme.txt` ),
 		revision: () => svn( 'info', '--show-item', 'revision', url ).trim(),
 		sync: ( text, env = {} ) => {
@@ -136,6 +152,25 @@ describe( 'the whole sync, against a local repository', { concurrency: true, ski
 		assert.equal( result.status, 0, result.stderr );
 		assert.match( result.stdout, /\+Tested up to: 7\.2/ );
 		assert.match( result.stdout, /wait for the next release/ );
+		assert.equal( revision(), '1' );
+	} );
+
+	test( 'refuses a published readme that is not UTF-8', async ( t ) => {
+		const { sync, revision } = publish( t, Buffer.from( readme( { features: 'Caf\u00e9.' } ), 'latin1' ) );
+		const result = await sync( unreleased );
+		assert.notEqual( result.status, 0 );
+		assert.match( result.stderr, /isn't valid UTF-8/ );
+		assert.equal( revision(), '1' );
+	} );
+
+	test( 'stops when Subversion cannot say what changed', async ( t ) => {
+		const { sync, revision, work } = publish( t );
+		const real = execFileSync( 'which', [ 'svn' ], { encoding: 'utf8' } ).trim();
+		mkdirSync( join( work, 'bin' ) );
+		writeFileSync( join( work, 'bin/svn' ), `#!/bin/sh\n[ "$1" = status ] && exit 1\nexec "${ real }" "$@"\n`, { mode: 0o755 } );
+		const result = await sync( unreleased, { PATH: `${ join( work, 'bin' ) }:${ process.env.PATH }` } );
+		assert.notEqual( result.status, 0 );
+		assert.doesNotMatch( result.stdout, /already up to date/ );
 		assert.equal( revision(), '1' );
 	} );
 
