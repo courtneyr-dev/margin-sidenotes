@@ -300,6 +300,122 @@ test.describe( 'Fallbacks & WordPress Interoperability', () => {
 		expect( result.position ).not.toBe( 'absolute' );
 	} );
 
+	test( 'settles on footnotes when overlaps keep coming and going on a busy page', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( '/sidenotes-demo/' );
+		await waitForLayoutSettle( page );
+
+		const list = page.locator( 'ol.wp-block-footnotes' );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'true' );
+
+		// Overlap for two frames, then none for one, so a clean check ends each
+		// run of collisions before it reaches three in a row.
+		const switches = await page.evaluate( async () => {
+			const listEl = document.querySelector( 'ol.wp-block-footnotes' );
+			const style = document.createElement( 'style' );
+			style.textContent =
+				'ol.wp-block-footnotes[data-msid-active="true"] > li[data-msid-anchor] { top: 0px !important; }';
+			document.head.appendChild( style );
+
+			let count = 0;
+			let last = listEl.getAttribute( 'data-msid-active' );
+			const observer = new MutationObserver( () => {
+				const now = listEl.getAttribute( 'data-msid-active' );
+				if ( now !== last ) {
+					count++;
+					last = now;
+				}
+			} );
+			observer.observe( listEl, {
+				attributes: true,
+				attributeFilter: [ 'data-msid-active' ],
+			} );
+
+			for ( let frame = 0; frame < 240; frame++ ) {
+				style.disabled = frame % 3 === 2;
+				window.dispatchEvent( new Event( 'resize' ) );
+				await new Promise( ( resolve ) =>
+					window.requestAnimationFrame( resolve )
+				);
+			}
+			observer.disconnect();
+			style.remove();
+			window.dispatchEvent( new Event( 'resize' ) );
+			return count;
+		} );
+		await waitForLayoutSettle( page );
+
+		// Ten retries switch the notes off and on ten times, then off for good.
+		expect( switches ).toBeLessThanOrEqual( 21 );
+		await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+		await expect( list ).toHaveAttribute(
+			'data-msid-fallback-reason',
+			'vertical-collision'
+		);
+	} );
+
+	for ( const [ damage, problem ] of [
+		[ 'empty', 'has no ID' ],
+		[ 'orphan', 'has no reference in the text' ],
+	] ) {
+		test( `keeps every note in the styled list when one ${ problem }`, async ( {
+			page,
+		} ) => {
+			await page.setViewportSize( { width: 1440, height: 900 } );
+			await page.goto(
+				`/sidenotes-demo/?msid_test_styled=1&msid_test_damage=${ damage }`
+			);
+			await waitForLayoutSettle( page );
+
+			const list = page.locator( 'ol.wp-block-footnotes' );
+			await expect( list ).toHaveAttribute( 'data-msid-active', 'false' );
+			await expect( list ).toHaveAttribute(
+				'data-msid-fallback-reason',
+				'unpaired-note'
+			);
+			await expect( list ).toHaveCSS(
+				'background-color',
+				'rgb(238, 238, 238)'
+			);
+			const positions = await list
+				.locator( '> li' )
+				.evaluateAll( ( notes ) =>
+					notes.map(
+						( note ) => window.getComputedStyle( note ).position
+					)
+				);
+			expect( positions ).toEqual( Array( 8 ).fill( 'static' ) );
+		} );
+	}
+
+	test( 'leaves notes in the feed as one plain WordPress list', async ( {
+		request,
+	} ) => {
+		// The second is the feed of one post, which WordPress also treats as a single view.
+		for ( const path of [
+			'/feed/',
+			'/?name=sidenotes-left-demo&feed=rss2&withoutcomments=1',
+		] ) {
+			const response = await request.get( path );
+			expect( response.ok() ).toBe( true );
+			const feed = await response.text();
+			const post = feed
+				.split( '<item>' )
+				.find( ( item ) => item.includes( 'fn-left-1' ) );
+
+			expect( post.match( /<ol class="wp-block-footnotes">/g ) ).toHaveLength(
+				1
+			);
+			expect( post.match( /<li id="fn-left-\d">/g ) ).toHaveLength( 2 );
+			expect(
+				post.match( /Second opposite-margin note aligned/g )
+			).toHaveLength( 1 );
+			expect( post ).not.toContain( 'msid' );
+		}
+	} );
+
 	test( 'falls back without resizing when scrolling brings a sticky box over a sidenote', async ( {
 		page,
 	} ) => {
