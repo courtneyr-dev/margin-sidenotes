@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - Footnotes blocks with a background, border, shadow, spacing, or minimum height no longer leave an empty box under the article while the notes sit in the margin.
+- Sidenotes come back after a script moves the footnotes list while the notes are being placed. Before, they stayed off until the next page load.
 
 ## [1.0.0] - 2026-12-09
 
