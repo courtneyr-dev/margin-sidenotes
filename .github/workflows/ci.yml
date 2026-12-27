@@ -74,7 +74,8 @@ jobs:
       - name: Check committed build/ matches sources
         run: |
           git diff --exit-code -- build/
-          untracked="$(git ls-files --others --exclude-standard -- build/)"
+          # Without --exclude-standard, so a new file .gitignore covers counts too.
+          untracked="$(git ls-files --others -- build/)"
           if [ -n "$untracked" ]; then
             echo "Built files not committed:"
             echo "$untracked"
@@ -130,6 +131,9 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: Boot the declared minimum and check the plugin
         run: bash tests/minimum-runtime.sh "$MIN_WP" "$MIN_PHP"
 
@@ -161,7 +165,7 @@ jobs:
             export ISOLATED_PLAYGROUND_BROWSER="$browser"
             export MSID_PLAYGROUND_PORT="$port"
             export PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/$browser.json"
-            npm run test:e2e -- --project="$browser" --retries=0 --reporter=list,json || failed=1
+            npm run test:e2e -- --project="$browser" --output="test-results/$browser" --retries=0 --reporter=list,json || failed=1
             node -e '
               const { stats } = require(process.env.PLAYWRIGHT_JSON_OUTPUT_NAME);
               console.log(process.env.ISOLATED_PLAYGROUND_BROWSER, stats);
@@ -170,3 +174,12 @@ jobs:
             port=$((port + 1))
           done
           exit "$failed"
+
+      - name: Upload the images from failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
