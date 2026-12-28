@@ -42,14 +42,14 @@ If you use Margin Sidenotes, deactivate it before activating Trail Margin Notes.
 
 = Installation from WordPress.org =
 
-1. Log in to your WordPress dashboard and navigate to **Plugins > Add New**.
+1. Log in to your WordPress dashboard, open the **Plugins** screen, and select **Add Plugin** (**Add New Plugin** in WordPress 6.6 and 6.7).
 2. Search for **Trail Margin Notes**.
 3. Click **Install Now**, then **Activate**.
 
 = Manual installation =
 
 1. Download the plugin ZIP archive.
-2. Go to **Plugins > Add New > Upload Plugin** in your WordPress dashboard.
+2. In your WordPress dashboard, open **Plugins**, select **Add Plugin** (**Add New Plugin** in WordPress 6.6 and 6.7), and choose **Upload Plugin**.
 3. Upload the ZIP file, click **Install Now**, and click **Activate Plugin**.
 
 = After activation =
