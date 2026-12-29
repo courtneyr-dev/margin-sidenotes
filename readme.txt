@@ -74,7 +74,7 @@ Yes. Placement attributes store logical `inline-end` and `inline-start` values, 
 
 == Screenshots ==
 
-1. The Footnotes block settings show Note placement and a preview beside the text.
+1. The right margin is selected under Note placement. A label above the editable list confirms the choice.
 2. Consecutive notes stack on the right with room for a long link and a diagram.
 3. Notes appear in the left margin on a wide screen.
 4. Sidenotes use the theme’s dark colors.
@@ -98,7 +98,7 @@ Build compiled distribution bundles locally with `@wordpress/scripts`:
 ### 1.0.2
 
 * **No empty box below the post.** When notes move into the margin, the Footnotes block no longer leaves its background, border, shadow, spacing or minimum height behind.
-* **Notes return after a layout change.** If the page shifts during placement, the plugin tries again. After ten attempts at most, overlapping notes stay below the post. [Check why notes stayed below the text](https://courtneyr-dev.github.io/margin-sidenotes/troubleshooting/#check-data-msid-fallback-reason).
+* **Notes return after a layout change.** If the page shifts during placement, the plugin retries up to ten times per list. If notes still overlap, they stay below the post. [Check why notes stayed below the text](https://courtneyr-dev.github.io/margin-sidenotes/troubleshooting/#check-data-msid-fallback-reason).
 * **Posts split across pages.** If a reference is missing from the current page, all notes stay at the end. A note from another page can no longer move later notes away from their sentences.
 
 ### 1.0.1
@@ -107,7 +107,7 @@ Build compiled distribution bundles locally with `@wordpress/scripts`:
 
 ### 1.0.0
 
-* **Note placement.** [Choose the left or right margin](https://courtneyr-dev.github.io/margin-sidenotes/getting-started/#step-2-choose-note-placement-in-the-sidebar) on the WordPress Footnotes block, or keep traditional footnotes. The editor previews the layout and labels the choices for right-to-left text.
+* **Note placement.** [Choose the left or right margin](https://courtneyr-dev.github.io/margin-sidenotes/getting-started/#step-2-choose-note-placement-in-the-sidebar) on the WordPress Footnotes block, or keep footnotes below the post. The editor labels your choice above the full-width list. Preview the post to see the notes in the margin.
 * **Sidenote layout.** CSS Anchor Positioning places each note beside its reference and stacks notes that would collide. The plugin checks for overlap and leaves room for the last note.
 * **Reading and navigation.** Keyboard focus and pointer hover connect each note to its reference. Styles account for dark mode, right-to-left text, forced colors and reduced motion. The plugin checks classic and block themes and loads assets when needed.
 
