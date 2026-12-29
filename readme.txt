@@ -12,25 +12,19 @@ Show WordPress footnotes as sidenotes in the left or right margin on wide screen
 
 == Description ==
 
-**Trail Margin Notes** lets readers see a note beside the sentence it explains. In the WordPress block editor, select the Footnotes block and open **Note placement**. Choose the left or right margin for that post, or keep the default footnotes at the end.
+Put a source beside the sentence it supports. Add a WordPress footnote to a quotation, then select the **Footnotes** block at the end of your draft. Under **Note placement**, choose the right or left margin (screenshot 1). Preview the post on a wide screen to see the note beside the quotation (screenshots 2 and 3).
 
-The plugin uses your existing footnote text, numbering, formatting, and return links. If a sidebar leaves too little room for sidenotes, readers see the same notes at the end of the post.
+On a narrow screen, the same note returns to the end of the post (screenshots 6 and 7). The text, numbering, formatting and return link stay intact. Choose **Footnotes** to keep all notes at the end on every screen.
 
 [Read the Trail Margin Notes guide](https://courtneyr-dev.github.io/margin-sidenotes/) or [see the editor, desktop, and mobile screenshots](https://courtneyr-dev.github.io/margin-sidenotes/screenshots/).
 
-= Features =
+### When notes fit in the margin
 
-* **Native `core/footnotes` integration** — Adds a **Note placement** panel directly to the Footnotes block settings (`Footnotes`, `Sidenotes — right margin`, or `Sidenotes — left margin`) with desktop, tablet, and mobile preview support.
-* **Author-controlled placement** — Respects the author's chosen presentation on wide screens with zero extra toggles, banners, or browser storage cluttering the reading view.
-* **CSS Anchor Positioning with collision protection** — Positions existing `<ol class="wp-block-footnotes">` items directly beside their references without cloning DOM nodes, and pushes consecutive notes downward so stacked notes never overlap.
-* **Theme-aware responsive fallbacks** — Measures actual prose column widths, CSS `overflow-x` / `contain` bounds, classic theme sidebars, `.alignwide` blocks, and sticky corner buttons. When margin room drops below threshold, sidenotes automatically return to end-of-article footnotes with zero horizontal scrolling.
-* **Keyboard and right-to-left language support** — Uses logical CSS properties, RTL-localized editor labels, inherited `theme.json` typography and colors, keyboard highlight pairing, `forced-colors` support, and `prefers-reduced-motion` rules.
-* **Conditional loading** — Stores only a single `sidenotesPlacement` attribute on `core/footnotes` and loads frontend assets strictly on eligible singular articles that render footnotes.
-
-= Responsive behavior by default =
-
-* **Below 768px:** Traditional end-of-article footnotes only.
-* **768px and above:** Applies the author's placement setting whenever unobstructed margin space (`>= 228px`) fits cleanly without collisions.
+* **Width.** Below 768 pixels, readers see footnotes. At wider widths, sidenotes need at least 228 pixels of clear margin space. A sidebar, wide block or fixed button can reduce that space.
+* **Overlapping notes.** CSS Anchor Positioning lines up each note with its reference. The plugin stacks nearby notes and falls back to footnotes if the layout still overlaps.
+* **Reading direction.** The settings follow the text direction. In Arabic, the end margin is on the left (screenshot 5).
+* **Keyboard and display.** Focus or hover highlights the reference and its note. The notes inherit theme colors and text styles (screenshot 4) and support forced colors and reduced motion.
+* **Page loading.** The block saves your choice in the `sidenotesPlacement` attribute on `core/footnotes`. The plugin loads its display assets on eligible single posts with footnotes.
 
 = Privacy =
 
@@ -80,13 +74,13 @@ Yes. Placement attributes store logical `inline-end` and `inline-start` values, 
 
 == Screenshots ==
 
-1. Footnotes block InspectorControls showing **Note placement** options and live editor margin preview.
-2. Desktop right-margin sidenotes with collision-stacked consecutive citations, long URL wrapping, inline SVG diagram, and trailing comment clearance.
-3. Desktop left-margin sidenotes placed in the logical `inline-start` margin.
-4. Dark mode sidenotes inheriting theme palette and color scheme.
-5. Arabic right-to-left (RTL) layout placing `inline-end` sidenotes in the physical left margin.
-6. Responsive 768px tablet layout falling back cleanly to end-of-article footnotes when centered theme prose lacks margin width.
-7. Mobile 390px layout rendering traditional footnotes with zero horizontal overflow.
+1. The right margin is selected under Note placement. A label above the editable list confirms the choice.
+2. Consecutive notes stack on the right with room for a long link and a diagram.
+3. Notes appear in the left margin on a wide screen.
+4. Sidenotes use the theme’s dark colors.
+5. On an Arabic page, the end margin is on the left.
+6. At 768 pixels, this layout leaves the notes below the article because the margins are too narrow.
+7. At 390 pixels, readers see the footnotes at the end without horizontal scrolling.
 
 == Source Code ==
 
@@ -101,18 +95,21 @@ Build compiled distribution bundles locally with `@wordpress/scripts`:
 
 == Changelog ==
 
-= 1.0.2 =
-* Fix: A Footnotes block with a background, border, shadow, spacing, or minimum height no longer leaves an empty box under the post while its notes sit in the margin.
-* Fix: Sidenotes come back after the page layout changes while they're being placed. Before, they stayed off until the next page load. If the notes keep overlapping, the plugin stops after 10 tries at most and leaves them at the end of the post.
-* Fix: When a note has no matching reference on the page, all the notes stay at the end of the post. This includes posts split into pages, when a reference is on another page. Before, that note could push later sidenotes away from their sentences.
+### 1.0.2
 
-= 1.0.1 =
-* Fix: Fixed-position widgets now trigger footnotes only when they overlap a note. Sidenotes return when you scroll clear of the widget.
+* **No empty box below the post.** When notes move into the margin, the Footnotes block no longer leaves its background, border, shadow, spacing or minimum height behind.
+* **Notes return after a layout change.** If the page shifts during placement, the plugin retries up to ten times per list. If notes still overlap, they stay below the post. [Check why notes stayed below the text](https://courtneyr-dev.github.io/margin-sidenotes/troubleshooting/#check-data-msid-fallback-reason).
+* **Posts split across pages.** If a reference is missing from the current page, all notes stay at the end. A note from another page can no longer move later notes away from their sentences.
 
-= 1.0.0 =
-* Feature: Added **Note placement** setting (`Footnotes`, `Sidenotes — right margin`, `Sidenotes — left margin`) with RTL labels and responsive editor previews on `core/footnotes`.
-* Feature: Added CSS Anchor Positioning sidenote layout (`--msid-anchor`, collision stacking, trailing block-end clearance, and post-layout overlap detection).
-* Feature: Added classic/block theme compatibility checks, conditional asset loading, paired keyboard/hover highlights, and WCAG 2.2 AA dark-mode, RTL, forced-colors, and reduced-motion styles.
+### 1.0.1
+
+* **Fixed widgets.** A widget only moves notes below the post when it overlaps one. Scroll clear of the widget and the notes return to the margin.
+
+### 1.0.0
+
+* **Note placement.** [Choose the left or right margin](https://courtneyr-dev.github.io/margin-sidenotes/getting-started/#step-2-choose-note-placement-in-the-sidebar) on the WordPress Footnotes block, or keep footnotes below the post. The editor labels your choice above the full-width list. Preview the post to see the notes in the margin.
+* **Sidenote layout.** CSS Anchor Positioning places each note beside its reference and stacks notes that would collide. The plugin checks for overlap and leaves room for the last note.
+* **Reading and navigation.** Keyboard focus and pointer hover connect each note to its reference. Styles account for dark mode, right-to-left text, forced colors and reduced motion. The plugin checks classic and block themes and loads assets when needed.
 
 == Upgrade Notice ==
 
