@@ -12,9 +12,9 @@ Show WordPress footnotes as sidenotes in the left or right margin on wide screen
 
 == Description ==
 
-Put a source beside the sentence it supports. Add a WordPress footnote to a quotation, then select the **Footnotes** block at the end of your draft. Under **Note placement**, choose the right or left margin (1). Preview the post on a wide screen to see the note beside the quotation (2, 3).
+Put a source beside the sentence it supports. Add a WordPress footnote to a quotation, then select the **Footnotes** block at the end of your draft. Under **Note placement**, choose the right or left margin (screenshot 1). Preview the post on a wide screen to see the note beside the quotation (screenshots 2 and 3).
 
-On a narrow screen, the same note returns to the end of the post (6, 7). The text, numbering, formatting and return link stay intact. Choose **Footnotes** to keep all notes at the end on every screen.
+On a narrow screen, the same note returns to the end of the post (screenshots 6 and 7). The text, numbering, formatting and return link stay intact. Choose **Footnotes** to keep all notes at the end on every screen.
 
 [Read the Trail Margin Notes guide](https://courtneyr-dev.github.io/margin-sidenotes/) or [see the editor, desktop, and mobile screenshots](https://courtneyr-dev.github.io/margin-sidenotes/screenshots/).
 
@@ -22,8 +22,8 @@ On a narrow screen, the same note returns to the end of the post (6, 7). The tex
 
 * **Width.** Below 768 pixels, readers see footnotes. At wider widths, sidenotes need at least 228 pixels of clear margin space. A sidebar, wide block or fixed button can reduce that space.
 * **Overlapping notes.** CSS Anchor Positioning lines up each note with its reference. The plugin stacks nearby notes and falls back to footnotes if the layout still overlaps.
-* **Reading direction.** The settings follow the text direction. In Arabic, the end margin is on the left (5).
-* **Keyboard and display.** Focus or hover highlights the reference and its note. The notes inherit theme colors and text styles (4) and support forced colors and reduced motion.
+* **Reading direction.** The settings follow the text direction. In Arabic, the end margin is on the left (screenshot 5).
+* **Keyboard and display.** Focus or hover highlights the reference and its note. The notes inherit theme colors and text styles (screenshot 4) and support forced colors and reduced motion.
 * **Page loading.** The block saves your choice in the `sidenotesPlacement` attribute on `core/footnotes`. The plugin loads its display assets on eligible single posts with footnotes.
 
 = Privacy =
