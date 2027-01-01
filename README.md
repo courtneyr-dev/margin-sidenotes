@@ -2,6 +2,8 @@
 
 Responsive margin sidenotes for WordPress Core's native Footnotes block (`core/footnotes`) using progressive CSS Anchor Positioning, theme-aware margin measurement, and author-controlled placement.
 
+[How Margin Sidenotes works](https://courtneyr.dev/2026/12/21/margin-sidenotes-wordpress-plugin/) explains how CSS anchors keep a note near the text it refers to and what happens when the screen gets narrow.
+
 ## Features
 
 - **Native Footnotes workflow:** Preserves WordPress's built-in `core/footnotes` editing, post meta storage (`footnotes`), numbering, reference IDs, and return links with zero lock-in. Deactivating the plugin restores ordinary WordPress footnotes cleanly.
