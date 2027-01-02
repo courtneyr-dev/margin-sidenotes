@@ -11,6 +11,8 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       trail-margin-notes
+ * GitHub Plugin URI: courtneyr-dev/margin-sidenotes
+ * Primary Branch:    main
  *
  * @package MarginSidenotes
  */
